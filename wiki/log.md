@@ -67,3 +67,12 @@ wiki/skills` 경유로 `.claude/skills/ingest-source/SKILL.md` resolve PASS + �
 [[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]], recall(직전 ingest·**[[skills/ingest-source]] 회수**·
 #2 retro 후보·카탈로그) 후 task 8분할(스킬 절차 9단계 사상). WebFetch 선검증 성공(소스 확정, fallback 불필요).
 헤드라인 = **스킬 dogfood**(손-재발명 없이 절차 그대로 + **검증절 8항목 실제 실행**) + touch 추세(#1=0/#2=7→#3=?) + **정직한 진화 판정**(fix/no-fix).
+
+## [2026-06-23 23:01 KST] ingest | "LLM Powered Autonomous Agents"(Lilian Weng) → 신규 2 + 강화 3 (스킬 dogfood)
+3번째 소스(WebFetch, 비-verbatim 아카이브 `../raw/llm-powered-autonomous-agents.md`)를 [[skills/ingest-source]]
+**절차 그대로** ingest(첫 dogfood). 신규: [[sources/llm-powered-autonomous-agents]] + hub [[concepts/agent-components]]
+(planning/memory/tool-use 해부). **cross-source 강화 3**: [[concepts/effective-agents]](augmented LLM 내부 전개 +
+ReAct/Reflexion↔추상루프, 온도차 nuance)·[[concepts/llm-maintained-wiki]](long-term memory=RAG ↔ 위키 대비)·
+[[concepts/wiki-operations]](MIPS/ANN↔qmd). **wiki-three-layers 는 연결 약해 미갱신(§10 정직)**. → **1소스 touch = 7**
+(신규 2+강화 3+spine 2), cross-update 수 #2=#3=3 → touch 는 **주제 중첩**이 결정(크기 단조증가 아님, #2 예상 보정).
+[[index]] Concepts(축 B 에 agent-components)·Sources 갱신.

@@ -22,17 +22,19 @@
 
 ## Concepts (공통) — `concepts/`
 **축 A — 위키 패턴(무엇을 어떻게 쌓나)**, 출처 [[sources/llm-wiki-karpathy]]:
-- [[concepts/llm-maintained-wiki]] — 핵심 idea: 영속·compounding 지식 아티팩트(RAG 대비), 사람↔LLM 분업, 유지비≈0, Memex 계보. (+effective-agents 강화)
+- [[concepts/llm-maintained-wiki]] — 핵심 idea: 영속·compounding 지식 아티팩트(RAG 대비), 사람↔LLM 분업, 유지비≈0, Memex 계보. (+effective-agents 강화, +agent-components 대비/sharpening)
 - [[concepts/wiki-three-layers]] — raw(불변)/wiki(LLM 소유)/schema(지침) 3계층 아키텍처 + 이 레포 인스턴스화. (+effective-agents 강화)
-- [[concepts/wiki-operations]] — ingest/query/lint 3 연산 + index(내용)·log(시간) spine + 확장(qmd). (+effective-agents 강화)
+- [[concepts/wiki-operations]] — ingest/query/lint 3 연산 + index(내용)·log(시간) spine + 확장(qmd). (+effective-agents 강화, +agent-components 강화)
 
-**축 B — 에이전트 설계(그 위키를 유지하는 에이전트를 어떻게)**, 출처 [[sources/building-effective-agents-anthropic]]:
-- [[concepts/effective-agents]] — 워크플로vs에이전트·단순성 우선·augmented LLM·5 워크플로 패턴·자율 에이전트 루프·ACI·3원칙 + Loop Engineering 매핑(루프↔sprint, fanout↔orchestrator-workers).
+**축 B — 에이전트 설계(그 위키를 유지하는 에이전트를 어떻게)**, 출처 [[sources/building-effective-agents-anthropic]]·[[sources/llm-powered-autonomous-agents]]:
+- [[concepts/effective-agents]] — 워크플로vs에이전트·단순성 우선·augmented LLM·5 워크플로 패턴·자율 에이전트 루프·ACI·3원칙 + Loop Engineering 매핑(루프↔sprint, fanout↔orchestrator-workers). (+agent-components 보완)
+- [[concepts/agent-components]] — 자율 에이전트 해부: LLM(brain)+**Planning**(CoT/ToT·ReAct/Reflexion)·**Memory**(단기 in-context/장기 vector store+MIPS·ANN)·**Tool use**(MRKL/HuggingGPT) + challenges + 매핑(memory↔recall/위키, self-reflection↔retro, decomposition↔task 분할).
 
 ## Sources (공통) — `sources/`
 외부 자료 정리 페이지(원본은 루트 `../raw/`, 불변).
 - [[sources/llm-wiki-karpathy]] — Andrej Karpathy "LLM Wiki" gist 요약(위키 패턴 정본 토대 소스). 원본 `../raw/llm-wiki-karpathy.md` (verbatim).
 - [[sources/building-effective-agents-anthropic]] — Anthropic "Building Effective Agents" 요약(에이전트 설계 방법론). 원본 `../raw/building-effective-agents-anthropic.md` (⚠️ NON-VERBATIM, WebFetch 요약).
+- [[sources/llm-powered-autonomous-agents]] — Lilian Weng "LLM Powered Autonomous Agents"(2023-06-23) 요약(자율 에이전트 해부: planning/memory/tool-use). 원본 `../raw/llm-powered-autonomous-agents.md` (⚠️ NON-VERBATIM, WebFetch 요약).
 
 ## Sprints (공통) — `sprints/`
 공통 운영 루프 기록(프로젝트 전용은 `projects/<id>/sprints/`).
