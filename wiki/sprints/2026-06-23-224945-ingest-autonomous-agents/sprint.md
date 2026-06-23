@@ -61,7 +61,7 @@ retro·**진화 판정(fix/no-fix)** 기록되면 종료. 기간 무관.
 - [x] T4 cross-source — 기존 concept 강화/링크 갱신 + touch 실측.
 - [x] T5 spine+verify — index·log 갱신 + **스킬 검증절 8항목 실행·기록**.
 - [x] T6 activity — 5W1H 기록.
-- [ ] T7 retro — 종합검증·touch 추세·dogfood 평가·교훈.
+- [x] T7 retro — 종합검증·touch 추세·dogfood 평가·교훈.
 - [ ] T8 evolve — 스킬 fix/no-fix 정직 판정 → **종료**.
 
 ## 로그 (sprint 내부, append-only)
@@ -71,9 +71,78 @@ retro·**진화 판정(fix/no-fix)** 기록되면 종료. 기간 무관.
 - [2026-06-23 22:58 KST] **T4 완료(헤드라인, 스킬 절차 6)**. 기존 concept **3개** 강화: effective-agents(augmented LLM 의 내부를 Weng 3컴포넌트가 펼침 + ReAct/Reflexion 이 추상 루프 구현 + **정직 nuance**: Weng2023 열거 vs Anthropic2024 경계 = 온도차이지 모순 아님), llm-maintained-wiki(Weng long-term memory=vector store/RAG ↔ 위키=사전합성 대안, **대비 sharpening**), wiki-operations(MIPS/ANN=qmd 스케일링 정식 어휘, 가벼운 강화). **wiki-three-layers = 갱신 안 함**: Weng 의 에이전트 해부가 raw/wiki/schema 3계층과 진짜 연결 약함 → **억지 갱신 거부(§10 정직, 스킬 절차 6 "대상 아님" 분기)**. **touch 실측**: 신규 2 + cross-update 3 + spine 2 = **총 7** (cross-update 수 #2=3 = #3=3). → **추세 발견(정직)**: touch 는 위키 크기에 단조증가가 아니라 **주제 중첩(topical overlap)** 으로 결정 — #2 retro 의 "자랄수록 증가" 예상을 #3 가 정직히 보정(4번째 concept 은 주제 무관이라 미접촉).
 - [2026-06-23 23:02 KST] **T5 완료(스킬 절차 7 + 검증절 실행)**. [[index]] Concepts(축 B 에 [[concepts/agent-components]], 강화 3개 주석)·Sources([[sources/llm-powered-autonomous-agents]]) 갱신, [[log]] ingest append. **스킬 검증절 8항목 실제 실행 → 전부 PASS**: ①도달성(index/log reachable) ②합성(agent-components 매핑 합성) ③cross-update(3 강화 + wiki-three-layers "대상아님" 정직) ④링크resolve(스킬 lint 한 줄 실행 → **UNRESOLVED 0**) ⑤orphan0(신규 inbound **7·8**) ⑥raw정직(NON-VERBATIM 배너 4요소) ⑦log파싱(grep tail prefix 정상) ⑧정직(강화/대비/온도차/대상아님 = 실제 일치). **dogfood 관찰(→T8)**: 절차는 손-재발명 없이 그대로 실행됐고 8/8 PASS = 스킬 유효. 단 **2개 작은 구멍** 발견 — (a) **touch 수 측정**이 절차/검증절에 없음(사용자 추적 요구·#2 retro 측정인데 스킬엔 미수록), (b) **검증절 #3 모호**("기존 페이지 있는데 미갱신=FAIL" 이 *주제 무관해서 정직히 건너뛴* 케이스를 과잉갱신으로 오인 유도 위험). → T8 에서 정직 fix.
 - [2026-06-23 23:03 KST] **T6 완료(스킬 절차 8 / §8)**. activity [[activities/2026-06-23-230026-ingest-autonomous-agents]] 기록(5W1H + 사람 프롬프트 verbatim + **compounding 증거 1줄**: 스킬 덕에 ingest 순서 재발명 생략 + 검증절 체크리스트로 종료기준 일관 + "대상 아님" 분기로 과잉갱신 차단). [[index]] Activities 등록.
+- [2026-06-23 23:05 KST] **T7 완료(§6-4 회고)**. sprint.md 결과·회고 채움. 종합검증(8/8 PASS·목표 충족). **touch 추세 reconcile**: 사용자 "#1=0,#2=7" 은 두 지표 혼합(0=cross-update·7=총touch) → #3 = cross-update 3·총 7. **발견**: touch 는 위키 크기 단조증가 아니라 **주제 중첩**이 결정(#2 retro 예상 보정, wiki-three-layers 미접촉이 증거). **dogfood 평가**: 8/8 PASS 지만 **2 구멍**(touch 측정 미수록·검증절 #3 모호) → 진화=**fix**(개선불요로 안 덮음, 대대적 재작성도 안 함=중간 정직). [[log]] retro append. 남은 단계: T8 진화(스킬 fix).
 
 ## 결과
-_(T8 종료 시 채움)_
+**목표 달성 ✅** — Lilian Weng "LLM Powered Autonomous Agents" 를 [[skills/ingest-source]] **절차 그대로
+(dogfood)** ingest + 검증절 실측 + 정직한 진화.
+- 산출(신규 2): [[sources/llm-powered-autonomous-agents]] + hub [[concepts/agent-components]].
+- **cross-source 강화(3)**: [[concepts/effective-agents]](augmented LLM 내부 전개 + ReAct/Reflexion↔추상루프, 온도차 nuance)·
+  [[concepts/llm-maintained-wiki]](long-term memory=RAG ↔ 위키 대비/sharpening)·[[concepts/wiki-operations]](MIPS·ANN↔qmd).
+  **[[concepts/wiki-three-layers]] = 정직 미갱신**(주제 무관).
+- spine: [[index]](축 B 에 agent-components·Sources +1·Activities)·[[log]](sprint·ingest·retro).
+- 기록: [[activities/2026-06-23-230026-ingest-autonomous-agents]] (5W1H, 프롬프트 verbatim, compounding 1줄).
+- **진화(T8)**: dogfood 결과 스킬 **2곳 fix**(touch 측정 절차화 + 검증절 #3 "주제 무관 정직 skip" 명문화).
 
 ## 회고 (retro)
-_(T7 에서 채움)_
+### 종합 검증 (됐/안 됐)
+- **됐다**: 소스 핵심이 [[index]]/[[log]] 에서 도달 가능, **스킬 검증절 8/8 PASS**(lint UNRESOLVED 0, 신규
+  페이지 inbound 7·8 → orphan 0, log grep 파싱 OK, raw NON-VERBATIM 4요소). cross-source 강화 3건 실제 수행 +
+  "대상 아님" 1건 정직 기록. scope 종료조건(스킬대로 ingest·검증절 실행·touch 실측·진화 판정) 전부 충족.
+- **dogfood 성공(이번 핵심)**: 스킬 절차 9단계를 **손-재발명 없이** task T1–T8 로 그대로 실행. 스킬이
+  실제로 작동(검증절이 현장에서 PASS)함을 입증 = 스킬의 첫 사용 성공.
+- **안 한 것**: query 연산(이번도 ingest 전용), 추가 소스(범위 밖), 프로젝트 namespace(공통 유지).
+
+### touch 추세 실측 보고 — 두 지표를 정직히 구분 (사용자 "#1=0,#2=7" reconcile)
+사용자가 준 "#1=0, #2=7" 은 **서로 다른 지표를 섞은 것**이라 정직히 분리해 보고한다:
+
+| sprint | 신규 페이지 | **cross-update**(기존 concept 갱신) | spine | **총 touch** |
+|---|---|---|---|---|
+| #1 (빈 위키) | 4 (source1+concept3) | **0** ← "#1=0" 의 출처 | 2 | 6 |
+| #2 (기존 4페이지) | 2 | **3** | 2 | **7** ← "#2=7" 의 출처 |
+| #3 (기존 5페이지) | 2 | **3** | 2 | **7** |
+
+- **"#1=0" = cross-update 지표**, **"#2=7" = 총 touch 지표** — 두 다른 축이었다. #3 은 cross-update **3**, 총 touch **7**.
+- **핵심 발견(정직, #2 retro 예상 보정)**: #2 retro 는 "위키가 자랄수록 touch 수 증가 예상"이라 했으나, #3 은
+  위키가 4→5 페이지로 컸는데도 cross-update·총 touch 가 **둘 다 #2 와 동일(3·7)**. 이유 = touch 는 위키
+  **크기**가 아니라 **새 소스와 기존 페이지의 주제 중첩(topical overlap)** 으로 결정된다. Weng 은 축 B(에이전트)
+  +memory 라 그 3개를 건드렸고, 순수 아키텍처 개념([[concepts/wiki-three-layers]])엔 닿지 않았다(미갱신 1건이
+  그 증거). → gist 의 "10–15페이지"는 소스가 **주제적으로 위키 대부분을 가로지를 때**의 상한이며, 좁은 주제
+  소스는 그보다 적게 touch 하는 게 정상. **touch 수의 단조증가를 기대하지 말 것**이 #3 의 교훈.
+
+### dogfood 평가 — 스킬 충분했나? (→ 진화 판정)
+- **충분했던 점(8/8 PASS)**: 절차 9단계가 빠짐없이 실행 가능했고, 검증절 8항목이 전부 실제 명령으로
+  점검돼 PASS. "대상 아님" 정직 분기(절차 6)가 wiki-three-layers 과잉갱신을 막아준 게 특히 유효.
+- **드러난 구멍 2곳(정직 — 덮지 않음)**:
+  - **(a) touch 수 측정이 스킬에 없음**: 사용자도 #2 retro 도 touch 추세를 핵심 측정으로 보는데, SKILL.md
+    절차 6·검증절엔 "touch 수를 집계·기록하라"가 **없다**. 이번엔 sprint 맥락(기억)으로 측정 → 스킬에
+    넣어야 매 ingest 가 자동으로 compounding 증거를 남긴다.
+  - **(b) 검증절 #3 모호**: 현재 #3 의 FAIL 조건 = "관련 페이지가 있는데 갱신 누락". 이게 *주제 무관해
+    정직히 건너뛴* 케이스(이번 wiki-three-layers)를 "FAIL" 로 오인해 **과잉갱신(없는 연결 날조)을 유도**할
+    위험. "주제 관련된 것만 갱신, 무관한 것은 정직 skip" 을 명문화해야 §10 과 정합.
+- **판정 = 진화(fix)**: "검증절 PASS 니까 개선 불요"로 덮는 것은 (a)(b) 를 숨기는 것이라 §10 위반. 반대로
+  대대적 재작성은 없는 문제 날조. → **정확히 2곳만 최소 fix**(T8). 이게 정직한 진화.
+
+### lint 결과
+모순·낡은 주장·orphan·깨진 링크 **후보 없음**(검증절 4·5·7 명령 실행으로 확인). cross-update 를 "강화/대비/
+온도차"로 표기하고 wiki-three-layers 를 "대상 아님"으로 남긴 것은 모두 실제와 일치(§10) — 없는 모순·없는
+연결을 만들지 않음.
+
+### 교훈 합성
+- 별도 concept 페이지로 박을 **새 도메인 교훈 없음**(정직) — Weng 의 개념은 [[concepts/agent-components]] 가
+  포착, Loop Engineering 연결은 그 매핑 절 + 3 cross-update 로 충분.
+- **메타 교훈(이번의 진짜 산출)**: ① touch 는 주제 중첩이 결정(크기 아님) ② 스킬 dogfood 가 스킬 자체의
+  구멍을 드러내는 메커니즘으로 작동 — 둘 다 sprint 기록(retro·진화)에 박제, 별도 페이지 불요.
+
+### 진화(skill) 판정 — **fix (T8 에서 실행)**
+dogfood 가 드러낸 (a)(b) 2곳을 [[skills/ingest-source]] 에 최소 수정. **정직 메모**: 8/8 PASS 였지만 "개선
+불요"가 아니라 "작동하되 2곳 보강"이 사실 — 있는 문제를 덮지 않고, 없는 문제를 만들지 않는 중간의 정직.
+
+### 다음 sprint 후보 (recall 용)
+1. **query 연산 첫 시연** — ingest 만 3회. 이제 3소스·2축이 쌓였으니 두 축 가로지르는 질문(예: "이 위키
+   방법론을 Weng 의 에이전트 3컴포넌트로 자기적용하면? 위키=memory, sprint=planning, 스킬=tool/ACI?")에
+   §7 query 로 답하고 **답을 새 페이지로 되먹임**. 연산 균형상 가장 우선.
+2. **fix 된 스킬 재-dogfood(4번째 ingest)** — 이번 fix(touch 측정·정직 skip)가 다음 ingest 에서 실제로
+   매끄럽게 작동하는지 재검증. compounding 2주기.
+3. **첫 프로젝트 namespace 생성** — 공통만 있는 현 상태에서 `projects/<id>/` 첫 사례로 격리·승격 규칙 실측.
+4. **정식 lint sprint** — 3소스 규모면 슬슬 health-check 루틴 후보(아직은 검증절로 충분).

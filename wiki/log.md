@@ -76,3 +76,11 @@ ReAct/Reflexion↔추상루프, 온도차 nuance)·[[concepts/llm-maintained-wik
 [[concepts/wiki-operations]](MIPS/ANN↔qmd). **wiki-three-layers 는 연결 약해 미갱신(§10 정직)**. → **1소스 touch = 7**
 (신규 2+강화 3+spine 2), cross-update 수 #2=#3=3 → touch 는 **주제 중첩**이 결정(크기 단조증가 아님, #2 예상 보정).
 [[index]] Concepts(축 B 에 agent-components)·Sources 갱신.
+
+## [2026-06-23 23:05 KST] retro | sprint #3 회고 — dogfood 8/8 PASS·스킬 2곳 fix 판정·touch 추세 보정
+[[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]] 종합 검증. 목표 달성, **스킬 검증절 8/8 PASS**
+(lint UNRESOLVED 0·신규 inbound 7·8·log 파싱). **touch 추세 reconcile**: 사용자 "#1=0,#2=7" 은 두 지표 혼합
+(0=cross-update 수, 7=총 touch) → #3 = cross-update **3**·총 touch **7**(#2 와 동일). **발견**: touch 는 위키
+크기 단조증가가 아니라 **주제 중첩**으로 결정([[concepts/wiki-three-layers]] 미접촉이 증거 — #2 retro "자랄수록
+증가" 예상 정직 보정). **dogfood 결과**: 절차 손-재발명 없이 그대로 실행 = 스킬 유효, 단 **2 구멍**(touch 측정
+미수록·검증절 #3 의 "주제 무관 정직 skip" 모호) → 진화=**fix**(개선불요로 덮지 않고 최소 2곳만). 다음 후보: query 시연·fix 스킬 재dogfood.
