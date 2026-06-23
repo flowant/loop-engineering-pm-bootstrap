@@ -13,6 +13,9 @@
 - [sprints/](sprints/) — work containers; one loop = one sprint.
 - [skills/](skills/) — reusable procedures (symlinked into `.claude/skills`).
 
+### Activities
+- [2026-06-23 · bootstrap](activities/2026-06-23-174907-bootstrap-llm-wiki-and-operating-loop.md) — bootstrapped the LLM wiki + operating loop (steps 1–3).
+
 ## Knowledge pages
 _(none yet — wiki pages will be added under `wiki/` as sources are ingested)_
 

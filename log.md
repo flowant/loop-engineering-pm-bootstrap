@@ -14,3 +14,8 @@ spine files (`index.md`, `log.md`), and the raw-sources (`raw/`, `raw/assets/`) 
 Added the Loop Engineering operations layer on top of the wiki: folders `activities/`,
 `sprints/`, `skills/`; wrote the operating-loop conventions into `CLAUDE.md` (§6–§8);
 symlinked `.claude/skills` → `skills/` so Claude Code can invoke skills directly.
+
+## [2026-06-23] meta | Bootstrap completion recorded (activity)
+Recorded the bootstrap as a 5W1H activity:
+`activities/2026-06-23-174907-bootstrap-llm-wiki-and-operating-loop.md`. Bootstrap steps
+1–3 of MANUAL §3 done; step 4 (first sprint + plan-with-user) is next and awaits a goal.
