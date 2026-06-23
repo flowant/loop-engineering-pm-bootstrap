@@ -50,7 +50,7 @@
 - [x] T3 concept page — concepts/effective-agents.md (신규 hub).
 - [x] T4 cross-source — 기존 concept 3개 강화/링크 갱신(헤드라인 측정).
 - [x] T5 spine — index·log 갱신 + 선제 lint.
-- [ ] T6 activity — 5W1H 기록.
+- [x] T6 activity — 5W1H 기록.
 - [ ] T7 retro — 종합검증·lint·교훈.
 - [ ] T8 evolve — ingest-source skill 생성 + 배선 검증 → **종료**.
 
@@ -61,6 +61,7 @@
 - [2026-06-23 22:27 KST] T3 완료. 신규 hub concept [[concepts/effective-agents]] 작성(워크플로vs에이전트·단순성 우선·augmented LLM·5패턴·에이전트루프·ACI·3원칙). **이 레포 매핑 절**에 cross-synthesis(에이전트루프↔sprint, fanout↔orchestrator-workers, schema↔ACI, memory↔영속위키) — 소스 단독엔 없는 합성. 기존 concept 3개로 상호 링크.
 - [2026-06-23 22:29 KST] **T4 완료(헤드라인)**. 기존 concept 3개에 "교차출처 강화" 절 + 링크 추가: llm-maintained-wiki(augmented LLM memory·분업 확증), wiki-operations(orchestrator-workers/parallelization↔§6 fanout), wiki-three-layers(3원칙↔schema/transparency/simplicity). 모두 **강화**(모순 0, 정직 표기). → **1소스가 touch 한 위키 페이지 = source 1(신규)+concept 1(신규)+concept 3(갱신)=5 (+spine 2 = 7)**. #1(빈 위키 4페이지)과 달리 cross-update 가 실제로 작동.
 - [2026-06-23 22:30 KST] T5 완료. [[index]] Concepts(축 A 위키패턴/축 B 에이전트설계로 분리)·Sources·Sprints 갱신, [[log]] ingest 이벤트 append. **선제 lint PASS**: 실 위키링크 전부 resolve(UNRESOLVED 3건은 README `<placeholder>` 2 + lint 명령어 텍스트 자기참조 1 = 의도/오탐), 신규 페이지 inbound 9·8(orphan 0), log prefix grep 파싱 정상.
+- [2026-06-23 22:36 KST] T6 완료. activity [[activities/2026-06-23-223559-ingest-building-effective-agents]] 기록(5W1H + 단계→커밋 + 사람 프롬프트 verbatim). [[index]] Activities 등록.
 
 ## 결과
 _(T7 retro 에서 채움)_

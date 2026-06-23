@@ -14,6 +14,7 @@
 공통 + 모든 프로젝트 활동이 한 흐름. 파일명 `YYYY-MM-DD-HHMMSS-<slug>.md`.
 - [[activities/2026-06-23-203734-bootstrap]] — 부트스트랩 셋업(1~3단계) 완료 기록.
 - [[activities/2026-06-23-221733-ingest-llm-wiki]] — 토대 소스(Karpathy "LLM Wiki") ingest, 지식 4페이지 합성.
+- [[activities/2026-06-23-223559-ingest-building-effective-agents]] — 2번째 소스(Anthropic "Building Effective Agents") ingest, cross-source 강화 7페이지 touch + ingest skill 화.
 
 ## Skills (공통) — `skills/`
 프로젝트 무관 공통 skill. `.claude/skills` 가 이 폴더를 가리킨다(심볼릭 링크).
