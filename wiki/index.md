@@ -38,6 +38,7 @@
 공통 운영 루프 기록(프로젝트 전용은 `projects/<id>/sprints/`).
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]] — #1 토대 소스 ingest (완료, range=공통).
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] — #2 2번째 소스 ingest + cross-source 강화 + ingest skill 화 (완료, range=공통).
+- [[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]] — #3 3번째 소스 ingest + **ingest-source skill dogfood**(첫 사용·검증절 실행) + touch 추세 (진행 중, range=공통).
 
 ## Projects — `projects/<project-id>/`
 프로젝트별 격리 namespace.

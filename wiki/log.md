@@ -61,3 +61,9 @@ update 0)과 대비해 compounding 첫 입증(gist "10–15" 는 성숙 위키 �
 필수 4절(언제·입출력·절차·**검증절 8항목 PASS/FAIL**) 구비. §2.4 배선 검증: `.claude/skills →
 wiki/skills` 경유로 `.claude/skills/ingest-source/SKILL.md` resolve PASS + 툴 skill 목록 등장 확인.
 [[index]] Skills·skills/README 갱신. **sprint #2 종료.** (1회차였던 #1 은 정직하게 미생성했음.)
+
+## [2026-06-23 22:49 KST] sprint | #3 "LLM Powered Autonomous Agents"(Lilian Weng) ingest 시작 — **skill dogfood** (공통)
+3번째 소스 ingest 개시(#2 retro 의 다음 후보 #2 실행). 범위=공통(자율 에이전트 방법론). sprint 생성
+[[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]], recall(직전 ingest·**[[skills/ingest-source]] 회수**·
+#2 retro 후보·카탈로그) 후 task 8분할(스킬 절차 9단계 사상). WebFetch 선검증 성공(소스 확정, fallback 불필요).
+헤드라인 = **스킬 dogfood**(손-재발명 없이 절차 그대로 + **검증절 8항목 실제 실행**) + touch 추세(#1=0/#2=7→#3=?) + **정직한 진화 판정**(fix/no-fix).
