@@ -33,9 +33,9 @@
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T6-retro]] — 회고·검증·sprint 종료
 
 ## checkpoint (재개 지점)
-- [x] 계획 — sprint 생성·목표 합의·recall 완료. **← 현재**
-- [ ] T1 읽기/추출
-- [ ] T2 source page
+- [x] 계획 — sprint 생성·목표 합의·recall 완료.
+- [x] T1 읽기/추출 — 핵심 명제 9개, 산출 페이지 설계 확정.
+- [x] T2 source page — `sources/llm-wiki-karpathy.md` 작성. **← 현재**
 - [ ] T3 concept pages
 - [ ] T4 spine 갱신
 - [ ] T5 activity
@@ -43,6 +43,7 @@
 
 ## 로그 (sprint 내부, append-only)
 - [2026-06-23 22:11 KST] sprint 생성. 목표 합의·recall(직전=bootstrap, 카탈로그 비어있음) 완료. task 6개로 분할. 범위=공통.
+- [2026-06-23 22:12 KST] T1 완료(소스 정독·명제 9개 추출). T2 완료(source 요약 페이지 작성, sources/ lazy 폴더 첫 생성).
 
 ## 결과
 _(retro 에서 채움)_
