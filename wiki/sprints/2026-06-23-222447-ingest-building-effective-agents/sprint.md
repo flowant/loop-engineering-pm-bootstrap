@@ -45,7 +45,7 @@
 
 ## checkpoint (재개 지점)
 - [x] 계획 — sprint 생성·목표 합의·recall(직전 ingest 경험 회수) 완료.
-- [ ] T1 fetch/archive — WebFetch 성공분을 raw/ 에 비-verbatim 아카이브.
+- [x] T1 fetch/archive — WebFetch 성공분을 raw/ 에 비-verbatim 아카이브.
 - [ ] T2 source page — sources/building-effective-agents-anthropic.md.
 - [ ] T3 concept page — concepts/effective-agents.md (신규 hub).
 - [ ] T4 cross-source — 기존 concept 3개 강화/링크 갱신(헤드라인 측정).
@@ -56,6 +56,7 @@
 
 ## 로그 (sprint 내부, append-only)
 - [2026-06-23 22:24 KST] sprint 생성. 목표 합의 + recall(직전 ingest 경험·#1 retro 예언·카탈로그) 완료. WebFetch 선검증 성공(소스 확정, fallback 불필요). task 8분할. 범위=공통.
+- [2026-06-23 22:25 KST] T1 완료. WebFetch(Anthropic "Building Effective Agents") 모델 추출 요약을 `raw/building-effective-agents-anthropic.md` 에 **비-verbatim 배너(4요소: NON-VERBATIM·WebFetch·원본 URL·fetch date)** 와 함께 아카이브. 8핵심(워크플로vs에이전트·언제·프레임워크·augmented LLM·5패턴·에이전트루프·ACI·3원칙) 보존.
 
 ## 결과
 _(T7 retro 에서 채움)_
