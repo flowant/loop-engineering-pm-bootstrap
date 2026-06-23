@@ -37,8 +37,8 @@
 - [x] T1 읽기/추출 — 핵심 명제 9개, 산출 페이지 설계 확정.
 - [x] T2 source page — `sources/llm-wiki-karpathy.md` 작성.
 - [x] T3 concept pages — concepts/ 3개 작성(cross-link 완비).
-- [x] T4 spine 갱신 — index(Concepts/Sources/Sprints) + log(ingest). 링크 lint 통과. **← 현재**
-- [ ] T5 activity
+- [x] T4 spine 갱신 — index(Concepts/Sources/Sprints) + log(ingest). 링크 lint 통과.
+- [x] T5 activity — [[activities/2026-06-23-221733-ingest-llm-wiki]] 기록. **← 현재**
 - [ ] T6 retro → 종료
 
 ## 로그 (sprint 내부, append-only)
@@ -46,6 +46,7 @@
 - [2026-06-23 22:12 KST] T1 완료(소스 정독·명제 9개 추출). T2 완료(source 요약 페이지 작성, sources/ lazy 폴더 첫 생성).
 - [2026-06-23 22:13 KST] T3 완료. concepts/ lazy 폴더 첫 생성 + 개념 3개(llm-maintained-wiki hub, wiki-three-layers, wiki-operations). 상호 cross-link + source back-link 완비(orphan 0 설계).
 - [2026-06-23 22:14 KST] T4 완료. index 에 Concepts/Sources/Sprints 섹션 갱신, log 에 ingest 이벤트 append. 선제 lint: 실제 위키링크 전부 resolve, 신규 4페이지 inbound 5~6(orphan 0), log prefix grep 파싱 OK. (README 의 `<name>` 플레이스홀더 2건은 문법 예시라 의도적 non-resolve.)
+- [2026-06-23 22:17 KST] T5 완료. activity(5W1H, 사람 프롬프트 verbatim) 기록 + index/log 등록.
 
 ## 결과
 _(retro 에서 채움)_

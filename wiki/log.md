@@ -25,3 +25,7 @@ sprint 생성 [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]], recall(직�
 개념 [[concepts/llm-maintained-wiki]]·[[concepts/wiki-three-layers]]·
 [[concepts/wiki-operations]]. [[index]] Concepts/Sources/Sprints 섹션 갱신.
 첫 ingest 라 갱신 대상 기존 페이지 없음(spine 만). orphan 0(상호 링크 완비).
+
+## [2026-06-23 22:17 KST] task | activity 기록 (ingest 5W1H)
+ingest 작업을 [[activities/2026-06-23-221733-ingest-llm-wiki]] 로 5W1H 기록(사람 프롬프트
+verbatim). [[index]] Activities 섹션 등록. 남은 단계: sprint #1 retro·종료.
