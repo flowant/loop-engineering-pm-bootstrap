@@ -2,54 +2,80 @@
 
 > 이것은 **에이전트 주도 프로젝트 관리 방법론**(agent-driven project management methodology, 코드네임 Loop Engineering)이다. 핵심 = 일을 단발 작업이 아니라 **반복 루프(= sprint)**로 돌리고, 매 루프가 이전 루프의 경험으로 숙련도를 높인다. LLM 위키 위에서 돈다.
 >
-> 이 매뉴얼은 **LLM 위키 자체를 다시 설명하지 않는다.** 먼저 LLM 위키를 만들고(1단계, 링크), 그 위에 운영 루프만 더한다. 위키의 구조·사용법 정본은 링크 문서이며, 그 내용을 여기 복제하지 않는다 — 이 매뉴얼은 **델타(추가분)만** 담는다. 특정 LLM CLI 툴(Claude Code·Codex 등)에 종속되지 않는다.
+> 이 매뉴얼은 **LLM 위키 자체를 다시 설명하지 않는다.** 먼저 LLM 위키를 만들고(1단계, 링크), 그 위에 **운영 루프 + 폴더 규칙(델타)만** 더한다. 위키 정본은 링크 문서이며 그 내용을 복제하지 않는다. 특정 LLM CLI 툴(Claude Code·Codex 등)에 종속되지 않는다.
 
 ## 1. 먼저 — LLM 위키 구조를 만든다 (시작점)
 
-아래 문서를 그대로 따라 LLM 위키를 생성한다. **이 단계가 가장 먼저다.**
-
 → https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
 
-링크 문서가 지정하는 폴더·지침 파일·운영 규약을 **있는 그대로** 만든다. 이 매뉴얼은 그 내용을 반복하지 않는다 — 위키의 정본은 위 링크다.
+링크 문서의 패턴(raw/wiki/schema 3계층 정신)에 맞춰 이 프로젝트에 맞게 **구체화**한다 — gist 는 의도적으로 추상적이라 정확한 폴더명·파일 포맷·위키링크 문법은 네가 합리적으로 정한다. 이 매뉴얼은 그 내용을 반복하지 않는다(위키 정본 = 위 링크).
 
-## 2. 그 위에 이 매뉴얼이 더하는 것 (델타만)
+## 2. 그 위에 이 매뉴얼이 더하는 것 (델타)
 
-위키가 만들어졌으면, **그 위키 안에** 운영 루프를 얹는다. 활동·스프린트 진행 기록은 전부 이 위키 안에 저장된다 — 위키가 곧 프로젝트의 기억이다.
+### 2.1 폴더 구조 — 전사 공통 + 사업별 namespace
 
-### 2.1 추가 폴더 (위키 루트에)
+`wiki/` 가 LLM 소유 위키 트리이고, 활동·스프린트·skill·concept·사업이 **전부 그 안에** 산다(원본 소스만 repo 루트 `raw/` 에 불변으로). 활동·스프린트 진행 기록은 전부 위키 안에 저장된다 — 위키가 곧 프로젝트의 기억이다.
 
-- `activities/` — 활동 기록 (루프의 기억)
-- `sprints/` — 작업 컨테이너 (한 루프 = 한 sprint)
-- `skills/` — 재사용 절차
+```
+<repo-root>/
+├── CLAUDE.md 또는 AGENTS.md      # 쓰는 LLM CLI 툴의 지침 파일 — §2.2~§2.5 규약 기재
+├── MANUAL.ko.md                  # 이 방법론 (main 브랜치 단독)
+├── raw/                          # 외부 원본 소스 (불변 — 읽되 고치지 않음)
+└── wiki/                         # LLM 위키 트리 (LLM 소유)
+    ├── index.md · log.md         # 위키 spine (링크 문서 규약)
+    ├── (전사 공통 지식 페이지)
+    ├── skills/                   # 전사 공통 skill (사업 무관)
+    ├── concepts/                 # 전사 공통 concept
+    ├── sources/                  # 외부 자료 정리
+    ├── activities/               # 활동 기록 — 전사+사업 단일 타임라인
+    ├── sprints/                  # 전사 공통 sprint
+    └── businesses/<biz-id>/      # 사업별 독립 namespace
+        ├── README.md
+        └── skills/ · concepts/ · sources/ · sprints/
+```
 
-(위키의 지식 페이지는 링크 문서 규약대로 유지한다. 위 세 폴더가 이 매뉴얼이 더하는 운영층이다.)
+### 2.2 전사(공통) 폴더 규칙
 
-### 2.2 운영 루프 = sprint (위키의 지침 파일에 적어 넣는다)
+- `wiki/{skills,concepts,sources}` = **사업 무관 공통 자산** (모든 사업이 호출).
+- `wiki/activities/` = **단일 활동 타임라인** (전사 + 모든 사업 활동이 한 흐름).
+- 카테고리 폴더는 **필요해질 때 만든다**(미리 만들지 않음).
+- **기본 = 사업 전용**. 같은 자산을 **2개 이상 사업이 쓰면 공통(`wiki/skills`·`wiki/concepts`)으로 승격**.
 
-지침 파일 = 쓰는 LLM CLI 툴의 에이전트 지침 파일(`CLAUDE.md`·`AGENTS.md` 등 — 툴에 맞게, 특정 LLM 비종속).
+### 2.3 사업별(namespace) 폴더 규칙
 
-**한 루프 = 한 sprint.** 일을 시작할 때 **제일 먼저 sprint 를 만들고**(`sprints/<시각-slug>/`), 그 안에서 아래 단계를 돈다. 계획은 sprint 밖이 아니라 sprint 안에서, 사용자와 함께 세운다.
+- `wiki/businesses/<biz-id>/` = 각 사업의 **격리된 namespace** (`<biz-id>` = kebab-case).
+- 구조 = `{skills, concepts, sources, sprints}/` + `README.md` (사업별 추가 폴더 가능).
+- **사업 간 격리** — cross-business import 금지. 한 사업 폴더는 다른 사업 폴더를 직접 참조하지 않는다.
+- cross-link: 공통은 `[[skills/<name>]]`, 사업 전용은 `[[businesses/<biz>/skills/<name>]]` 로 소속을 명시한다.
 
-sprint(=루프) 안의 단계:
+### 2.4 skill 발견 (CLI 툴 연결)
 
-- **계획**: sprint 안에서 목표를 사용자와 함께 세우고, recall(이전 sprint·activity 경험 참고) 한 뒤 **작업을 단일 컨텍스트(1M 토큰)를 넘지 않는 task 로 쪼갠다.** 분량이 크면 — 단일 하위 에이전트도 1M 에 다시 걸릴 수 있으므로 — **에이전트 팀(병렬 fanout)이나 워크플로**로 분담하고, 본체는 경로·짧은 상태만 회수한다.
-- **실행**: task 를 처리한다. `sprint.md`(목표·맥락·checkpoint·task 인덱스·로그·결과) + `tasks/T<N>-*.md`. 끊겨도 checkpoint 로 이어간다. scope-driven(기간 아님 — 목표 달성 시 종료).
-- **기록(activity)**: 1활동 = 1파일 `activities/YYYY-MM-DD-HHMMSS-<slug>.md`, 5W1H, 완료 시점 기록, 위키링크로 직전·관련 페이지 연결. 대화 기록 시 **사람의 프롬프트는 전부 그대로(verbatim) 남기고, LLM 응답은 짧게 요약**해 덧붙인다 — 누적된 사람 프롬프트가 사람의 취향(taste)을 드러내는 신호이기 때문이다.
-- **회고(retro)**: sprint 종료 시 **스프린트를 종합적으로 검증·평가한다**(목표 달성 여부·산출물 점검·무엇이 됐고 안 됐나) → activity 를 훑어 교훈을 위키 지식 페이지로 합성한다.
-- **진화(skill)**: 회고에서 **같은 성격의 작업을 2회 이상 스킬 없이 했으면** 그 작업을 skill 로 만들거나 고친다. skill = `skills/<이름>/SKILL.md`, 필수 = 언제 쓰나·입출력·절차·**검증절**(PASS/FAIL 판정법; 검증 없으면 미완성). 만든 `skills/` 는 **쓰는 LLM CLI 툴이 스킬을 찾는 위치에 심볼릭 링크(symbolic link)로 연결**해 툴이 바로 invoke 하게 한다(예: Claude Code 는 `.claude/skills` 가 `skills/` 를 가리키는 심볼릭 링크; Codex 등은 그 툴의 skill 탐색 위치에).
+- `wiki/skills/` 를 **쓰는 LLM CLI 툴이 스킬을 찾는 위치에 심볼릭 링크(symbolic link)로 연결**한다 (예: Claude Code `.claude/skills → wiki/skills`; Codex 등은 그 툴의 skill 탐색 위치).
+- 사업 전용 skill 은 `wiki/businesses/<biz>/skills/<name>` 에 실제 파일을 두고, `wiki/skills/<name> → ../businesses/<biz>/skills/<name>` **역 심볼릭 링크**로 공통 위치에 노출해 툴이 바로 invoke 하게 한다.
 
-**루프가 도는 이유 — 다음 루프는 이전 루프의 경험을 참고한다.** 다음 sprint 의 계획 단계 recall 이 이전 sprint 의 activity·회고·skill 을 끌어와, 매 루프마다 **업무 숙련도가 개선**된다. 이 compounding(누적 숙련)이 루프 엔지니어링의 목적이다.
+### 2.5 운영 루프 = sprint
+
+**한 루프 = 한 sprint.** 일을 시작할 때 **제일 먼저 sprint 를 만들고**(전사면 `wiki/sprints/<시각-slug>/`, 사업 전용이면 `wiki/businesses/<biz>/sprints/<시각-slug>/`), 그 안에서 아래 단계를 돈다. 계획은 sprint 밖이 아니라 **sprint 안에서 사용자와 함께** 세운다.
+
+- **계획**: sprint 안에서 목표를 사용자와 함께 세우고 **recall**(이전 sprint·activity 경험 참고) 한 뒤, **작업을 단일 컨텍스트(1M 토큰)를 넘지 않는 task 로 쪼갠다.** 분량이 크면 — 단일 하위 에이전트도 1M 에 다시 걸릴 수 있으므로 — **에이전트 팀(병렬 fanout)이나 워크플로**로 분담하고, 본체는 경로·짧은 상태만 회수한다.
+- **실행**: task 를 처리한다. `sprint.md`(목표·맥락·checkpoint·task 인덱스·로그·결과) + `tasks/T<N>-*.md`. 끊겨도 **checkpoint 로 재개**. scope-driven(기간 아님 — 목표 달성 시 종료).
+- **기록(activity)**: `wiki/activities/YYYY-MM-DD-HHMMSS-<slug>.md`, 1활동 1파일, 5W1H, 완료 시점 기록, 위키링크로 직전·관련 페이지 연결. (위키 자체의 `log.md`/카탈로그와 별개로 `activities/` 는 루프의 5W1H 상세 기록층이다.) 대화 기록 시 **사람의 프롬프트는 전부 그대로(verbatim), LLM 응답은 짧게 요약** — 누적된 사람 프롬프트가 사람의 취향(taste) 신호다. **recall** = `activities/` 시각순 파일명 + 위키 `index`/카탈로그 훑기 또는 grep; 규모가 커지면 검색 도구 연동.
+- **회고(retro)**: sprint 종료 시 **스프린트를 종합적으로 검증·평가**(목표 달성·산출물 점검·무엇이 됐고 안 됐나) → activity 를 훑어 교훈을 위키 지식 페이지로 합성.
+- **진화(skill)**: 회고에서 **같은 성격의 작업을 2회 이상 스킬 없이 했으면** skill 로 만들거나 고친다. skill = `wiki/skills/<이름>/SKILL.md`(또는 사업 전용이면 `wiki/businesses/<biz>/skills/`), 필수 = 언제 쓰나·입출력·절차·**검증절**(PASS/FAIL 판정법; 없으면 미완성). §2.4 대로 CLI 툴에 노출.
+
+**루프가 도는 이유** — 다음 sprint 의 recall 이 이전 sprint 의 activity·회고·skill 을 끌어와 **매 루프마다 업무 숙련도가 개선**된다. 이 compounding 이 Loop Engineering 의 목적이다.
 
 모든 루프에 공통:
-
-- **루프 invariant**: 종료조건·예산 상한·"무엇이든 기록(no-op·실패 포함)"·재실행 안전(checkpoint).
-- **정직**: 진척을 날조하지 않는다. "후보 없음·교훈 없음·변화 없음"도 유효한 결과이며 그대로 기록한다. 추정은 추정으로 표기한다.
+- **invariant**: 종료조건·예산 상한·"무엇이든 기록(no-op·실패 포함)"·재실행 안전(checkpoint).
+- **정직**: 진척을 날조하지 않는다. "후보 없음·교훈 없음·변화 없음"도 유효한 결과로 그대로 기록. 추정은 추정으로 표기.
 
 ## 3. 부트스트랩 순서 (지금 할 일)
 
+> **부트스트랩(이 셋업)은 1회성 pre-loop 작업** — sprint 없이 진행하고 `activities/` 에 activity 로만 기록한다. "한 루프 = 한 sprint, sprint 먼저"는 부트스트랩 *이후* 실제 작업부터 적용된다.
+
 1. **1단계 링크로 LLM 위키 구조를 먼저 만든다.**
-2. 위키 루트에 `activities/`·`sprints/`·`skills/` 를 추가하고, 쓰는 LLM CLI 툴의 지침 파일에 §2.2 운영 규약을 적어 넣고, `skills/` 를 그 툴의 skill 탐색 위치에 심볼릭 링크로 연결한다.
-3. `activities/` 에 부트스트랩 완료를 5W1H 로 기록한다.
+2. `wiki/` 아래에 §2.1 폴더(전사 공통 + `businesses/` namespace 토대)를 만들고, 쓰는 LLM CLI 툴의 지침 파일에 §2.2~§2.5 규약을 적어 넣고, `wiki/skills/` 를 그 툴의 skill 탐색 위치에 심볼릭 링크로 연결한다.
+3. `wiki/activities/` 에 부트스트랩 완료를 5W1H 로 기록한다.
 4. **첫 sprint 를 만들고, 그 안에서 사용자와 계획부터 수립**한다(1M task 분할; 분량 크면 에이전트 팀·워크플로). 이후 매 sprint(=루프)가 이전 루프 경험을 참고해 숙련도를 높인다.
 
-> 이 매뉴얼은 위키 정본(1단계 링크) 위에 **운영 루프 델타만** 더한다 — 위키 내용 중복 없음, 특정 LLM 비종속. 한 루프 = 한 sprint, 루프가 거듭될수록 숙련도가 누적된다.
+> 위키 정본(1단계 링크) 위에 **운영 루프 + 폴더 규칙 델타만** 더한다 — 위키 내용 중복 없음, 특정 LLM 비종속. 한 루프 = 한 sprint, 루프가 거듭될수록 숙련도가 누적된다.
