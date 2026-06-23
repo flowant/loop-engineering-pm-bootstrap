@@ -19,3 +19,8 @@ symlinked `.claude/skills` → `skills/` so Claude Code can invoke skills direct
 Recorded the bootstrap as a 5W1H activity:
 `activities/2026-06-23-174907-bootstrap-llm-wiki-and-operating-loop.md`. Bootstrap steps
 1–3 of MANUAL §3 done; step 4 (first sprint + plan-with-user) is next and awaits a goal.
+
+## [2026-06-23] meta | First sprint scaffolded (Plan stage)
+Created `sprints/2026-06-23-175025-first-sprint/` (sprint.md + tasks/) in the Plan stage,
+checkpoint `PLAN-0`, awaiting the goal from the user — planning is done *with* the user, so
+no goal was fabricated. Bootstrap (MANUAL §3 steps 1–4 scaffolding) complete.

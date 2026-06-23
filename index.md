@@ -16,6 +16,9 @@
 ### Activities
 - [2026-06-23 · bootstrap](activities/2026-06-23-174907-bootstrap-llm-wiki-and-operating-loop.md) — bootstrapped the LLM wiki + operating loop (steps 1–3).
 
+### Sprints
+- [2026-06-23 · first-sprint](sprints/2026-06-23-175025-first-sprint/sprint.md) — 🟡 Plan stage, awaiting goal from user.
+
 ## Knowledge pages
 _(none yet — wiki pages will be added under `wiki/` as sources are ingested)_
 
