@@ -14,3 +14,8 @@ concepts/·sources/·sprints/ 는 lazy 라 미생성. 정본 토대 소스는
 schema(`../CLAUDE.md`) 작성 + skill 발견 심볼릭 링크(.claude/skills → wiki/skills) +
 부트스트랩 5W1H 기록([[activities/2026-06-23-203734-bootstrap]]). 매뉴얼 §3 셋업 종료.
 프로젝트·sprint 0개(첫 루프=4단계는 사용자 첫 목표 후). 다음: 사용자에게 첫 목표 질의.
+
+## [2026-06-23 22:11 KST] sprint | #1 raw/llm-wiki-karpathy.md ingest 시작 (공통)
+첫 루프(매뉴얼 4단계) 개시. 사용자 목표=토대 소스 ingest. 범위=공통(위키 패턴 정본).
+sprint 생성 [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]], recall(직전=bootstrap·
+카탈로그 비어있음) 후 task 6개로 분할. 산출 설계: source 1 + concept 3 페이지.
