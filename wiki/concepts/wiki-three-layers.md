@@ -27,5 +27,17 @@
 - Loop Engineering 델타: gist 의 추상 3계층 위에 **sprint 운영 루프 + 공통/프로젝트 namespace**
   폴더 규칙을 더함.
 
+## 교차출처 강화 — [[concepts/effective-agents]] (sprint #2, **강화**, 모순 없음)
+[[sources/building-effective-agents-anthropic]]의 에이전트 **3원칙**이 schema 계층의 존재 이유를
+외부에서 떠받친다:
+- **③ 잘 문서화된 ACI ↔ schema**: 잘 문서화된 ACI(툴 인터페이스)가 에이전트를 신뢰가능하게
+  만드는 것 = **schema(`CLAUDE.md`)가 LLM 을 "범용 챗봇"이 아닌 규율 있는 위키 유지자로** 만드는
+  것(위 3번). schema 가 곧 *위키 유지 작업의 ACI* 다.
+- **② Transparency ↔ wiki 계층의 가시성**: "에이전트의 계획 단계를 명시적으로 보여줌" =
+  의미 단계마다 git commit·sprint 로그·activity 로 계획·진척을 남기는 이 레포의 narration 규율.
+- **① Simplicity ↔ 계층 분리**: raw/wiki/schema 를 굳이 가르는 것도 단순성의 한 형태(불변·가변·
+  규율을 섞지 않음). 모순 없음 — 같은 설계 가치를 다른 층위에서 표현.
+
 ## 관련
-[[concepts/llm-maintained-wiki]] · [[concepts/wiki-operations]] · [[sources/llm-wiki-karpathy]]
+[[concepts/llm-maintained-wiki]] · [[concepts/wiki-operations]] · [[concepts/effective-agents]] ·
+[[sources/llm-wiki-karpathy]] · [[sources/building-effective-agents-anthropic]]

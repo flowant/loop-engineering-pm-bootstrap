@@ -48,7 +48,7 @@
 - [x] T1 fetch/archive — WebFetch 성공분을 raw/ 에 비-verbatim 아카이브.
 - [x] T2 source page — sources/building-effective-agents-anthropic.md.
 - [x] T3 concept page — concepts/effective-agents.md (신규 hub).
-- [ ] T4 cross-source — 기존 concept 3개 강화/링크 갱신(헤드라인 측정).
+- [x] T4 cross-source — 기존 concept 3개 강화/링크 갱신(헤드라인 측정).
 - [ ] T5 spine — index·log 갱신 + 선제 lint.
 - [ ] T6 activity — 5W1H 기록.
 - [ ] T7 retro — 종합검증·lint·교훈.
@@ -59,6 +59,7 @@
 - [2026-06-23 22:25 KST] T1 완료. WebFetch(Anthropic "Building Effective Agents") 모델 추출 요약을 `raw/building-effective-agents-anthropic.md` 에 **비-verbatim 배너(4요소: NON-VERBATIM·WebFetch·원본 URL·fetch date)** 와 함께 아카이브. 8핵심(워크플로vs에이전트·언제·프레임워크·augmented LLM·5패턴·에이전트루프·ACI·3원칙) 보존.
 - [2026-06-23 22:26 KST] T2 완료. source 요약 페이지 [[sources/building-effective-agents-anthropic]] 작성(#1 source 와 대칭 포맷: Provenance 비-verbatim 명시·절별요약·source→Loop Engineering 매핑표·관련 concept). 신규 concept [[concepts/effective-agents]] 로 forward-link 4건.
 - [2026-06-23 22:27 KST] T3 완료. 신규 hub concept [[concepts/effective-agents]] 작성(워크플로vs에이전트·단순성 우선·augmented LLM·5패턴·에이전트루프·ACI·3원칙). **이 레포 매핑 절**에 cross-synthesis(에이전트루프↔sprint, fanout↔orchestrator-workers, schema↔ACI, memory↔영속위키) — 소스 단독엔 없는 합성. 기존 concept 3개로 상호 링크.
+- [2026-06-23 22:29 KST] **T4 완료(헤드라인)**. 기존 concept 3개에 "교차출처 강화" 절 + 링크 추가: llm-maintained-wiki(augmented LLM memory·분업 확증), wiki-operations(orchestrator-workers/parallelization↔§6 fanout), wiki-three-layers(3원칙↔schema/transparency/simplicity). 모두 **강화**(모순 0, 정직 표기). → **1소스가 touch 한 위키 페이지 = source 1(신규)+concept 1(신규)+concept 3(갱신)=5 (+spine 2 = 7)**. #1(빈 위키 4페이지)과 달리 cross-update 가 실제로 작동.
 
 ## 결과
 _(T7 retro 에서 채움)_

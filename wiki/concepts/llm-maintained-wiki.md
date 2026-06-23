@@ -39,5 +39,15 @@ Vannevar Bush 의 **Memex**(1945): 사적·큐레이션·문서 간 연상 trail
 의 recall 이 이전 activity·회고·skill 을 끌어와 숙련도를 누적(compounding)시킨다. Loop
 Engineering 은 이 위에 **운영 루프(sprint) + 폴더 델타**만 더한 것(정본 `MANUAL.ko.md`).
 
+## 교차출처 강화 — [[concepts/effective-agents]] (sprint #2, **강화**, 모순 없음)
+2번째 소스 [[sources/building-effective-agents-anthropic]]가 이 개념을 **독립적으로 확증**:
+- **augmented LLM 의 memory**: Anthropic 은 에이전트 빌딩블록을 *LLM + retrieval·tools·**memory***
+  로 정의하고 "모델이 무엇을 기억할지 결정"한다고 본다. 영속·compounding 위키는 바로 그 memory 를
+  **외부화·영속화**한 것 — 이 hub 개념이 곧 그 memory 축의 구현태다.
+- **사람 ↔ LLM 분업**: 위 "분업" 절(사람=소싱·질문·taste, LLM=부기 grunt work)을 이 소스가
+  다른 어휘로 재확인 — *사람이 명령/판단(judgement)을 주고, 작업이 분명해지면 에이전트가 독립
+  수행*(raw §6). 두 소스가 같은 분업선을 독립적으로 그음 → 강화.
+
 ## 관련
-[[concepts/wiki-three-layers]] · [[concepts/wiki-operations]] · [[sources/llm-wiki-karpathy]]
+[[concepts/wiki-three-layers]] · [[concepts/wiki-operations]] · [[concepts/effective-agents]] ·
+[[sources/llm-wiki-karpathy]] · [[sources/building-effective-agents-anthropic]]

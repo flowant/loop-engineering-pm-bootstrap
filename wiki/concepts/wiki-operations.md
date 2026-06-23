@@ -34,5 +34,18 @@
 - **이 페이지 자체가 ingest 연산의 산출물** — gist 를 §7 ingest 워크플로대로 합성한 것
   ([[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]]).
 
+## 교차출처 강화 — [[concepts/effective-agents]] (sprint #2, **강화**, 모순 없음)
+[[sources/building-effective-agents-anthropic]]의 에이전트 패턴이 ingest 연산의 **규모화 방법**에
+외부 근거를 준다:
+- **ingest 의 fanout**: gist 는 "1소스가 10–15페이지를 건드린다"고만 하고 *어떻게 규모를
+  감당하나*는 비움. Anthropic 의 **orchestrator-workers**(중앙 LLM 이 분해·위임·종합) +
+  **parallelization/sectioning**(독립 하위작업 병렬)이 그 빈칸을 채운다 = `MANUAL §6-1` "분량이
+  크면 에이전트 팀(병렬 fanout)으로 분담, 본체는 경로·짧은 상태만 회수". 큰 소스 ingest 의 실행
+  설계로 직접 매핑.
+- **단순성 우선**: 단, sprint #1·#2 는 둘 다 소스가 작아 *단일 1M 컨텍스트로 충분, fanout 불필요*
+  로 판단 — "복잡도는 단순 해법이 부족할 때만"(raw §2) 원칙대로 과잉설계를 피함(정직 메모: fanout
+  은 아직 미사용, 규모 커질 때의 예비 설계).
+
 ## 관련
-[[concepts/llm-maintained-wiki]] · [[concepts/wiki-three-layers]] · [[sources/llm-wiki-karpathy]]
+[[concepts/llm-maintained-wiki]] · [[concepts/wiki-three-layers]] · [[concepts/effective-agents]] ·
+[[sources/llm-wiki-karpathy]] · [[sources/building-effective-agents-anthropic]]
