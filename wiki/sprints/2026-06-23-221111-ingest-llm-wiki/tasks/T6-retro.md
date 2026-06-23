@@ -10,7 +10,10 @@
 - [[log]] 에 `retro` 한 줄.
 
 ## 검증 (PASS 조건)
-- [ ] sprint.md 결과·회고 절 채워짐(됐/안 됐 정직 기록).
-- [ ] lint 결과 기록(후보 없으면 "없음"도 기록).
-- [ ] skill 진화 No 사유 명시.
-- [ ] log 에 retro 항목.
+- [x] sprint.md 결과·회고 절 채워짐(됐/안 됐 정직 기록).
+- [x] lint 결과 기록(후보 없음 + Sprints 섹션 신설 관찰).
+- [x] skill 진화 No 사유 명시(ingest 1회차 → 2회+ 미충족; 2회차에 ingest-source 후보).
+- [x] log 에 retro 항목.
+
+## 결과
+sprint #1 종료. 목표 달성, lint 깨끗(orphan 0), skill 미생성(정직). 다음 후보 4건 기록(sprint.md 회고 참조).

@@ -29,3 +29,8 @@ sprint 생성 [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]], recall(직�
 ## [2026-06-23 22:17 KST] task | activity 기록 (ingest 5W1H)
 ingest 작업을 [[activities/2026-06-23-221733-ingest-llm-wiki]] 로 5W1H 기록(사람 프롬프트
 verbatim). [[index]] Activities 섹션 등록. 남은 단계: sprint #1 retro·종료.
+
+## [2026-06-23 22:18 KST] retro | sprint #1 종료 — 목표달성·lint깨끗·skill 미생성(정직)
+[[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]] 종합 검증. 목표 달성(소스→4페이지,
+index/log 도달), lint 후보 없음(orphan 0). skill 진화 안 함 — ingest 1회차라 "2회+" 미충족
+(2회차에 ingest-source skill 강력 후보). 다음 후보: 2nd ingest·query 시연·첫 프로젝트·lint.
