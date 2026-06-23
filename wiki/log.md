@@ -18,3 +18,7 @@ source ../raw/karpathy-llm-wiki.md → [[sources/karpathy-llm-wiki]] 작성, [[i
 ## [2026-06-23 20:03] bootstrap | §2 폴더 토대 (skills/ + projects/)
 [[skills/README]]·[[projects/README]] 생성으로 공통 skill 위치(심볼릭 링크 대상)와 프로젝트 namespace
 토대를 마련. concepts/·sprints/ 는 lazy(§2.2) 미생성. [[index]] 갱신.
+
+## [2026-06-23 20:09] bootstrap | skill 발견 심볼릭 링크
+.claude/skills → ../wiki/skills (상대 경로) 연결. Claude Code 가 wiki/skills/<name>/SKILL.md 를 바로
+invoke. 해석·git mode(120000) 검증 통과. 규약 정본 = CLAUDE.md §5 / MANUAL §2.4.
