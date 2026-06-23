@@ -8,7 +8,7 @@
 
 → https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
 
-링크 문서의 패턴(raw/wiki/schema 3계층 정신)에 맞춰 이 프로젝트에 맞게 **구체화**한다 — gist 는 의도적으로 추상적이라 정확한 폴더명·파일 포맷·위키링크 문법은 네가 합리적으로 정한다. 이 매뉴얼은 그 내용을 반복하지 않는다(위키 정본 = 위 링크).
+링크 문서의 패턴(raw/wiki/schema 3계층 정신)에 맞춰 이 프로젝트에 맞게 **구체화**한다 — gist 는 의도적으로 추상적이라 정확한 폴더명·파일 포맷·위키링크 문법은 네가 합리적으로 정한다. **구체화한 구체 규약은 지침 파일(schema, `CLAUDE.md`/`AGENTS.md`)에 적는다** — 이는 매뉴얼·gist 본문을 그대로 옮기는 '복제'와 구분되는 정당한 자리다(복제 금지 = 본문 옮기기 금지, 구체화 = schema 에 규약화 OK). 토대 소스(이 gist 포함)는 `raw/` 에 아카이브한다 — verbatim 확보가 안 되면 요약 + 정본 URL 을 두고 '비-verbatim'임을 명시한다.
 
 ## 2. 그 위에 이 매뉴얼이 더하는 것 (델타)
 
@@ -18,8 +18,8 @@
 
 ```
 <repo-root>/
-├── CLAUDE.md 또는 AGENTS.md      # 쓰는 LLM CLI 툴의 지침 파일 — §2.2~§2.5 규약 기재
-├── MANUAL.ko.md                  # 이 방법론 (main 브랜치 단독)
+├── CLAUDE.md 또는 AGENTS.md      # 쓰는 LLM CLI 툴의 지침 파일(schema) — §2.2~§2.5 규약 기재
+├── MANUAL.ko.md                  # 이 방법론
 ├── raw/                          # 외부 원본 소스 (불변 — 읽되 고치지 않음)
 └── wiki/                         # LLM 위키 트리 (LLM 소유)
     ├── index.md · log.md         # 위키 spine (링크 문서 규약)
@@ -38,12 +38,12 @@
 
 - `wiki/{skills,concepts,sources}` = **프로젝트 무관 공통 자산** (모든 프로젝트가 호출).
 - `wiki/activities/` = **단일 활동 타임라인** (공통 + 모든 프로젝트 활동이 한 흐름).
-- 카테고리 폴더는 **필요해질 때 만든다**(미리 만들지 않음).
+- **세부·카테고리 폴더는 필요해질 때 만든다**(미리 만들지 않음). 부트스트랩에서 만드는 **필수 폴더는 §3** 참조.
 - **기본 = 프로젝트 전용**. 같은 자산을 **2개 이상 프로젝트가 쓰면 공통(`wiki/skills`·`wiki/concepts`)으로 승격**.
 
 ### 2.3 프로젝트별(namespace) 폴더 규칙
 
-- `wiki/projects/<project-id>/` = 각 프로젝트의 **격리된 namespace** (`<project-id>` = kebab-case).
+- `wiki/projects/<project-id>/` = 각 프로젝트의 **격리된 namespace** (`<project-id>` = kebab-case, 사용자 지정 또는 목표에서 파생).
 - 구조 = `{skills, concepts, sources, sprints}/` + `README.md` (프로젝트별 추가 폴더 가능).
 - **프로젝트 간 격리** — cross-project import 금지. 한 프로젝트 폴더는 다른 프로젝트 폴더를 직접 참조하지 않는다.
 - cross-link: 공통은 `[[skills/<name>]]`, 프로젝트 전용은 `[[projects/<project>/skills/<name>]]` 로 소속을 명시한다.
@@ -52,6 +52,7 @@
 
 - `wiki/skills/` 를 **쓰는 LLM CLI 툴이 스킬을 찾는 위치에 심볼릭 링크(symbolic link)로 연결**한다 (예: Claude Code `.claude/skills → wiki/skills`; Codex 등은 그 툴의 skill 탐색 위치).
 - 프로젝트 전용 skill 은 `wiki/projects/<project>/skills/<name>` 에 실제 파일을 두고, `wiki/skills/<name> → ../projects/<project>/skills/<name>` **역 심볼릭 링크**로 공통 위치에 노출해 툴이 바로 invoke 하게 한다.
+- 공통 skill(실파일)과 프로젝트 skill(역 링크)이 `wiki/skills/` 에서 이름이 겹치면, 프로젝트 것은 `<project>-<name>` 으로 구분한다.
 
 ### 2.5 운영 루프 = sprint
 
@@ -71,11 +72,11 @@
 
 ## 3. 부트스트랩 순서 (지금 할 일)
 
-> **부트스트랩(이 셋업)은 1회성 pre-loop 작업** — sprint 없이 진행하고 `activities/` 에 activity 로만 기록한다. "한 루프 = 한 sprint, sprint 먼저"는 부트스트랩 *이후* 실제 작업부터 적용된다.
+> **부트스트랩 = 1회성 pre-loop.** **셋업(1~3)은 에이전트 단독**으로 끝내고, **첫 루프 개시(4)는 사용자 목표가 필요**하다 — 3단계까지 마친 뒤 멈춰 사용자에게 첫 목표를 묻는다.
 
-1. **1단계 링크로 LLM 위키 구조를 먼저 만든다.**
-2. `wiki/` 아래에 §2.1 폴더(공통 + `projects/` namespace 토대)를 만들고, 쓰는 LLM CLI 툴의 지침 파일에 §2.2~§2.5 규약을 적어 넣고, `wiki/skills/` 를 그 툴의 skill 탐색 위치에 심볼릭 링크로 연결한다.
-3. `wiki/activities/` 에 부트스트랩 완료를 5W1H 로 기록한다.
-4. **첫 sprint 를 만들고, 그 안에서 사용자와 계획부터 수립**한다(1M task 분할; 분량 크면 에이전트 팀·워크플로). 이후 매 sprint(=루프)가 이전 루프 경험을 참고해 숙련도를 높인다.
+1. **1단계 링크로 LLM 위키 구조를 먼저 만든다.** 부트스트랩에서 만드는 **필수 폴더 = wiki spine(`index`·`log`) · `activities/` · `skills/`(심볼릭 대상) · `projects/`(namespace 토대) · `raw/`**. `concepts/`·`sprints/` 등 나머지는 lazy(필요해질 때 생성).
+2. 쓰는 LLM CLI 툴의 지침 파일(schema)에 §2.2~§2.5 규약을 적어 넣고, `wiki/skills/` 를 그 툴의 skill 탐색 위치에 심볼릭 링크로 연결한다.
+3. `wiki/activities/` 에 부트스트랩 완료를 5W1H 로 기록한다 → **여기서 셋업 종료. 사용자에게 첫 목표를 묻는다.**
+4. **(사용자 목표 수령 후)** 첫 sprint 를 만들고, 그 안에서 사용자와 계획부터 수립한다(1M task 분할; 분량 크면 에이전트 팀·워크플로). 이후 매 sprint(=루프)가 이전 루프 경험을 참고해 숙련도를 높인다.
 
 > 위키 정본(1단계 링크) 위에 **운영 루프 + 폴더 규칙 델타만** 더한다 — 위키 내용 중복 없음, 특정 LLM 비종속. 한 루프 = 한 sprint, 루프가 거듭될수록 숙련도가 누적된다.
