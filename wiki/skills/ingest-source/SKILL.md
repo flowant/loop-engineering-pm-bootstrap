@@ -8,6 +8,11 @@ description: 외부/내부 소스 1건을 Loop Engineering 위키에 ingest 한�
 > 공통 skill (프로젝트 무관). 출처 = 이 절차를 손으로 2회 수행한 경험
 > ([[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]] #1, [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] #2)
 > 의 정형화. 규약 정본 = 루트 `CLAUDE.md` §7(ingest)·§8(포맷)·§10(정직). 연산 개념 = [[concepts/wiki-operations]].
+>
+> **v2 — sprint #3 dogfood fix** ([[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]]): 첫 실전 사용에서
+> 검증절 8/8 PASS 였으나 2곳 보강 — ① **touch 수 측정**을 절차 6·7·검증절 #3 에 명문화(compounding 증거를 매
+> ingest 가 자동 기록), ② cross-update 의 **"주제 무관 페이지는 정직 skip"** 케이스를 절차 6·검증절 #3 에 명시
+> (관련 없는데 억지 갱신=날조 방지, §10). 무엇을·왜 = 아래 해당 절 주석.
 
 ## 언제 쓰나
 - 새 소스 **1건**(외부 URL/논문/gist, 또는 내부 문서)을 위키 지식으로 흡수해야 할 때.
@@ -43,9 +48,17 @@ description: 외부/내부 소스 1건을 Loop Engineering 위키에 ingest 한�
 6. **cross-source 갱신(핵심)** — 새 소스가 건드리는 **기존 concept 를 실제로 갱신**: 강화/모순/링크.
    - 모순이 **있으면** 명시하고 낡은 주장을 표시; **없으면** "강화"로 정직 표기(**없는 상충을
      날조하지 않는다**). 갱신 페이지의 "관련"에 새 source/concept 링크 추가(orphan 0 유지).
+   - **대상 선별 = 주제 중첩으로 판단(v2)**: 기존 concept 중 **새 소스와 주제가 실제로 겹치는 것만** 갱신한다.
+     - 주제가 겹치는데 갱신 안 하면 누락(FAIL). 반대로 **주제가 무관한 기존 페이지는 억지로 갱신하지 말고
+       "이 소스의 cross-update 대상 아님"으로 정직 skip**(없는 연결을 만들면 §10 위반 — 날조). "모든 기존
+       페이지를 건드려야 한다"는 뜻이 **아니다**.
    - 빈 위키 1회차라 기존 관련 페이지가 **없으면** "cross-update 대상 없음(N회차)"으로 정직 기록.
+   - **touch 수 측정(v2, compounding 증거)**: 이 소스가 건드린 페이지를 집계한다 —
+     **신규 N + cross-update M + spine 2 = 총 touch**. (예: #2·#3 = 신규 2 + cross-update 3 + spine 2 = 7.)
+     touch 는 위키 *크기*가 아니라 **새 소스와 기존 위키의 주제 중첩**으로 결정되므로 단조증가를 기대하지 말 것.
+     이 수치를 7번 spine 갱신의 `[[log]]` 한 줄 + sprint 결과/retro 에 기록(매 ingest 가 추세 데이터를 남김).
 7. **spine 갱신** — `[[index]]` 에 신규/의미변경 페이지 등록(카테고리별), `[[log]]` 에
-   `## [YYYY-MM-DD HH:MM KST] ingest | <소스명> → <요약>` append.
+   `## [YYYY-MM-DD HH:MM KST] ingest | <소스명> → <요약>` append (**요약에 6번의 touch 수 포함**, v2).
 8. **(sprint 루프 잔여)** activity(5W1H, 사람 프롬프트 verbatim) 기록 → retro → 진화 판정.
 9. **단계별 git commit**(무엇·왜·before/after) — 의미 단계마다 분리(narration).
 
@@ -56,12 +69,13 @@ description: 외부/내부 소스 1건을 Loop Engineering 위키에 ingest 한�
 |---|---|---|---|
 | 1 | 도달성 | 새 source·concept 가 `[[index]]`·`[[log]]` 에서 도달 가능 | index 또는 log 미갱신 |
 | 2 | 합성 | concept 페이지 ≥1 이 소스 핵심을 합성(요약 복붙 아님) | source 요약만 있고 개념 합성 없음 |
-| 3 | cross-update | 기존 관련 concept 갱신됨 **또는** "대상 없음(N회차)" 정직 기록 | 관련 페이지가 있는데 갱신 누락 |
+| 3 | cross-update | **주제가 겹치는** 기존 concept 는 전부 갱신 + **무관한 것은 정직 skip** **또는** "대상 없음(N회차)" 정직 기록 (v2) | **주제 관련** 페이지인데 갱신 누락 **또는** 주제 무관한데 억지 갱신(날조) |
 | 4 | 링크 resolve | 신규/갱신 위키링크 전부 resolve (`grep -rho "\[\[[^]]*\]\]" wiki` → 전부 파일 존재; `<placeholder>` 제외) | 깨진 위키링크 존재 |
 | 5 | orphan 0 | 신규 페이지 inbound ≥1 (다른 페이지가 가리킴) | orphan 페이지(inbound 0) |
 | 6 | raw 정직 | raw 아카이브가 verbatim **또는** NON-VERBATIM 배너 4요소 구비 | 출처/verbatim 표식 없는 아카이브 |
 | 7 | log 파싱 | `grep "^## \[" wiki/log.md | tail -5` 에 이번 ingest 가 prefix 규약대로 보임 | prefix 깨짐 |
 | 8 | 정직 | 강화/모순 표기가 실제와 일치(없는 상충·없는 페이지 수 날조 없음) | 진척·cross-update 과장 |
+| 9 | touch 측정 (v2) | 신규 N + cross-update M + spine 2 = 총 touch 를 집계해 `[[log]]`·sprint 에 기록 | touch 수 미집계/미기록 |
 
 빠른 lint 한 줄(4·5 동시 점검). 위키링크는 `wiki/<X>.md` **또는** skill 폴더 규약
 `wiki/<X>/SKILL.md`(§2) 로 resolve. `<placeholder>`·`^`(명령어 자기참조 오탐) 는 제외:

@@ -20,3 +20,5 @@ skill 은 미리 만들지 않는다. **회고(retro)에서 같은 성격 작업
 ## 현재 skill
 - [[skills/ingest-source]] — 소스 1건 ingest(raw→source→concept→cross-source→index/log).
   ingest 를 손으로 2회(sprint #1·#2) 한 뒤 §6-5 트리거 충족으로 sprint #2 회고에서 생성.
+  **v2 (sprint #3 dogfood fix)**: 첫 실전 사용에서 검증절 8/8 PASS, 단 2곳 보강 —
+  touch 수 측정 절차화 + cross-update "주제 무관 정직 skip" 명문화(검증절 9행).

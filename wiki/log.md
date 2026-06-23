@@ -84,3 +84,10 @@ ReAct/Reflexion↔추상루프, 온도차 nuance)·[[concepts/llm-maintained-wik
 크기 단조증가가 아니라 **주제 중첩**으로 결정([[concepts/wiki-three-layers]] 미접촉이 증거 — #2 retro "자랄수록
 증가" 예상 정직 보정). **dogfood 결과**: 절차 손-재발명 없이 그대로 실행 = 스킬 유효, 단 **2 구멍**(touch 측정
 미수록·검증절 #3 의 "주제 무관 정직 skip" 모호) → 진화=**fix**(개선불요로 덮지 않고 최소 2곳만). 다음 후보: query 시연·fix 스킬 재dogfood.
+
+## [2026-06-23 23:08 KST] skill | ingest-source v2 fix — dogfood 가 드러낸 2곳 보강 (sprint #3 종료)
+[[skills/ingest-source]] 첫 실전 사용([[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]]) 결과
+검증절 8/8 PASS 였으나 2곳 fix: ① **touch 수 측정** 절차화(절차 6·7 + 검증절 신규 #9) — 매 ingest 가
+compounding 추세 데이터를 자동 기록 ② cross-update **"주제 무관 페이지 정직 skip"** 명문화(절차 6·검증절 #3) —
+관련 없는데 억지 갱신=날조 방지(§10). 출처 노트·skills/README v2 이력. 배선 재검증 PASS(심볼릭 resolve·lint 0·9행).
+**정직**: "개선 불요"(구멍 은폐)도 "대대적 재작성"(없는 문제 날조)도 아닌 **최소 2곳 fix** = 양방향 정직. **sprint #3 종료.**

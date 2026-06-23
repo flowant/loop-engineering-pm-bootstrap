@@ -62,7 +62,7 @@ retro·**진화 판정(fix/no-fix)** 기록되면 종료. 기간 무관.
 - [x] T5 spine+verify — index·log 갱신 + **스킬 검증절 8항목 실행·기록**.
 - [x] T6 activity — 5W1H 기록.
 - [x] T7 retro — 종합검증·touch 추세·dogfood 평가·교훈.
-- [ ] T8 evolve — 스킬 fix/no-fix 정직 판정 → **종료**.
+- [x] T8 evolve — 스킬 **fix**(2곳) 정직 판정 → **종료**.
 
 ## 로그 (sprint 내부, append-only)
 - [2026-06-23 22:49 KST] sprint 생성. 목표 합의(3rd ingest + **스킬 dogfood**) + recall(직전 ingest·**스킬 회수**·#2 retro 후보#2·카탈로그) 완료. WebFetch 선검증 성공(Lilian Weng "LLM Powered Autonomous Agents" 확정, fallback 불필요). task 8분할(스킬 절차 9단계 사상). 범위=공통.
@@ -72,6 +72,7 @@ retro·**진화 판정(fix/no-fix)** 기록되면 종료. 기간 무관.
 - [2026-06-23 23:02 KST] **T5 완료(스킬 절차 7 + 검증절 실행)**. [[index]] Concepts(축 B 에 [[concepts/agent-components]], 강화 3개 주석)·Sources([[sources/llm-powered-autonomous-agents]]) 갱신, [[log]] ingest append. **스킬 검증절 8항목 실제 실행 → 전부 PASS**: ①도달성(index/log reachable) ②합성(agent-components 매핑 합성) ③cross-update(3 강화 + wiki-three-layers "대상아님" 정직) ④링크resolve(스킬 lint 한 줄 실행 → **UNRESOLVED 0**) ⑤orphan0(신규 inbound **7·8**) ⑥raw정직(NON-VERBATIM 배너 4요소) ⑦log파싱(grep tail prefix 정상) ⑧정직(강화/대비/온도차/대상아님 = 실제 일치). **dogfood 관찰(→T8)**: 절차는 손-재발명 없이 그대로 실행됐고 8/8 PASS = 스킬 유효. 단 **2개 작은 구멍** 발견 — (a) **touch 수 측정**이 절차/검증절에 없음(사용자 추적 요구·#2 retro 측정인데 스킬엔 미수록), (b) **검증절 #3 모호**("기존 페이지 있는데 미갱신=FAIL" 이 *주제 무관해서 정직히 건너뛴* 케이스를 과잉갱신으로 오인 유도 위험). → T8 에서 정직 fix.
 - [2026-06-23 23:03 KST] **T6 완료(스킬 절차 8 / §8)**. activity [[activities/2026-06-23-230026-ingest-autonomous-agents]] 기록(5W1H + 사람 프롬프트 verbatim + **compounding 증거 1줄**: 스킬 덕에 ingest 순서 재발명 생략 + 검증절 체크리스트로 종료기준 일관 + "대상 아님" 분기로 과잉갱신 차단). [[index]] Activities 등록.
 - [2026-06-23 23:05 KST] **T7 완료(§6-4 회고)**. sprint.md 결과·회고 채움. 종합검증(8/8 PASS·목표 충족). **touch 추세 reconcile**: 사용자 "#1=0,#2=7" 은 두 지표 혼합(0=cross-update·7=총touch) → #3 = cross-update 3·총 7. **발견**: touch 는 위키 크기 단조증가 아니라 **주제 중첩**이 결정(#2 retro 예상 보정, wiki-three-layers 미접촉이 증거). **dogfood 평가**: 8/8 PASS 지만 **2 구멍**(touch 측정 미수록·검증절 #3 모호) → 진화=**fix**(개선불요로 안 덮음, 대대적 재작성도 안 함=중간 정직). [[log]] retro append. 남은 단계: T8 진화(스킬 fix).
+- [2026-06-23 23:08 KST] **T8 완료(§6-5 진화 = fix) → sprint 종료**. [[skills/ingest-source]] 를 **v2 로 최소 수정**: ① 절차 6·7·검증절 신규 #9 에 **touch 수 측정** 명문화(매 ingest 가 추세 데이터 자동 기록) ② 절차 6·검증절 #3 에 **"주제 무관 페이지 정직 skip"** 명시(억지 갱신=날조 방지, §10 정합). 출처 노트·skills/README 에 v2 이력. 재검증: lint UNRESOLVED 0·스킬 심볼릭 resolve PASS·검증절 9행. **정직 메모**: 8/8 PASS 였으나 "개선 불요"로 덮지 않고(구멍 은폐 회피) 딱 2곳만 고침(없는 문제 날조 회피) — 양방향 정직. **sprint #3 종료.**
 
 ## 결과
 **목표 달성 ✅** — Lilian Weng "LLM Powered Autonomous Agents" 를 [[skills/ingest-source]] **절차 그대로
