@@ -19,3 +19,9 @@ schema(`../CLAUDE.md`) 작성 + skill 발견 심볼릭 링크(.claude/skills →
 첫 루프(매뉴얼 4단계) 개시. 사용자 목표=토대 소스 ingest. 범위=공통(위키 패턴 정본).
 sprint 생성 [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]], recall(직전=bootstrap·
 카탈로그 비어있음) 후 task 6개로 분할. 산출 설계: source 1 + concept 3 페이지.
+
+## [2026-06-23 22:13 KST] ingest | "LLM Wiki" (Karpathy gist) → 위키 4페이지 합성
+`raw/llm-wiki-karpathy.md` 를 §7 ingest. 신규: [[sources/llm-wiki-karpathy]] +
+개념 [[concepts/llm-maintained-wiki]]·[[concepts/wiki-three-layers]]·
+[[concepts/wiki-operations]]. [[index]] Concepts/Sources/Sprints 섹션 갱신.
+첫 ingest 라 갱신 대상 기존 페이지 없음(spine 만). orphan 0(상호 링크 완비).
