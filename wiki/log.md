@@ -34,3 +34,9 @@ verbatim). [[index]] Activities 섹션 등록. 남은 단계: sprint #1 retro·�
 [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]] 종합 검증. 목표 달성(소스→4페이지,
 index/log 도달), lint 후보 없음(orphan 0). skill 진화 안 함 — ingest 1회차라 "2회+" 미충족
 (2회차에 ingest-source skill 강력 후보). 다음 후보: 2nd ingest·query 시연·첫 프로젝트·lint.
+
+## [2026-06-23 22:24 KST] sprint | #2 "Building Effective Agents"(Anthropic) ingest 시작 (공통)
+2번째 소스 ingest 개시(#1 retro 의 다음 후보 #1 실행). 범위=공통(에이전트 방법론).
+sprint 생성 [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]], recall(직전
+ingest 경험·#1 retro 예언·카탈로그) 후 task 8분할. WebFetch 선검증 성공 → fallback 불필요.
+헤드라인 = **cross-source 갱신 실측**(기존 concept 강화) + 진화(ingest 2회차→skill 생성 판정).
