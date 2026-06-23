@@ -5,8 +5,13 @@
 > and [`log.md`](log.md) for the chronological record.
 
 ## Schema & meta
-- [CLAUDE.md](CLAUDE.md) — schema: wiki structure, conventions, and workflows.
+- [CLAUDE.md](CLAUDE.md) — schema: wiki structure, conventions, workflows, **and the Loop Engineering operating loop** (§6–§8).
 - [MANUAL.ko.md](MANUAL.ko.md) — Loop Engineering methodology manual (the operating-loop delta on top of this wiki).
+
+## Operations layer (Loop Engineering)
+- [activities/](activities/) — activity records (the loop's memory), 5W1H per file.
+- [sprints/](sprints/) — work containers; one loop = one sprint.
+- [skills/](skills/) — reusable procedures (symlinked into `.claude/skills`).
 
 ## Knowledge pages
 _(none yet — wiki pages will be added under `wiki/` as sources are ingested)_

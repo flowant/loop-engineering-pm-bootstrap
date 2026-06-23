@@ -97,3 +97,66 @@ The tedious part of a knowledge base is not the reading or thinking — it's the
 touch many files in one pass. So the human curates sources and directs analysis while the
 agent carries the maintenance burden. Over time the cross-references are already there and
 the contradictions are already flagged.
+
+---
+
+# Operating loop — Loop Engineering (delta on top of the wiki)
+
+> This section is the **delta** added by `MANUAL.ko.md` (the Loop Engineering methodology):
+> the operating loop that runs *on top of* the wiki above. It does not change the wiki
+> schema — it adds an operations layer. **Core idea:** run work as a repeating loop
+> (= sprint), not one-off tasks, and let each loop raise skill by drawing on the previous
+> loop's experience. The wiki **is the project's memory**; all activity and sprint records
+> are stored inside it.
+
+## 6. Operating folders (added at the wiki root)
+
+- `activities/` — activity records (the loop's memory). One activity = one file.
+- `sprints/` — work containers (one loop = one sprint).
+- `skills/` — reusable procedures. Symlinked into `.claude/skills` so Claude Code can
+  invoke them directly.
+
+(Wiki knowledge pages stay under `wiki/` per §1–§5. These three folders are the
+operations layer.)
+
+## 7. The loop = a sprint
+
+**One loop = one sprint.** When starting work, **create a sprint first**
+(`sprints/<timestamp-slug>/`) and run the stages below inside it. **Planning happens
+inside the sprint, together with the user** — not outside it.
+
+A sprint's stages:
+
+1. **Plan** — set the goal *with the user* inside the sprint. **Recall**: review prior
+   sprints' activities / retros / skills. Then split the work into **tasks that each fit a
+   single context (≤ 1M tokens)**. If the work is large — a single sub-agent can also hit
+   the 1M limit — fan it out to an **agent team (parallel) or a workflow**, and have the
+   main context recover only **paths and short status**, not full dumps.
+2. **Execute** — work the tasks. `sprint.md` (goal · context · checkpoint · task index ·
+   log · result) plus `tasks/T<N>-*.md`. If interrupted, **resume from the checkpoint**.
+   **Scope-driven**, not time-boxed — the sprint ends when the goal is met.
+3. **Record (activity)** — 1 activity = 1 file `activities/YYYY-MM-DD-HHMMSS-<slug>.md`,
+   written **5W1H**, stamped at completion, wikilinked to the prior and related pages. When
+   recording a conversation, **keep every human prompt verbatim** and **summarize the LLM
+   replies briefly** — the accumulated human prompts are the signal of the human's *taste*.
+4. **Retro** — at sprint end, **comprehensively verify & evaluate the sprint** (goal met?
+   deliverables checked? what worked / what didn't) → skim the activities and synthesize
+   lessons into wiki knowledge pages (`wiki/`).
+5. **Evolve (skill)** — if the retro shows the **same kind of task was done ≥ 2 times
+   without a skill**, create or fix a skill for it. A skill =
+   `skills/<name>/SKILL.md`, required parts: **when to use · inputs/outputs · procedure ·
+   a verification section** (how to judge PASS/FAIL; without verification it is
+   incomplete). Symlink `skills/` into the tool's skill-discovery location (Claude Code:
+   `.claude/skills` → `skills/`) so skills are invocable.
+
+**Why the loop turns** — the next sprint's *recall* pulls in the previous sprint's
+activities, retro, and skills, so **work proficiency improves each loop**. This compounding
+of skill is the point of Loop Engineering.
+
+## 8. Loop invariants (apply to every loop)
+
+- **Invariant**: a stop condition, a budget ceiling, "record everything (incl. no-ops &
+  failures)", and re-run safety (checkpoints).
+- **Honesty**: never fabricate progress. "No candidate · no lesson · no change" is a valid
+  result and is recorded as-is. Mark estimates as estimates.
+
