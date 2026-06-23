@@ -22,3 +22,7 @@ source ../raw/karpathy-llm-wiki.md → [[sources/karpathy-llm-wiki]] 작성, [[i
 ## [2026-06-23 20:09] bootstrap | skill 발견 심볼릭 링크
 .claude/skills → ../wiki/skills (상대 경로) 연결. Claude Code 가 wiki/skills/<name>/SKILL.md 를 바로
 invoke. 해석·git mode(120000) 검증 통과. 규약 정본 = CLAUDE.md §5 / MANUAL §2.4.
+
+## [2026-06-23 20:10] activity | 부트스트랩 완료 기록 (5W1H)
+[[activities/2026-06-23-200319-bootstrap]] 작성 — 사람 프롬프트 verbatim + 산출물 + lazy 미생성 명세.
+부트스트랩(pre-loop) 종료. 다음은 §3.4 첫 sprint(사용자와 목표 수립). [[index]] activities 절 갱신.
