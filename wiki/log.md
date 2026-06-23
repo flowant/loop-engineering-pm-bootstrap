@@ -14,3 +14,7 @@
 ## [2026-06-23 20:03] ingest | Karpathy "LLM Wiki" (방법론 토대)
 source ../raw/karpathy-llm-wiki.md → [[sources/karpathy-llm-wiki]] 작성, [[index]] sources 절 갱신.
 이 ingest 가 위키의 index/log/위키링크 규약을 실제 소스 위에서 처음 시연.
+
+## [2026-06-23 20:03] bootstrap | §2 폴더 토대 (skills/ + projects/)
+[[skills/README]]·[[projects/README]] 생성으로 공통 skill 위치(심볼릭 링크 대상)와 프로젝트 namespace
+토대를 마련. concepts/·sprints/ 는 lazy(§2.2) 미생성. [[index]] 갱신.
