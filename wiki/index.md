@@ -18,7 +18,7 @@
 
 ## Skills (공통) — `skills/`
 프로젝트 무관 공통 skill. `.claude/skills` 가 이 폴더를 가리킨다(심볼릭 링크).
-- _(아직 없음 — skill 은 회고에서 "같은 작업 2회+ 무-skill" 일 때 lazy 생성)_
+- [[skills/ingest-source]] — 소스 1건을 위키에 ingest(raw 아카이브→source 요약→concept 합성→기존 페이지 cross-source 갱신→index/log). ingest 2회차(sprint #1·#2) 후 §6-5 트리거 충족으로 생성. 필수 4절(언제·입출력·절차·검증절) 구비.
 
 ## Concepts (공통) — `concepts/`
 **축 A — 위키 패턴(무엇을 어떻게 쌓나)**, 출처 [[sources/llm-wiki-karpathy]]:

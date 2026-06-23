@@ -52,7 +52,7 @@
 - [x] T5 spine — index·log 갱신 + 선제 lint.
 - [x] T6 activity — 5W1H 기록.
 - [x] T7 retro — 종합검증·lint·교훈.
-- [ ] T8 evolve — ingest-source skill 생성 + 배선 검증 → **종료**.
+- [x] T8 evolve — ingest-source skill 생성 + 배선 검증 → **종료**. **← 현재(완료)**
 
 ## 로그 (sprint 내부, append-only)
 - [2026-06-23 22:24 KST] sprint 생성. 목표 합의 + recall(직전 ingest 경험·#1 retro 예언·카탈로그) 완료. WebFetch 선검증 성공(소스 확정, fallback 불필요). task 8분할. 범위=공통.
@@ -63,6 +63,7 @@
 - [2026-06-23 22:30 KST] T5 완료. [[index]] Concepts(축 A 위키패턴/축 B 에이전트설계로 분리)·Sources·Sprints 갱신, [[log]] ingest 이벤트 append. **선제 lint PASS**: 실 위키링크 전부 resolve(UNRESOLVED 3건은 README `<placeholder>` 2 + lint 명령어 텍스트 자기참조 1 = 의도/오탐), 신규 페이지 inbound 9·8(orphan 0), log prefix grep 파싱 정상.
 - [2026-06-23 22:36 KST] T6 완료. activity [[activities/2026-06-23-223559-ingest-building-effective-agents]] 기록(5W1H + 단계→커밋 + 사람 프롬프트 verbatim). [[index]] Activities 등록.
 - [2026-06-23 22:38 KST] T7 완료. sprint.md 결과·회고 절 채움(종합검증·lint PASS·cross-source 7페이지 실측 보고·교훈 합성). 진화 판정 = **생성**(ingest 2회차 충족). [[log]] retro append. 남은 단계: T8 진화(skill 생성).
+- [2026-06-23 22:40 KST] T8 완료. **첫 skill [[skills/ingest-source]] 생성**(필수 4절 + 검증절 8항목 PASS/FAIL). §2.4 배선 검증 PASS(심볼릭 링크 경유 발견 + 툴 skill 목록 등장). [[index]] Skills·skills/README·[[log]] skill 갱신. **sprint #2 종료.**
 
 ## 결과
 **목표 달성 ✅** — Anthropic "Building Effective Agents" 를 §7 ingest 워크플로대로 위키에 합성 +

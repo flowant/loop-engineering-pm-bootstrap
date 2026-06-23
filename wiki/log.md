@@ -54,3 +54,10 @@ ingest. 신규: [[sources/building-effective-agents-anthropic]] + hub [[concepts
 후보 없음(orphan 0). **cross-source 실측**: 1소스 touch=7(신규 2 + 갱신 3 + spine 2), #1(cross-
 update 0)과 대비해 compounding 첫 입증(gist "10–15" 는 성숙 위키 기준이라 7 정상, 정직). 진화 판정
 = **생성**(ingest 2회차 → §6-5 충족) → 다음 skill 단계에서 실행. 다음 후보: query 시연·skill dogfood.
+
+## [2026-06-23 22:40 KST] skill | ingest-source 생성 (첫 skill) — ingest 2회차 트리거 충족
+[[skills/ingest-source]] 생성(공통, 실파일 `wiki/skills/ingest-source/SKILL.md`). sprint #1·#2 의
+손-ingest 를 정형화: raw 아카이브(비-verbatim 정직)→source→concept→**cross-source 갱신**→index/log.
+필수 4절(언제·입출력·절차·**검증절 8항목 PASS/FAIL**) 구비. §2.4 배선 검증: `.claude/skills →
+wiki/skills` 경유로 `.claude/skills/ingest-source/SKILL.md` resolve PASS + 툴 skill 목록 등장 확인.
+[[index]] Skills·skills/README 갱신. **sprint #2 종료.** (1회차였던 #1 은 정직하게 미생성했음.)

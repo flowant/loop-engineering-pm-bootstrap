@@ -15,4 +15,8 @@ skill 을 탐색하는 위치로 **심볼릭 링크 연결되는 대상**이다 
 
 ## 생성 시점
 skill 은 미리 만들지 않는다. **회고(retro)에서 같은 성격 작업을 2회 이상 skill 없이
-했을 때** 만들거나 고친다. 현재: _없음._
+했을 때** 만들거나 고친다.
+
+## 현재 skill
+- [[skills/ingest-source]] — 소스 1건 ingest(raw→source→concept→cross-source→index/log).
+  ingest 를 손으로 2회(sprint #1·#2) 한 뒤 §6-5 트리거 충족으로 sprint #2 회고에서 생성.
