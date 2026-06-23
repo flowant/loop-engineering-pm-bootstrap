@@ -48,6 +48,18 @@ Engineering 은 이 위에 **운영 루프(sprint) + 폴더 델타**만 더한 �
   다른 어휘로 재확인 — *사람이 명령/판단(judgement)을 주고, 작업이 분명해지면 에이전트가 독립
   수행*(raw §6). 두 소스가 같은 분업선을 독립적으로 그음 → 강화.
 
+## 교차출처 — [[concepts/agent-components]] (sprint #3, **강화 + 대비/sharpening**, 모순 없음)
+3번째 소스 [[sources/llm-powered-autonomous-agents]](Lilian Weng)가 이 개념의 핵심 대비를 **외부 어휘로 날카롭게** 한다:
+- **Weng 의 long-term memory = 외부 vector store + MIPS/ANN 검색 = 사실상 RAG**(raw §2). 즉 Weng 은
+  자율 에이전트의 장기 기억으로 **vector-retrieval(RAG)을 default 로** 제시한다.
+- 그런데 위 "RAG 와의 핵심 차이" 절의 주장(위키는 교차참조·모순표시·synthesis 가 *이미* 되어 있는
+  **사전합성·compounding 아티팩트**)이 바로 그 default 의 **대안**임을 Weng 의 용어로 sharpening 할 수 있다:
+  Weng 의 장기 memory 는 *매 쿼리 시 vector 검색으로 파편을 다시 잇고*, LLM 위키는 *한 번 합성해 계속
+  최신 유지*. **같은 "장기 memory" 자리를 두 방식이 다르게 푼다** — 상충이 아니라 *대비*(이 개념의 차별점이 더 또렷해짐).
+- 또 Weng 의 단기(in-context)/장기(외부) 계층은 이 위키의 **recall**(장기=`wiki/` → 단기=1M 컨텍스트 로딩)과
+  동형 → memory 축을 3소스(Karpathy·Anthropic·Weng)가 삼각측량. 상세 해부는 [[concepts/agent-components]].
+
 ## 관련
 [[concepts/wiki-three-layers]] · [[concepts/wiki-operations]] · [[concepts/effective-agents]] ·
-[[sources/llm-wiki-karpathy]] · [[sources/building-effective-agents-anthropic]]
+[[concepts/agent-components]] · [[sources/llm-wiki-karpathy]] ·
+[[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]]

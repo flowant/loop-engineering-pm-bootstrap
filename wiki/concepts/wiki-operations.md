@@ -46,6 +46,16 @@
   로 판단 — "복잡도는 단순 해법이 부족할 때만"(raw §2) 원칙대로 과잉설계를 피함(정직 메모: fanout
   은 아직 미사용, 규모 커질 때의 예비 설계).
 
+## 교차출처 — [[concepts/agent-components]] (sprint #3, **강화(가벼움)**, 모순 없음)
+3번째 소스 [[sources/llm-powered-autonomous-agents]](Lilian Weng)가 위 "확장(qmd)" 절의 **스케일링 검색에
+정식 어휘**를 준다:
+- 위키가 ~100 소스/수백 페이지를 넘어 검색엔진(qmd: BM25/vector+rerank)이 필요해질 때, 그 vector 검색의
+  실체 = Weng 이 정리한 **MIPS(Maximum Inner Product Search)의 ANN**: LSH·ANNOY·HNSW·FAISS·ScaNN(raw §2).
+  즉 "위키 검색엔진" 스케일링은 Weng 의 *agent long-term memory 검색* 과 **같은 retrieval 문제**다.
+- 단, 현재 이 위키(소스 3·페이지 ~10)는 [[index]] 카탈로그로 충분 — vector 검색은 **아직 불필요**(정직 메모,
+  gist·Weng 둘 다 "소규모는 단순 검색으로 족하다"). 상세는 [[concepts/agent-components]] memory 절.
+
 ## 관련
 [[concepts/llm-maintained-wiki]] · [[concepts/wiki-three-layers]] · [[concepts/effective-agents]] ·
-[[sources/llm-wiki-karpathy]] · [[sources/building-effective-agents-anthropic]]
+[[concepts/agent-components]] · [[sources/llm-wiki-karpathy]] ·
+[[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]]

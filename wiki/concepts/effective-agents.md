@@ -69,6 +69,21 @@ truth' 획득**(툴 결과·코드 실행)으로 진척 평가 → **체크포�
 - **augmented LLM 의 memory ↔ 영속 위키**: 모델이 "무엇을 기억할지 결정" 하는 memory 를 외부화·
   영속화한 것이 compounding 위키 → [[concepts/llm-maintained-wiki]].
 
+## 교차출처 — [[concepts/agent-components]] (sprint #3, **강화 + 보완**, 모순 없음)
+3번째 소스 [[sources/llm-powered-autonomous-agents]](Lilian Weng)가 이 개념을 **내부에서 보완**한다:
+- **augmented LLM 의 내부를 펼침**: 이 페이지의 빌딩블록 *augmented LLM = retrieval·tools·**memory*** (raw §4)는
+  Weng 의 3컴포넌트 **planning · memory · tool use** 와 **같은 대상의 다른 분해**다. Weng 은 그 추상
+  블록을 구성요소 단위로 해부(memory=단기/장기, tool use=MRKL/Toolformer 등) → 이 개념의 *설계 철학*
+  렌즈를 Weng 의 *내부 해부* 렌즈가 보완. → [[concepts/agent-components]].
+- **자율 에이전트 루프의 구체 기법**: 이 페이지의 추상 루프(raw §6: 계획→환경 ground truth→체크포인트)를
+  Weng 의 **ReAct**(추론+행동 교차)·**Reflexion**(reward·휴리스틱으로 실패 trajectory 감지)이 *이름 붙은 기법*
+  으로 구현. 추상 원칙↔구체 메커니즘이 맞물림(강화).
+- **정직 nuance(온도차, 상충 아님)**: Weng(2023)은 자율 에이전트 기법을 풍부히 **열거**하고, 이 소스
+  Anthropic(2024)은 "단순함 우선·대부분 augmented LLM 한 번으로 충분"을 **경계**한다. 강조점은 다르나
+  **모순 아님** — Weng 의 *Challenges* 절(유한 컨텍스트·장기계획 취약·NL 신뢰성)이 바로 그 경계를 2023 년에
+  이미 예고했다. 두 소스는 같은 한계 인식을 1년 간격으로 공유.
+
 ## 관련
-[[sources/building-effective-agents-anthropic]] · [[concepts/llm-maintained-wiki]] ·
+[[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]] ·
+[[concepts/agent-components]] · [[concepts/llm-maintained-wiki]] ·
 [[concepts/wiki-operations]] · [[concepts/wiki-three-layers]]

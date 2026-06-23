@@ -58,7 +58,7 @@ retro·**진화 판정(fix/no-fix)** 기록되면 종료. 기간 무관.
 - [x] T1 fetch/archive — WebFetch 성공분을 raw/ 에 NON-VERBATIM 아카이브.
 - [x] T2 source page — sources/llm-powered-autonomous-agents.md.
 - [x] T3 concept page — concepts/agent-components.md (신규 hub).
-- [ ] T4 cross-source — 기존 concept 강화/링크 갱신 + touch 실측.
+- [x] T4 cross-source — 기존 concept 강화/링크 갱신 + touch 실측.
 - [ ] T5 spine+verify — index·log 갱신 + **스킬 검증절 8항목 실행·기록**.
 - [ ] T6 activity — 5W1H 기록.
 - [ ] T7 retro — 종합검증·touch 추세·dogfood 평가·교훈.
@@ -68,6 +68,7 @@ retro·**진화 판정(fix/no-fix)** 기록되면 종료. 기간 무관.
 - [2026-06-23 22:49 KST] sprint 생성. 목표 합의(3rd ingest + **스킬 dogfood**) + recall(직전 ingest·**스킬 회수**·#2 retro 후보#2·카탈로그) 완료. WebFetch 선검증 성공(Lilian Weng "LLM Powered Autonomous Agents" 확정, fallback 불필요). task 8분할(스킬 절차 9단계 사상). 범위=공통.
 - [2026-06-23 22:51 KST] **T1 완료**(스킬 절차 2). WebFetch 추출본을 `raw/llm-powered-autonomous-agents.md` 에 **NON-VERBATIM 배너 4요소**(비-verbatim·WebFetch·원본 URL·fetch date)와 함께 아카이브. 3컴포넌트(planning: CoT/ToT/LLM+P·ReAct/Reflexion/CoH/AD · memory: 감각/단기/장기·MIPS-ANN(LSH/ANNOY/HNSW/FAISS/ScaNN) · tool-use: MRKL/Toolformer/HuggingGPT/API-Bank) + case studies + challenges 3 보존. 스킬 검증절 #6(raw 정직) 선통과.
 - [2026-06-23 22:54 KST] **T2·T3 완료**(스킬 절차 4·5). source 페이지 [[sources/llm-powered-autonomous-agents]](#1·#2 와 대칭: Provenance NON-VERBATIM·절별요약·source→repo 매핑표·관련 concept) + 신규 hub concept [[concepts/agent-components]](planning/memory/tool-use 해부 + 이 레포 매핑: memory↔recall·위키, self-reflection↔retro, decomposition↔task 분할). **중복 아님 판정**: effective-agents=설계철학 / agent-components=내부해부 → 보완(스킬 절차 5 대로 신규). 상호 링크로 orphan 0 예정(T5 lint 확인).
+- [2026-06-23 22:58 KST] **T4 완료(헤드라인, 스킬 절차 6)**. 기존 concept **3개** 강화: effective-agents(augmented LLM 의 내부를 Weng 3컴포넌트가 펼침 + ReAct/Reflexion 이 추상 루프 구현 + **정직 nuance**: Weng2023 열거 vs Anthropic2024 경계 = 온도차이지 모순 아님), llm-maintained-wiki(Weng long-term memory=vector store/RAG ↔ 위키=사전합성 대안, **대비 sharpening**), wiki-operations(MIPS/ANN=qmd 스케일링 정식 어휘, 가벼운 강화). **wiki-three-layers = 갱신 안 함**: Weng 의 에이전트 해부가 raw/wiki/schema 3계층과 진짜 연결 약함 → **억지 갱신 거부(§10 정직, 스킬 절차 6 "대상 아님" 분기)**. **touch 실측**: 신규 2 + cross-update 3 + spine 2 = **총 7** (cross-update 수 #2=3 = #3=3). → **추세 발견(정직)**: touch 는 위키 크기에 단조증가가 아니라 **주제 중첩(topical overlap)** 으로 결정 — #2 retro 의 "자랄수록 증가" 예상을 #3 가 정직히 보정(4번째 concept 은 주제 무관이라 미접촉).
 
 ## 결과
 _(T8 종료 시 채움)_
