@@ -35,8 +35,8 @@
 ## checkpoint (재개 지점)
 - [x] 계획 — sprint 생성·목표 합의·recall 완료.
 - [x] T1 읽기/추출 — 핵심 명제 9개, 산출 페이지 설계 확정.
-- [x] T2 source page — `sources/llm-wiki-karpathy.md` 작성. **← 현재**
-- [ ] T3 concept pages
+- [x] T2 source page — `sources/llm-wiki-karpathy.md` 작성.
+- [x] T3 concept pages — concepts/ 3개 작성(cross-link 완비). **← 현재**
 - [ ] T4 spine 갱신
 - [ ] T5 activity
 - [ ] T6 retro → 종료
@@ -44,6 +44,7 @@
 ## 로그 (sprint 내부, append-only)
 - [2026-06-23 22:11 KST] sprint 생성. 목표 합의·recall(직전=bootstrap, 카탈로그 비어있음) 완료. task 6개로 분할. 범위=공통.
 - [2026-06-23 22:12 KST] T1 완료(소스 정독·명제 9개 추출). T2 완료(source 요약 페이지 작성, sources/ lazy 폴더 첫 생성).
+- [2026-06-23 22:13 KST] T3 완료. concepts/ lazy 폴더 첫 생성 + 개념 3개(llm-maintained-wiki hub, wiki-three-layers, wiki-operations). 상호 cross-link + source back-link 완비(orphan 0 설계).
 
 ## 결과
 _(retro 에서 채움)_
