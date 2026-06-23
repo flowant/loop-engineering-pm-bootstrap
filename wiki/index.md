@@ -20,17 +20,23 @@
 - _(아직 없음 — skill 은 회고에서 "같은 작업 2회+ 무-skill" 일 때 lazy 생성)_
 
 ## Concepts (공통) — `concepts/`
-- [[concepts/llm-maintained-wiki]] — 핵심 idea: 영속·compounding 지식 아티팩트(RAG 대비), 사람↔LLM 분업, 유지비≈0, Memex 계보.
-- [[concepts/wiki-three-layers]] — raw(불변)/wiki(LLM 소유)/schema(지침) 3계층 아키텍처 + 이 레포 인스턴스화.
-- [[concepts/wiki-operations]] — ingest/query/lint 3 연산 + index(내용)·log(시간) spine + 확장(qmd).
+**축 A — 위키 패턴(무엇을 어떻게 쌓나)**, 출처 [[sources/llm-wiki-karpathy]]:
+- [[concepts/llm-maintained-wiki]] — 핵심 idea: 영속·compounding 지식 아티팩트(RAG 대비), 사람↔LLM 분업, 유지비≈0, Memex 계보. (+effective-agents 강화)
+- [[concepts/wiki-three-layers]] — raw(불변)/wiki(LLM 소유)/schema(지침) 3계층 아키텍처 + 이 레포 인스턴스화. (+effective-agents 강화)
+- [[concepts/wiki-operations]] — ingest/query/lint 3 연산 + index(내용)·log(시간) spine + 확장(qmd). (+effective-agents 강화)
+
+**축 B — 에이전트 설계(그 위키를 유지하는 에이전트를 어떻게)**, 출처 [[sources/building-effective-agents-anthropic]]:
+- [[concepts/effective-agents]] — 워크플로vs에이전트·단순성 우선·augmented LLM·5 워크플로 패턴·자율 에이전트 루프·ACI·3원칙 + Loop Engineering 매핑(루프↔sprint, fanout↔orchestrator-workers).
 
 ## Sources (공통) — `sources/`
 외부 자료 정리 페이지(원본은 루트 `../raw/`, 불변).
-- [[sources/llm-wiki-karpathy]] — Andrej Karpathy "LLM Wiki" gist 요약(위키 패턴 정본 토대 소스). 원본 `../raw/llm-wiki-karpathy.md`.
+- [[sources/llm-wiki-karpathy]] — Andrej Karpathy "LLM Wiki" gist 요약(위키 패턴 정본 토대 소스). 원본 `../raw/llm-wiki-karpathy.md` (verbatim).
+- [[sources/building-effective-agents-anthropic]] — Anthropic "Building Effective Agents" 요약(에이전트 설계 방법론). 원본 `../raw/building-effective-agents-anthropic.md` (⚠️ NON-VERBATIM, WebFetch 요약).
 
 ## Sprints (공통) — `sprints/`
 공통 운영 루프 기록(프로젝트 전용은 `projects/<id>/sprints/`).
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]] — #1 토대 소스 ingest (완료, range=공통).
+- [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] — #2 2번째 소스 ingest + cross-source 강화 + ingest skill 화 (완료, range=공통).
 
 ## Projects — `projects/<project-id>/`
 프로젝트별 격리 namespace.

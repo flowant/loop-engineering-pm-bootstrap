@@ -40,3 +40,11 @@ index/log 도달), lint 후보 없음(orphan 0). skill 진화 안 함 — ingest
 sprint 생성 [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]], recall(직전
 ingest 경험·#1 retro 예언·카탈로그) 후 task 8분할. WebFetch 선검증 성공 → fallback 불필요.
 헤드라인 = **cross-source 갱신 실측**(기존 concept 강화) + 진화(ingest 2회차→skill 생성 판정).
+
+## [2026-06-23 22:30 KST] ingest | "Building Effective Agents"(Anthropic) → 신규 2 + 갱신 3 페이지
+2번째 소스(WebFetch, 비-verbatim 아카이브 `../raw/building-effective-agents-anthropic.md`)를 §7
+ingest. 신규: [[sources/building-effective-agents-anthropic]] + hub [[concepts/effective-agents]].
+**cross-source 강화**: [[concepts/llm-maintained-wiki]](augmented LLM memory·분업)·
+[[concepts/wiki-operations]](orchestrator-workers↔§6 fanout)·[[concepts/wiki-three-layers]]
+(3원칙↔schema) 3개 갱신(모순 0). → **1소스 touch = 5페이지(+spine 2)**, #1 의 cross-update 부재를
+이번에 실증. [[index]] Concepts(축 A/B 분리)·Sources·Sprints 갱신.
