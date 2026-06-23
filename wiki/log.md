@@ -48,3 +48,9 @@ ingest. 신규: [[sources/building-effective-agents-anthropic]] + hub [[concepts
 [[concepts/wiki-operations]](orchestrator-workers↔§6 fanout)·[[concepts/wiki-three-layers]]
 (3원칙↔schema) 3개 갱신(모순 0). → **1소스 touch = 5페이지(+spine 2)**, #1 의 cross-update 부재를
 이번에 실증. [[index]] Concepts(축 A/B 분리)·Sources·Sprints 갱신.
+
+## [2026-06-23 22:38 KST] retro | sprint #2 회고 — 목표달성·lint깨끗·cross-source 7페이지 실측
+[[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] 종합 검증. 목표 달성, lint
+후보 없음(orphan 0). **cross-source 실측**: 1소스 touch=7(신규 2 + 갱신 3 + spine 2), #1(cross-
+update 0)과 대비해 compounding 첫 입증(gist "10–15" 는 성숙 위키 기준이라 7 정상, 정직). 진화 판정
+= **생성**(ingest 2회차 → §6-5 충족) → 다음 skill 단계에서 실행. 다음 후보: query 시연·skill dogfood.
