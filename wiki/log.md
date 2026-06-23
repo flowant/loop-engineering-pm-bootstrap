@@ -1,0 +1,16 @@
+# 위키 로그 (log)
+
+> **append-only 시간순 기록.** ingest·query·lint·activity·sprint·retro·skill 등 위키에 일어난 일을
+> 한 줄 헤더로 누적한다. 일반 도구로 파싱 가능하도록 형식 고정:
+>
+> `## [YYYY-MM-DD HH:MM] <op> | <대상>` + 1~3줄 본문(무엇을·관련 페이지 링크).
+> `<op>` ∈ {bootstrap, ingest, query, lint, activity, sprint, retro, skill}. 최신 항목을 **아래에** 덧붙인다.
+
+---
+
+## [2026-06-23 20:03] bootstrap | 위키 spine 생성
+[[index]] · log 생성. raw/wiki/schema 3계층 중 wiki Layer 개시. 토대 소스는 ../raw/karpathy-llm-wiki.md.
+
+## [2026-06-23 20:03] ingest | Karpathy "LLM Wiki" (방법론 토대)
+source ../raw/karpathy-llm-wiki.md → [[sources/karpathy-llm-wiki]] 작성, [[index]] sources 절 갱신.
+이 ingest 가 위키의 index/log/위키링크 규약을 실제 소스 위에서 처음 시연.
