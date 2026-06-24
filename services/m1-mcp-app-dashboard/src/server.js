@@ -32,7 +32,7 @@ function jsonResult(obj) {
   return { content: [{ type: "text", text: JSON.stringify(obj, null, 2) }] };
 }
 
-const server = new McpServer({ name: "m1-mcp-app-dashboard", version: "0.4.0" });
+const server = new McpServer({ name: "m1-mcp-app-dashboard", version: "0.5.0" });
 
 // --- ext-apps UI 리소스 uri (status_dashboard·status_list 가 _meta.ui.resourceUri 로 가리킨다 = "열림"의 핵심) ---
 const DASHBOARD_URI = "ui://m1-dashboard/dashboard.html"; // ui://<ns>/<app>.html

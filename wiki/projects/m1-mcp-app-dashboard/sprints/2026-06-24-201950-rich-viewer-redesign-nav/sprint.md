@@ -40,10 +40,10 @@
 - `2026-06-24-201950+` **task** C4: `src/mermaid-svg.js`(순수 flowchart/graph TD/TB/LR/RL→SVG 문자열, hand-rolled, node:fs 0) + md-render ```mermaid 통합(지원=SVG·미지원=라벨 코드블록 fallback). 개념 [[concepts/wiki-operations]] 에 운영루프 샘플 flowchart 추가(실렌더 시연). smoke 단위(flowchart SVG·sequence→null fallback).
 - `2026-06-24-201950+` **task** C5: 데이터레이어 read-only `getDoc(ref)`/resolveDoc(activity stem 또는 wiki ref→md, path-safe) 추가(기존 함수 불변). status_item 이 getDoc 사용(stem 하위호환+ref 일반). --http `/doc/<ref>` 라우트. smoke(status_item ref·/doc·getDoc 동치·bogus isError/404).
 - `2026-06-24-201950+` **task** C6: 뷰어 라우팅 — render-html `itemBody`/`renderItemHTML`(뒤로·op칩·related 클릭·md 본문)+행 `data-item-id`+`[[ref]]` data-wikilink. `ui/app-runtime.js`(한 iframe 뷰 라우터: home↔item, 백스택, event delegation) + dashboard.js/list.js 가 mountApp. smoke C 번들 흔적(data-wikilink·op 색 var).
-- `2026-06-24-201950+` **build** 헤드라인(activity=[[activities/2026-06-24-201950-build-rich-viewer-redesign-nav]]). C2~C6 통합 빌드+검증.
+- `2026-06-24-204640` **build** 헤드라인(activity=[[activities/2026-06-24-204640-build-rich-viewer-redesign-nav]]). C2~C6 통합 빌드+검증. 발견: md-render null-바이트 센티넬→grep 바이너리 취급→verify 깨짐을 smoke FAIL 로 포착, PUA(String.fromCharCode) 로 교정.
 
 ## 결과 (실측 — 정직)
-- **smoke PASS 49/49** (#11 30 → +19: D md-render 단위 9 + mermaid 단위 3 + 데이터레이어 getDoc/일반화 4 + 팔레트/소스제거 2 + /doc·뷰어 흔적 1). build exit 0.
+- **smoke PASS 63/63** (#11 30 → +33). A(stdio·status_item 일반화 +3) · B(--http·md 렌더·/doc +6) · C(번들 #12 흔적 +1) · **D 순수 모듈 단위 22**(md-render 15·mermaid 7) + 팔레트/소스제거 2. verify_command 14/14(드리프트 0). build exit 0.
 - **(1) 리디자인·소스 제거**: STYLE 에 `--op-<op>` 11색 + `.card-<key>` 5톤(왼쪽 accent 바)·SVG 막대 per-key 색. 카운트 카드 6→**5키**(sources 제거), 데이터레이어 6키 불변(`computeWikiStats` 동치 그대로). 외부 CDN/폰트 0(인라인 CSS/SVG).
 - **(2) 뷰어 drill-down + md 렌더 + 위키링크 네비**: 행/related/`[[ref]]` 클릭 → `status_item`(getDoc) → 한 iframe 안 뷰 전환(home↔item, 뒤로). hand-rolled md 파서(`md-render.js`, node:fs 0): 제목 h1~h6·**굵게**/*기울임*/`코드`·목록(ul/ol)·표·코드펜스·blockquote·hr·링크·frontmatter 칩·`[[wikilink]]`(data-wikilink). --http `/doc/<ref>` 가 같은 경로를 node 에서 결정론 검증(브라우저 없이 네비 실측).
 - **(3) mermaid 실지원 범위(정직)**: **flowchart/graph (TD/TB/LR/RL) 만 SVG** 렌더(노드 `[]`/`()`/`{}`/`(())`·엣지 `-->`/`-->|label|`·CJK 폭 추정·BFS 레이어 레이아웃, hand-rolled SVG 문자열). **그 외 타입(sequence·class·state 등)은 라벨 단 코드블록 fallback**("(mermaid: <type> — SVG 미지원, 원본 표시)") — 가짜 렌더 0. 샘플 = [[concepts/wiki-operations]] 운영루프 flowchart.

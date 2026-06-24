@@ -28,9 +28,12 @@ wiki/projects/m1-mcp-app-dashboard/   # 위키 아티팩트 (이 폴더)
 
 services/m1-mcp-app-dashboard/        # 코드 (repo 루트 — 위키 밖)
 ├── package.json                      # deps: sdk ^1.29 + ext-apps; devDeps: vite + vite-plugin-singlefile
-├── vite.config.js                    # #11: viteSingleFile(ui/<app>.html → dist/<app>.html 인라인 번들)
-├── ui/{dashboard,list}.{html,js}     # #11: ext-apps 클라이언트 App 소스(번들 전)
-├── src/{wiki-stats.js,render-html.js,render.js,build.js,server.js}  # render-html.js=순수(node:fs 0, 브라우저 번들 가능)
+├── vite.config.js                    # viteSingleFile(ui/<app>.html → dist/<app>.html 인라인 번들)
+├── ui/{dashboard,list}.{html,js}     # ext-apps 클라이언트 App 소스(번들 전)
+├── ui/app-runtime.js                 # #12: 브라우저 뷰 라우터(home↔item 백스택 + event delegation)
+├── src/{wiki-stats.js,render-html.js,render.js,build.js,server.js}  # render-html.js=순수(node:fs 0)
+├── src/md-render.js                  # #12: 순수 hand-rolled 마크다운→HTML(라이브러리 0, node:fs 0)
+├── src/mermaid-svg.js                # #12: 순수 hand-rolled flowchart/graph→SVG 문자열(미지원=fallback)
 └── scripts/{build-ui.mjs,smoke.js}
 ```
 
@@ -46,7 +49,8 @@ services/m1-mcp-app-dashboard/        # 코드 (repo 루트 — 위키 밖)
 - **sprint #9 (완료)**: 도구 2개 추가(`status_list`=activities op별 그룹·`status_item({id})`=drill-down) + **로컬 `--http` plain-HTML 대시보드 뷰**(카운트 카드 + 인라인 SVG + op별 표, 외부 CDN 0). 총 **3 도구** + 보이는 뷰 = 최소 대시보드 완성. **smoke PASS 22/22 · verify_command 5/5 · curl GET / 200**(실측). 코드 추가 = `src/render.js` 신규 + `wiki-stats.js`·`server.js`·`smoke.js` 확장. 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-173259-dashboard-view-3-tools/sprint]].
 - **sprint #10 (완료)**: #9 뷰가 (B) 로컬 HTTP 라 **Claude Desktop 에서 안 열림** → `status_dashboard`·`status_list` 를 **ext-apps MCP App 도구**(`registerAppTool`, `_meta.ui.resourceUri = ui://m1-dashboard/{dashboard,list}.html`) + **`registerAppResource` ×2**(위키 live 읽어 render.js 로 HTML 구워넣기, **정적**·CSP-safe)로 전환. **smoke PASS 29/29**. 단 — UI 리소스가 **정적 HTML** 이라 호스트가 App 세션을 못 만들어 **여전히 미렌더**(#11 이 진짜 원인 규명·교정). 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-184019-ext-apps-mcp-app/sprint]].
 - **sprint #11 (완료)**: #10 정적 HTML 이 안 열린 **진짜 원인 = ext-apps App 의 UI 리소스는 정적이 아니라 ext-apps 클라이언트 App**(import App→`connect`→`ontoolresult`/`callServerTool`→render→DOM)이어야 호스트가 App 세션을 만들어 렌더. UI 리소스를 **번들된 클라이언트 App**(`ui/{dashboard,list}.{html,js}` → `vite-plugin-singlefile` → `dist/<app>.html`)으로 교체 + 순수 `render-html.js` 분리(node:fs 0=브라우저 번들 가능, 서버·클라이언트 App 공유) + server 가 `dist/<app>.html` `readFileSync` 반환. **smoke PASS 30/30**·게이트 negative·verify FAILED=0·번들 실측(`<script type=module`·ext-apps 흔적·인라인 CSS/SVG·외부 ref 0). 정직: 서버측 "번들 클라이언트 App HTML 노출"까지 확증, **호스트 실렌더는 사용자 확인 영역**(rebuild·재시작). 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-194145-ext-apps-client-app/sprint]].
-- **다음(sprint #12 후보)**: App↔서버 **상호작용**(`app-bridge`·`callServerTool` — item drill-down·필터를 iframe 안 클릭/입력) · 다른 entity(sprints) App 뷰 · live vs 빌드-스냅샷 drift 노출.
+- **sprint #12 (완료)**: #11 정적 뷰(단색·카드6·항목클릭불가·본문 raw `<pre>`)를 **상호작용 뷰어 + 다색 리디자인**으로. (1) op 11색칩+카드 5톤 다색·**sources 카드 제거**(5키, 데이터레이어 6키 불변). (2) 항목/related/`[[ref]]` 클릭 → `status_item` → **한 iframe drill-down**(home↔item 백스택·"뒤로", `ui/app-runtime.js` event delegation). (3) **hand-rolled 마크다운 렌더**(`src/md-render.js` 순수·라이브러리 0: 제목·표·목록·코드펜스·blockquote·hr·frontmatter·강조·`[[wikilink]]`). (4) **hand-rolled mermaid SVG**(`src/mermaid-svg.js`: flowchart/graph TD/TB/LR/RL/BT 만 SVG, sequence 등은 fallback — 정직). (5) 데이터레이어 read-only `getDoc`/`resolveDoc` 추가(기존 함수 불변)+`status_item` 일반화(stem+ref)+`--http /doc/<ref>`. **smoke PASS 63/63**·verify_command 14/14(드리프트 0)·샘플 flowchart=[[concepts/wiki-operations]]. **읽기 전용**(편집은 #13). 정직: 순수모듈/서버 node 결정론 실측까지, 호스트 실렌더·클릭은 사용자 확인 영역. 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-201950-rich-viewer-redesign-nav/sprint]].
+- **다음(sprint #13 후보)**: **편집(에딧/저장)** — 뷰어에서 md 편집·저장(write 도구·게이트·검증, 읽기→쓰기 invariant 확장) · mermaid 추가 타입(sequence 등) 지원 확대 · 검색/필터 · live vs 빌드-스냅샷 drift 노출.
 
 ## 관련
 - 첫 sprint = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-170740-bootstrap-mcp-dashboard/sprint]]
