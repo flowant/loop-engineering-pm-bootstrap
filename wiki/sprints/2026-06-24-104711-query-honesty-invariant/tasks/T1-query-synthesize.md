@@ -18,4 +18,8 @@
 - 새 페이지가 출처 인용으로 합성(요약 복붙 아님).
 
 ## 상태
-- [ ] 진행 전
+- [x] 완료 — [[index]]→근거 페이지 정독(§10 정본 L70–71 + agent-components·effective-agents·
+  wiki-operations·loop-engineering-as-autonomous-agent·llm-maintained-wiki) → 인용 합성 → 새 페이지
+  [[concepts/honesty-invariant]] 되먹임. **결과**: 세 후보 채점 = Reflexion △부분 / Transparency ✅강함(이중
+  청중) / Simplicity ✗약함 + **질문이 안 댄 더 강한 짝 발견 = 자율루프 ground-truth** + **고유 조항 1 =
+  "'없음'도 유효한 결과"(양쪽 문헌 선례 없음)**. 외부 사실 도입 0, #4 와 다른 축(구조→인식론).
