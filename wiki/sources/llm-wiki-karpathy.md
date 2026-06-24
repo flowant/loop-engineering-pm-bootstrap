@@ -32,6 +32,7 @@ RAG 가 매 쿼리마다 raw 에서 지식을 재발견하는 것과 달리, LLM
 - **Indexing & logging** (raw L55–61): **index.md**=내용 카탈로그(매 ingest 갱신, 쿼리 시 먼저
   읽음, ~100소스/수백 페이지까지 RAG 없이 OK) / **log.md**=시간순 append-only(`## [날짜] op |
   제목` prefix → `grep "^## \[" log.md | tail -5`). → [[concepts/wiki-operations]]
+  (※ gist 원안 요약 — **이 레포 인스턴스는 §7/sprint #7 에서 log.md 를 `activities/` 타임라인으로 대체**.)
 - **Optional: CLI tools** (raw L63–65): 규모 커지면 위키 검색엔진. [qmd](https://github.com/tobi/qmd)
   (로컬 BM25/vector + LLM 재랭크, CLI+MCP). 더 단순한 자작 스크립트도 가능.
 - **Tips** (raw L67–74): Obsidian Web Clipper(웹→md), 이미지 로컬 저장, graph view(허브·orphan
@@ -48,7 +49,7 @@ RAG 가 매 쿼리마다 raw 에서 지식을 재발견하는 것과 달리, LLM
 | 3계층 raw/wiki/schema | `raw/` · `wiki/` · `CLAUDE.md` |
 | schema 지침 파일 | `CLAUDE.md`(규약) + 정본 `MANUAL.ko.md`(방법론) |
 | ingest/query/lint | CLAUDE.md §7 |
-| index + log spine | `wiki/index.md` · `wiki/log.md` |
+| index(내용축) + 시간축 spine | `wiki/index.md` · `wiki/activities/` 타임라인 (gist 의 `log.md` 는 sprint #7 에서 폐지·흡수 — [[concepts/wiki-operations]]) |
 | (gist 엔티티/개념 페이지) | `wiki/concepts/` (+ 프로젝트 namespace, sprint/activity 루프 = Loop Engineering 델타) |
 
 ## 관련 개념 (이 소스에서 합성)
