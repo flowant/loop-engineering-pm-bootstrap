@@ -1,0 +1,49 @@
+# 프로젝트: m1-mcp-app-dashboard
+
+> 이 위키의 **첫 프로젝트 namespace**(§2.3/§4). 지금까지(sprint #1~#7)는 전부 공통 위키유지였고,
+> 이 프로젝트가 메서드론을 **실제 코드 제품 빌드**에 처음 적용한다.
+> 상위 규약 = 루트 `../../../CLAUDE.md` · 프로젝트 폴더 규칙 = [[projects/README]].
+
+## 목표 (범위)
+**로컬 MCP 서버 형태의 대시보드** — 실제 ponderloft m1 대시보드의 **간략판(로컬·단순)**. 이 데모
+repo 자기 자신의 `wiki/` 상태(sprint·activity·skill·concept·source·project 카운트)를 **결정론
+데이터레이어**로 읽어, **stdio MCP 서버**의 도구로 노출한다. (자기참조 미니어처 — m1 이 ponderloft 를
+노출한 것의 PoC 판.)
+
+## 코드 ↔ 위키 분리 (★ 중요 컨벤션 ★)
+- **코드** = repo 루트 **`services/m1-mcp-app-dashboard/`** (위키 콘텐츠 아님 — `wiki/` 안에 두지 않음).
+- **위키 아티팩트(markdown)** = 이 폴더 `wiki/projects/m1-mcp-app-dashboard/` (spec·README·sprint·concept).
+- 분리 정본 = 루트 `CLAUDE.md` §1(디렉터리 맵 services/) + §0.1(코드/위키 분리). ponderloft 정통의 PoC 판.
+
+## 구조
+```
+wiki/projects/m1-mcp-app-dashboard/   # 위키 아티팩트 (이 폴더)
+├── README.md          # 이 파일 — 목표·범위·상태
+├── spec.md            # 빌드 spec (무엇을·verify_command) — Run 전 작성(methodology-first)
+├── sprints/           # 프로젝트 전용 sprint
+│   └── 2026-06-24-170740-bootstrap-mcp-dashboard/   # sprint #8
+├── concepts/  (lazy)  # 프로젝트 전용 개념
+├── sources/   (lazy)  # 프로젝트 전용 자료
+└── skills/    (lazy)  # 프로젝트 전용 skill
+
+services/m1-mcp-app-dashboard/        # 코드 (repo 루트 — 위키 밖)
+├── package.json
+├── src/{wiki-stats.js,build.js,server.js}
+└── scripts/smoke.js
+```
+
+## 빌드 대상 (MVP — sprint #8)
+- **로컬 stdio MCP 서버** (공식 `@modelcontextprotocol/sdk`, stdio only — 원격/OAuth/HTTP 제외).
+- **결정론 데이터레이어** — `wiki/` 읽어 통계 JSON(LLM 0, read-only).
+- **도구 1개**: `status_dashboard` — 위키 상태 통계 반환.
+- **빌드 게이트**: `dist/wiki-stats.json` 존재해야 도구가 데이터 제공(`existsSync`). `npm run build` 선행.
+- **smoke**: `npm run smoke`(stdio JSON-RPC `tools/list`+`tools/call`) = 코드 결정론 검증 게이트.
+
+## 상태
+- **sprint #8 (진행/이번)**: namespace 생성 + spec-first + MCP scaffold + status_dashboard + smoke. **상태는 sprint.md 결과 절 참조.**
+- **다음(sprint #9 후보)**: 대시보드 뷰 + 도구 2개(list·item).
+
+## 관련
+- 첫 sprint = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-170740-bootstrap-mcp-dashboard/sprint]]
+- spec = [[projects/m1-mcp-app-dashboard/spec]]
+- [[index]] · [[projects/README]] · 루트 `CLAUDE.md`

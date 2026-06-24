@@ -61,8 +61,8 @@ Run 직행하면 SSoT 드리프트(실제 m1 s9 교훈).
   결정론 검증 게이트**(위키 lint 에 해당). **smoke PASS 가 이번 sprint 종료조건.**
 
 ## checkpoint
-- [ ] C0: sprint #8 생성(프로젝트 sprint) + recall + G1 판정 + 설계 결정 명시. (이 파일)
-- [ ] C1: 프로젝트 namespace 정식 생성 — `projects/m1-mcp-app-dashboard/README.md` + 폴더 골격 + [[index]] Projects 절 등록.
+- [x] C0: sprint #8 생성(프로젝트 sprint) + recall + G1 판정 + 설계 결정 명시. (이 파일)
+- [x] C1: 프로젝트 namespace 정식 생성 — `projects/m1-mcp-app-dashboard/README.md` + 폴더 골격 + [[index]] Projects 절 등록.
 - [ ] C2: schema 갱신(CLAUDE.md §1 디렉터리 맵 + 코드/위키 분리 절) + repo 루트 `.gitignore`(node_modules·dist·.obsidian).
 - [ ] C3: spec-first — `projects/m1-mcp-app-dashboard/spec.md`(verify_command 포함). Run 전.
 - [ ] C4: 빌드 scaffold — `services/m1-mcp-app-dashboard/`(package.json·데이터레이어·build·MCP 서버·status_dashboard·smoke). npm install + npm run build.
@@ -78,6 +78,7 @@ Run 직행하면 SSoT 드리프트(실제 m1 s9 교훈).
 
 ## 로그 (sprint 내부 — 프로세스 op 시간축, §8)
 - C0: sprint #8 생성(첫 **프로젝트 sprint** — projects/m1-mcp-app-dashboard/sprints/ 아래). recall = #7 retro 후보③(첫 namespace)·projects/ 빈 상태. G1 판정(제품-specific·격리 가치 → 프로젝트, 매뉴얼 갭 G11). 설계 결정(코드 services/·spec-first·MVP 빌드 대상·build 게이트) 명시.
+- C1: namespace 정식화 — projects/m1-mcp-app-dashboard/README.md(목표·코드/위키 분리·구조·MVP 대상·상태) 작성 + [[index]] Projects 절 등록(첫 프로젝트 등장, "아직 없음" placeholder 대체).
 
 ## 결과 (종료 시 작성)
 _(C6 에서 채움)_

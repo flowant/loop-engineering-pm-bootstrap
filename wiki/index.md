@@ -60,5 +60,6 @@
 - [[sprints/2026-06-24-151449-remove-log-absorb-timeline/sprint]] — #7 **log.md 완전 제거 + 시간순 기능 activities 흡수**(refactor, 첫 목적적 schema 수정): 이중 타임라인 병을 파일 삭제로 해소. 역참조 90 무-깨짐·무손실 26 op·[[skills/lint]] dogfood·op 집합 query(F1)·refactor 추가 (완료, range=공통).
 
 ## Projects — `projects/<project-id>/`
-프로젝트별 격리 namespace.
-- _(아직 없음 — 첫 sprint(4단계, 사용자 목표 수령 후)에서 첫 프로젝트 생성)_
+프로젝트별 격리 namespace. (코드는 위키 밖 repo 루트 `services/<project-id>/` — §0.1 분리.)
+- [[projects/m1-mcp-app-dashboard/README]] — **첫 프로젝트 namespace**(sprint #8). 로컬 stdio MCP 서버 대시보드(ponderloft m1 간략판) — 이 위키 자기 상태를 결정론 데이터레이어로 읽어 `status_dashboard` 도구로 노출. 코드=`services/m1-mcp-app-dashboard/`(위키 밖). spec=[[projects/m1-mcp-app-dashboard/spec]].
+  - sprint #8 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-170740-bootstrap-mcp-dashboard/sprint]] — namespace 생성 + spec-first + MCP scaffold + status_dashboard + smoke (build op).
