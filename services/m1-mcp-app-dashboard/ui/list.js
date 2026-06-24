@@ -10,6 +10,11 @@ const app = new App({ name: "status_list", version: "0.2.0" });
 const textOf = (r) => (r?.content ?? []).find((c) => c.type === "text")?.text ?? "";
 
 let booted = false;
+// home 재페치(새로고침 — status_list 다시 호출 → fresh HTML).
+async function loadHome() {
+  const list = JSON.parse(textOf(await app.callServerTool({ name: "status_list", arguments: {} })));
+  return renderListHTML(list, { viewLabel: VIEW });
+}
 function boot(result) {
   if (booted) return;
   const t = textOf(result);
@@ -17,7 +22,7 @@ function boot(result) {
   let list;
   try { list = JSON.parse(t); } catch { return; }
   booted = true;
-  mountApp({ app, root, renderHome: () => renderListHTML(list, { viewLabel: VIEW }) });
+  mountApp({ app, root, renderHome: () => renderListHTML(list, { viewLabel: VIEW }), loadHome });
 }
 
 app.ontoolresult = boot; // 호스트가 푸시하는 초기 도구 결과 (connect 전에 등록)

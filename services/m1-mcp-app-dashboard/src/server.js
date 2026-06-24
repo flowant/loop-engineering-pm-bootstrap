@@ -11,8 +11,8 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
-import { computeWikiStats, listActivities, getDoc, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
-import { renderDashboard, renderItem, renderDoc, render404, renderGate } from "./render.js";
+import { computeWikiStats, listActivities, getDoc, listCategory, CATEGORIES, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
+import { renderDashboard, renderItem, renderDoc, renderCategory, render404, renderGate } from "./render.js";
 
 const repoRoot = defaultRepoRoot();
 const distDir = join(pkgRoot(), "dist");
@@ -118,6 +118,27 @@ server.registerTool(
   }
 );
 
+// 도구 4: status_category — JSON 전용(status_item 동형). #13: 카운트 카드 클릭의 백엔드 = 그 카테고리 enumerate
+//   목록(sprints·skills·concepts·projects). 각 {id,title,status,lastUpdated,scope,ref}. total==computeWikiStats 해당 키
+//   (카운트==목록 동치). activities 는 status_list(op 그룹) 재사용 — 미포함. 잘못된 category → isError. (spec §3)
+server.registerTool(
+  "status_category",
+  {
+    title: "Wiki Category List",
+    description:
+      "한 카테고리(sprints·skills·concepts·projects)의 위키 항목 목록을 반환한다. 각 항목 = {id, title, status, lastUpdated, scope, ref}. total 은 status_dashboard 카운트와 동치(카운트==목록). 결정론·LLM 0·네트워크 0·read-only. activities 는 status_list 를 쓴다. 뷰어의 카드 클릭이 이 도구를 호출한다.",
+    inputSchema: { category: z.enum(["sprints", "skills", "concepts", "projects"]).describe("카테고리: sprints | skills | concepts | projects") },
+  },
+  async ({ category }) => {
+    if (!gateOpen()) return gateError();
+    const payload = listCategory(repoRoot, category);
+    if (!payload) {
+      return { isError: true, content: [{ type: "text", text: `알 수 없는 카테고리: ${category} (가능: ${CATEGORIES.join(", ")})` }] };
+    }
+    return jsonResult(payload);
+  }
+);
+
 // --- 전송 분기 ---
 function parseHttpArg(argv) {
   const i = argv.indexOf("--http");
@@ -149,6 +170,13 @@ if (httpAddr) {
       const html = renderDoc(repoRoot, decodeURIComponent(d[1]));
       return html ? send(200, html) : send(404, render404(d[1]));
     }
+    // #13 /category/<cat>?sort=&dir= — 카테고리 목록(정렬 표). 카드 클릭·정렬을 브라우저 없이 결정론 검증(smoke B).
+    const c = url.pathname.match(/^\/category\/([^/]+)$/);
+    if (c) {
+      const sort = { col: url.searchParams.get("sort"), dir: url.searchParams.get("dir") };
+      const html = renderCategory(repoRoot, decodeURIComponent(c[1]), { sort: sort.col ? sort : null });
+      return html ? send(200, html) : send(404, render404(c[1]));
+    }
     return send(404, render404(url.pathname));
   });
   httpServer.listen(httpAddr.port, httpAddr.host, () => {
@@ -161,5 +189,5 @@ if (httpAddr) {
   // (1) stdio MCP 모드(기본)
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("[server] m1-mcp-app-dashboard MCP(stdio) 연결됨. App 도구: status_dashboard·status_list(_meta.ui→번들 클라이언트 App) · JSON 도구: status_item. UI 리소스 2(dist/<app>.html).");
+  console.error("[server] m1-mcp-app-dashboard MCP(stdio) 연결됨. App 도구: status_dashboard·status_list(_meta.ui→번들 클라이언트 App) · JSON 도구: status_item·status_category. UI 리소스 2(dist/<app>.html).");
 }

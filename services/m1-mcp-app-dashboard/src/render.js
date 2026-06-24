@@ -3,8 +3,8 @@
 // full-document layout** 만 담당(--http full-page 전송용). 클라이언트 App(ui/<app>.js)은 render-html 의
 // fragment 엔트리(renderDashboardHTML·renderListHTML)를 직접 쓴다 = 같은 순수 함수 공유(동치·DRY).
 
-import { computeWikiStats, listActivities, getActivity, getDoc } from "./wiki-stats.js";
-import { layout, dashboardBody, listBody, itemBody, notFoundBody, gateBody } from "./render-html.js";
+import { computeWikiStats, listActivities, getActivity, getDoc, listCategory } from "./wiki-stats.js";
+import { layout, dashboardBody, listBody, itemBody, notFoundBody, gateBody, categoryBody, activitiesViewBody } from "./render-html.js";
 
 // --http GET / : full-page 대시보드(카운트+차트+op 표). itemLinks=true(라우팅 존재).
 export function renderDashboard(repoRoot, { buildArtifactPresent = true, itemLinks = true, viewLabel = "로컬 HTTP 뷰(--http)" } = {}) {
@@ -21,10 +21,11 @@ export function renderList(repoRoot, { itemLinks = false, viewLabel = "로컬 HT
 }
 
 // --http GET /item/<id> : activity drill-down. 없으면 null(server 가 404). itemBody 가 md 렌더(#12).
+//   #13: 헤더 chrome refresh=현재 경로(/item/<id>).
 export function renderItem(repoRoot, id) {
   const a = getActivity(repoRoot, id);
   if (!a) return null;
-  return layout(a.title, itemBody(a));
+  return layout(a.title, itemBody(a, { backHref: "/", refreshHref: `/item/${encodeURIComponent(id)}` }));
 }
 
 // --http GET /doc/<ref> : 일반 위키 문서 뷰어(getDoc — activity stem 또는 wiki ref). #12. 없으면 null(404).
@@ -32,7 +33,19 @@ export function renderItem(repoRoot, id) {
 export function renderDoc(repoRoot, ref) {
   const a = getDoc(repoRoot, ref);
   if (!a) return null;
-  return layout(a.title, itemBody(a));
+  return layout(a.title, itemBody(a, { backHref: "/", refreshHref: `/doc/${encodeURIComponent(ref)}` }));
+}
+
+// --http GET /category/<cat>?sort=&dir= : 카테고리 목록(정렬 표). #13. 없는 cat → null(404).
+//   activities → op 그룹 표 재사용 · 그 외 4 → enumerate(listCategory) 정렬 표. 브라우저 없이 정렬 결정론 실측.
+export function renderCategory(repoRoot, cat, { sort } = {}) {
+  if (cat === "activities") {
+    const list = listActivities(repoRoot);
+    return layout("activities", activitiesViewBody(list, { backHref: "/", refreshHref: "/category/activities" }));
+  }
+  const payload = listCategory(repoRoot, cat);
+  if (!payload) return null;
+  return layout(`카테고리: ${cat}`, categoryBody(payload, { sort, backHref: "/", refreshHref: `/category/${encodeURIComponent(cat)}` }));
 }
 
 // 404 / 게이트 페이지 (full document)
