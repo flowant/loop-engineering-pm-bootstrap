@@ -27,7 +27,7 @@
 
 ## checkpoint (재개점)
 - [x] C0 sprint 생성 (이 파일)
-- [ ] C1 spec 갱신(#14 차트 3종 계약 + verify_command)
+- [x] C1 spec 갱신(#14 차트 3종 계약 + verify_command)
 - [ ] C2 데이터레이어 집계 3함수 + computeDashboard (read-only·동치)
 - [ ] C3 차트 SVG 렌더(svgDonut·svgSparkline·svgHBars + dashboardBody charts 섹션)
 - [ ] C4 status_dashboard payload 확장(server + render.js)
@@ -40,6 +40,7 @@
 
 ## 로그 (프로세스 op 시간축 — §8)
 - 2026-06-24-213905 `sprint` 생성 — #14 인라인 SVG 차트(build 7회차). 목표·동치 게이트 합의.
+- 2026-06-24 `task` T1 spec 갱신 — #14 차트 3종 계약(donut·sparkline·hbars)·집계 동치(Σn==카운트)·verify_command 확장(c2 차트 grep).
 
 ## 결과 (완료 시 채움 — 진행 중엔 placeholder)
 - (진행 중)
