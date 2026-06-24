@@ -22,6 +22,7 @@
 ## Skills (공통) — `skills/`
 프로젝트 무관 공통 skill. `.claude/skills` 가 이 폴더를 가리킨다(심볼릭 링크).
 - [[skills/ingest-source]] — 소스 1건을 위키에 ingest(raw 아카이브→source 요약→concept 합성→기존 페이지 cross-source 갱신→index/log). ingest 2회차(sprint #1·#2) 후 §6-5 트리거 충족으로 생성. 필수 4절(언제·입출력·절차·검증절) 구비.
+- [[skills/query-synthesize]] — 위키에 질문→쌓인 페이지만으로 인용 합성→**답을 새 위키 페이지로 되먹임**(외부 사실 0). §7 query 연산. query 2회차(sprint #4·#5) 후 §6-5 트리거 충족으로 생성(ingest-source 의 query 짝 — ingest=위키 넓힘/query=위키 깊게). 필수 4절 구비.
 
 ## Concepts (공통) — `concepts/`
 **축 A — 위키 패턴(무엇을 어떻게 쌓나)**, 출처 [[sources/llm-wiki-karpathy]]:

@@ -131,3 +131,10 @@ query-skill(최우선)** · lint 정식 시연(3 연산 완주) · schema §8 qu
 Simplicity ✗약함. 질문이 안 댄 더 강한 짝 발굴=자율루프 **ground-truth**. **고유 조항**="'없음'도 유효한
 결과"(양쪽 문헌 선례 없음). 결론: 정직=영속-기억 아키텍처의 인식론적 load-bearing 기반. 되먹임 배선:
 출처 5 concept 역링크 + [[index]](교차 카테고리·Sprints) 갱신. #4 와 다른 축(구조→인식론).
+
+## [2026-06-24 11:08 KST] skill | query-synthesize 생성 (2번째 skill) — query 2회차 트리거 충족
+query 가 #4·#5 **2회** 동일 절차[index 정독→관련 페이지 drill-in→인용 합성→새 페이지 되먹임→출처 역링크→
+index/log→lint]를 손으로 재발명 → §6-5 "2회+" 트리거 충족 → [[skills/query-synthesize]] 정형화(필수 4절+
+검증절 9항 PASS/FAIL). ingest 가 2회차(#2)에 [[skills/ingest-source]] 로 태어난 것과 대칭(ingest=위키 넓힘/
+query=위키 깊게). §2.4 배선 검증: `.claude/skills → wiki/skills` 경유 resolve + 툴 skill 목록 등재(in-session 관측).
+정직: 진짜 2회차 반복(없는 반복 날조 아님 — #4·#5 절차 대조 입증).

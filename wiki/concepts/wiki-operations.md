@@ -59,12 +59,12 @@
 **query 연산**(이 페이지가 정의한 ingest/query/lint 3 연산 중 하나)이 두 번 시연됐다 — 둘 다 "좋은 답을
 채팅에 버리지 말고 위키에 되먹인다"(이 페이지 query 절)를 실천:
 - **query #4** → [[concepts/loop-engineering-as-autonomous-agent]] (방법론 구조 ↔ Weng 3컴포넌트, 첫 시연).
-- **query #5** → [[concepts/honesty-invariant]] (§10 정직 불변식 ↔ 에이전트 설계 인식론, 다른 축). **2회차이므로
-  §6-5 트리거 판정 대상** → query 절차를 skill 로 정형화할지 sprint #5 T4 에서 판정(ingest 가 2회차에
-  [[skills/ingest-source]] 로 태어난 것과 대칭). query 도 ingest 처럼 compounding 함을 위키 안에서 두 번 입증.
+- **query #5** → [[concepts/honesty-invariant]] (§10 정직 불변식 ↔ 에이전트 설계 인식론, 다른 축). **2회차라
+  §6-5 트리거 충족** → query 절차가 [[skills/query-synthesize]] 로 정형화됐다(ingest 가 2회차에 [[skills/ingest-source]]
+  로 태어난 것과 대칭). query 도 ingest 처럼 compounding 함을 위키 안에서 두 번 입증.
 
 ## 관련
 [[concepts/llm-maintained-wiki]] · [[concepts/wiki-three-layers]] · [[concepts/effective-agents]] ·
 [[concepts/agent-components]] · [[concepts/loop-engineering-as-autonomous-agent]] · [[concepts/honesty-invariant]] ·
-[[sources/llm-wiki-karpathy]] ·
+[[skills/query-synthesize]] · [[skills/ingest-source]] · [[sources/llm-wiki-karpathy]] ·
 [[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]]

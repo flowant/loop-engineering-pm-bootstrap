@@ -59,7 +59,7 @@
 - [x] T1 query+되먹임 — 새 페이지 [[concepts/honesty-invariant]](세 후보 채점+ground-truth 발굴+고유 조항 1). 외부 사실 0.
 - [x] T2 배선+spine — 역링크 5 + index·log(query op) + lint(UNRESOLVED 0·inbound 10·오탐 1 정직 제외).
 - [x] T3 activity — [[activities/2026-06-24-110200-query-honesty-invariant]](5W1H·프롬프트 verbatim·compounding=메타-루프).
-- [ ] T4 query-skill — §6-5 판정 + (충족 시) 스킬 생성·배선 검증.
+- [x] T4 query-skill — §6-5 트리거 **충족 → [[skills/query-synthesize]] 생성**(4절+검증절 9항). 배선 검증 OK(심볼릭 resolve+툴 목록 등재). #4·#5 절차 대조로 진짜 2회차 입증.
 - [ ] T5 retro — 이번 종합검증 + 아크 캡스톤 → 종료.
 
 ## 로그 (sprint 내부, append-only)
@@ -78,6 +78,12 @@
   기록 — 5W1H + 사람 프롬프트 verbatim 발췌 3블록 + LLM 응답 요약 + compounding 1줄. compounding 헤드라인:
   2번째 query 도 외부 소스 0(다른 축인데 같은 5 concept 재수확) + **query 가 §6-5 트리거를 채워 query 스킬
   탄생을 촉발하는 메타-루프**(탐색→도구). [[index]] Activities 등록.
+- [2026-06-24 11:08 KST] **T4 완료(§6-5 진화 = 헤드라인) → [[skills/query-synthesize]] 탄생**. 정직 판정:
+  #4·#5 절차를 대조하니 둘 다 동일 7단계[index→drill-in→인용 합성→되먹임→역링크→spine→lint]를 손으로
+  재발명 → "같은 성격 2회+" **충족**(ingest #1손→#2손→skill 과 같은 패턴, 없는 반복 날조 아님 — 진짜 반복).
+  스킬 생성(4절+검증절 9항 PASS/FAIL, ingest-source 대칭). 배선(§2.4): 심볼릭 resolve + 툴 skill 목록 등재
+  in-session 관측 + log skill op. 정직 nuance: 표본 2건 모두 합성→concept → 다른 출력형 미검증을 스킬에 명시.
+  lint: UNRESOLVED 0 · 새 스킬 inbound 4. **이로써 위키 = source 3·concept 7·skill 2·sprint 5.**
 
 ## 결과
 _(T5 에서 채움)_
