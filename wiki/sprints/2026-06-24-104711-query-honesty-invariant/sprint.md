@@ -58,7 +58,7 @@
 - [x] 계획 — sprint 생성·목표 합의·recall(4축) 완료.
 - [x] T1 query+되먹임 — 새 페이지 [[concepts/honesty-invariant]](세 후보 채점+ground-truth 발굴+고유 조항 1). 외부 사실 0.
 - [x] T2 배선+spine — 역링크 5 + index·log(query op) + lint(UNRESOLVED 0·inbound 10·오탐 1 정직 제외).
-- [ ] T3 activity — 5W1H + 프롬프트 verbatim + compounding.
+- [x] T3 activity — [[activities/2026-06-24-110200-query-honesty-invariant]](5W1H·프롬프트 verbatim·compounding=메타-루프).
 - [ ] T4 query-skill — §6-5 판정 + (충족 시) 스킬 생성·배선 검증.
 - [ ] T5 retro — 이번 종합검증 + 아크 캡스톤 → 종료.
 
@@ -74,6 +74,10 @@
   링크 양방향) + [[index]](축 A×B 교차 카테고리에 #5·Sprints 등록) + [[log]](sprint+query op append).
   **lint**: 실 위키링크 UNRESOLVED **0** / 새 페이지 inbound **10**(orphan 아님). 오탐 1건 `[[concepts/...]]`
   (#4 retro 표 산문 placeholder, 내 변경 아님) §10 대로 근거 남겨 제외. 스킬 링크는 T4(탄생 시) 배선.
+- [2026-06-24 11:02 KST] **T3 완료(§8 activity)**. [[activities/2026-06-24-110200-query-honesty-invariant]]
+  기록 — 5W1H + 사람 프롬프트 verbatim 발췌 3블록 + LLM 응답 요약 + compounding 1줄. compounding 헤드라인:
+  2번째 query 도 외부 소스 0(다른 축인데 같은 5 concept 재수확) + **query 가 §6-5 트리거를 채워 query 스킬
+  탄생을 촉발하는 메타-루프**(탐색→도구). [[index]] Activities 등록.
 
 ## 결과
 _(T5 에서 채움)_

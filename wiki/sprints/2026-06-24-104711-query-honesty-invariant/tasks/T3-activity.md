@@ -17,4 +17,7 @@
 - index 등록(도달 가능).
 
 ## 상태
-- [ ] 진행 전
+- [x] 완료 — [[activities/2026-06-24-110200-query-honesty-invariant]] 기록(5W1H + 사람 프롬프트 verbatim
+  발췌 3블록 + LLM 응답 요약 + compounding 1줄). compounding 헤드라인: 이 2번째 query 도 외부 소스 0 으로
+  성립(#4 와 다른 축인데 같은 5 concept 재수확) + **query 자체가 §6-5 트리거를 채워 query 스킬 탄생을 촉발하는
+  메타-루프**(탐색이 도구를 낳는다). [[index]] Activities 등록.
