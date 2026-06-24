@@ -167,3 +167,8 @@ schema §8 op집합에 `query` 누락(log 엔 있음, Low, 기추적 G8, carry) 
 [[skills/query-synthesize]] 와 형식 parity(3 연산 = 넓힘/깊게/검사·정정 삼각 완성). §2.4 배선 PASS(심볼릭 resolve +
 목록 `ingest-source·lint·query-synthesize` + in-session 등재). **생성 경로 = 사람-지시(경로 2)** — §6-5 자율(2회+,
 lint 인라인 반복으로 사실상 충족)과 별개. **매뉴얼 §6-5 는 자율만 문서화 = 갭** → schema `CLAUDE.md` §6 에 두 경로 명문화(정본은 보고만).
+
+## [2026-06-24 14:59 KST] task | activity 기록 + spine·README 갱신 (lint 발견 #5 닫음)
+[[activities/2026-06-24-145909-lint-skill]] 5W1H 기록(사람 프롬프트 verbatim). spine 갱신: [[index]] 에
+[[skills/lint]]·새 activity·sprint #6 등록 + #5 상태 정정. **skills/README 갱신 = lint 발견 #5(stale) 닫음** —
+query-synthesize 누락 보강 + lint 등재 + "생성 시점" 두 경로 명문화. T4 = [[sprints/2026-06-24-144822-lint-skill/tasks/T4-activity-spine]].

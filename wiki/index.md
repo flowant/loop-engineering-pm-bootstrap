@@ -18,11 +18,13 @@
 - [[activities/2026-06-23-230026-ingest-autonomous-agents]] — 3번째 소스(Lilian Weng "LLM Powered Autonomous Agents") ingest, **ingest-source skill 첫 dogfood**(검증절 8/8 PASS) + touch 7 + 스킬 2곳 fix.
 - [[activities/2026-06-24-104200-query-self-application]] — **query 연산 첫 시연**: 위키 방법론↔Weng 3컴포넌트 자기적용 질문에 §7 query 로 답해 새 합성 페이지 되먹임(외부 소스 0 = compounding 실증). 성립 4/어긋남 5.
 - [[activities/2026-06-24-110200-query-honesty-invariant]] — **2번째 query**: §10 정직 불변식↔에이전트 설계 인식론(#4 와 다른 축)에 §7 query 로 답해 [[concepts/honesty-invariant]] 되먹임(외부 소스 0). 세 후보 채점 + ground-truth 발굴 + 고유 조항 1. 이 query 가 §6-5 트리거를 채워 query 스킬 탄생 촉발(메타-루프).
+- [[activities/2026-06-24-145909-lint-skill]] — **lint 첫 standalone 시연 + lint 스킬 생성**(sprint #6 헤드라인): §7 7 차원 결정론 점검(기존 위키 5 차원 깨끗·진짜 발견 3) → [[skills/lint]] 정형화(사람-지시 경로 2). 3 연산 삼각 완성 + 구조 발견(log↔activities 이중 타임라인, #7 입력).
 
 ## Skills (공통) — `skills/`
 프로젝트 무관 공통 skill. `.claude/skills` 가 이 폴더를 가리킨다(심볼릭 링크).
 - [[skills/ingest-source]] — 소스 1건을 위키에 ingest(raw 아카이브→source 요약→concept 합성→기존 페이지 cross-source 갱신→index/log). ingest 2회차(sprint #1·#2) 후 §6-5 트리거 충족으로 생성. 필수 4절(언제·입출력·절차·검증절) 구비.
 - [[skills/query-synthesize]] — 위키에 질문→쌓인 페이지만으로 인용 합성→**답을 새 위키 페이지로 되먹임**(외부 사실 0). §7 query 연산. query 2회차(sprint #4·#5) 후 §6-5 트리거 충족으로 생성(ingest-source 의 query 짝 — ingest=위키 넓힘/query=위키 깊게). 필수 4절 구비.
+- [[skills/lint]] — 위키 전체를 §7 7 차원(끊긴링크·orphan·index누락·spine일관성·stale·모순·핵심개념)으로 결정론 전수 점검 → 발견을 심각도·권고와 리포트(검사·정정만, 새 페이지 X). **sprint #6 에서 사람-지시(경로 2)로 생성** — 3 연산(넓힘/깊게/검사) 삼각 완성. 필수 4절+검증절 8행.
 
 ## Concepts (공통) — `concepts/`
 **축 A — 위키 패턴(무엇을 어떻게 쌓나)**, 출처 [[sources/llm-wiki-karpathy]]:
@@ -50,7 +52,8 @@
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] — #2 2번째 소스 ingest + cross-source 강화 + ingest skill 화 (완료, range=공통).
 - [[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]] — #3 3번째 소스 ingest + **ingest-source skill dogfood**(검증절 8/8 PASS) + touch 7 + 스킬 v2 fix (완료, range=공통).
 - [[sprints/2026-06-24-102247-query-self-application/sprint]] — #4 **query 연산 첫 시연**(위키 방법론↔Weng 3컴포넌트 자기적용 → 새 합성 페이지 되먹임, 성립 4/어긋남 5) (완료, range=공통).
-- [[sprints/2026-06-24-104711-query-honesty-invariant/sprint]] — #5 **2번째 query**(§10 정직 불변식↔에이전트 설계 인식론 → [[concepts/honesty-invariant]] 되먹임) + **query 스킬 탄생 §6-5 판정**(아크 캡스톤) (진행 중→T5 종료, range=공통).
+- [[sprints/2026-06-24-104711-query-honesty-invariant/sprint]] — #5 **2번째 query**(§10 정직 불변식↔에이전트 설계 인식론 → [[concepts/honesty-invariant]] 되먹임) + **query 스킬 탄생 §6-5 판정**(아크 캡스톤) (완료, range=공통).
+- [[sprints/2026-06-24-144822-lint-skill/sprint]] — #6 **lint 첫 standalone 시연 + lint 스킬 생성**(헤드라인): §7 7 차원 점검(기존 위키 5 차원 깨끗·발견 3) → [[skills/lint]](사람-지시 경로 2) + 구조 발견(이중 타임라인 #7 입력) (완료, range=공통).
 
 ## Projects — `projects/<project-id>/`
 프로젝트별 격리 namespace.
