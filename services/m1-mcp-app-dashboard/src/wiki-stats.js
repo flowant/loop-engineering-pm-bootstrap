@@ -216,7 +216,8 @@ function sprintItem(dir, id, ref, scope) {
   const content = readFileSync(join(dir, "sprint.md"), "utf8");
   const fm = parseFrontmatter(content);
   const lastUpdated = fm.last_updated || timestampOf(id);
-  const status = fm.status || (/-\s\[\s\]/.test(content) ? "진행" : "완료");
+  // 미완료 체크박스 = **줄머리** "- [ ]" 만(인라인 prose 의 `- [ ]` 언급에 안 속게 line-anchored — 정직 함정).
+  const status = fm.status || (/^[ \t]*- \[ \]/m.test(content) ? "진행" : "완료");
   return { id, title: titleOf(content, id), status, lastUpdated, scope, ref };
 }
 

@@ -356,6 +356,10 @@ try {
   const tsOk = sp.items.every((i) => /^\d{4}-\d{2}-\d{2}-\d{6}$/.test(i.lastUpdated));
   check("E: listSprints status ∈ {완료,진행} · 최소 1 완료", statusOk && someDone, `statusOk=${statusOk} someDone=${someDone}`);
   check("E: listSprints lastUpdated 전부 타임스탬프(정렬 가능)", tsOk, tsOk ? "ok" : sp.items.map((i) => i.lastUpdated).join(","));
+  // E16b(회귀·정직 함정): 본문에 **인라인** "- [ ]"(prose 언급)가 있어도 줄머리 미완료 체크박스가 없으면 "완료".
+  //   status 파서가 line-anchored 여야 함(인라인 언급에 안 속음) — 이 sprint(#13) 자체가 그 케이스.
+  const self = sp.items.find((i) => i.id.includes("card-drilldown-category-refresh"));
+  check("E: status line-anchored(인라인 '- [ ]' prose 에 안 속음 → #13 완료)", !!self && self.status === "완료", self ? `#13=${self.status}` : "(self not found)");
   // E17. 모든 enumerate 의 모든 ref 가 getDoc 으로 열림 (목록↔문서 라운드트립 무결성).
   const badRefs = [];
   for (const { fn } of enums) for (const it of fn(repoRoot).items) if (!getDoc(repoRoot, it.ref)) badRefs.push(it.ref);
