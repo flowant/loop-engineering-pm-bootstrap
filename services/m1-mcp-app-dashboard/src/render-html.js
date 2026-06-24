@@ -111,7 +111,25 @@ ${opCss}
   .legend { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:7px 14px; font-size:12px; }
   .legend li { display:flex; align-items:center; gap:6px; color:var(--muted); }
   .legend .sw { width:10px; height:10px; border-radius:3px; display:inline-block; flex:none; }
-  .legend b { color:var(--ink); font-variant-numeric:tabular-nums; }`;
+  .legend b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  /* ── #15 게이트된 편집 — 에딧 버튼·in-place 에디터(textarea + 라이브 미리보기)·저장 상태. 인라인 CSS only. ── */
+  button.navbtn { font:inherit; cursor:pointer; }
+  .navbtn.primary { background:var(--accent); color:#06121f; border-color:var(--accent); }
+  .navbtn.primary:hover { filter:brightness(1.08); color:#06121f; }
+  .editbar { display:flex; align-items:center; gap:10px; margin:16px 0 4px; }
+  .editbtn { color:#54d27e; border-color:#2f5b3d; }
+  .editbtn:hover { border-color:#54d27e; color:#54d27e; }
+  .editor { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0 0; }
+  @media (max-width:760px){ .editor { grid-template-columns:1fr; } }
+  .editor-pane { display:flex; flex-direction:column; min-width:0; }
+  .editor-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:0 0 6px; }
+  textarea.editor-ta { width:100%; min-height:340px; resize:vertical; background:#0b1119; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:12px 14px; font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  textarea.editor-ta:focus { outline:none; border-color:var(--accent); }
+  .editor-preview { border:1px solid var(--line); border-radius:10px; padding:12px 16px; background:var(--card2); min-height:340px; overflow:auto; }
+  .save-status { font-size:13px; color:var(--muted); }
+  .save-status.ok { color:#54d27e; } .save-status.err { color:#f97583; }
+  .fm-readonly { margin:10px 0 0; }
+  .fm-note { font-size:12px; color:var(--muted); margin:2px 0 0; }`;
 
 // 전체 문서(서버측 --http 전용 — full document). 클라이언트 App 은 layout 대신 fragment(아래)를 쓴다.
 export function layout(title, bodyHtml) {
@@ -380,15 +398,56 @@ export function itemBody(item, opts = {}) {
     ? item.related.map((r) => `<a class="wl" data-wikilink="${esc(r)}" href="${esc(wikiHref(r))}">[[${esc(r)}]]</a>`).join(" ")
     : '<span class="ts">(없음)</span>';
   const ts = item.timestamp ? `<span class="ts">${esc(item.timestamp)}</span> &nbsp; · &nbsp; ` : "";
+  // #15: 에딧 버튼 — **클라 App(appNav) + canWrite(쓰기 게이트 ON·프로브 통과)** 일 때만. http/read-only 엔 미렌더.
+  const editBar = (appNav && opts.canWrite)
+    ? `<div class="editbar"><button class="navbtn editbtn" data-edit>✎ 편집</button></div>`
+    : "";
   return `
-    ${chrome}
+    ${chrome}${editBar}
     <h1>${esc(item.title)}</h1>
     <p class="meta"><span class="op op-${esc(item.op)}">${esc(item.op)}</span> &nbsp; ${ts}<code>${esc(item.id)}</code> &nbsp; · &nbsp; ${item.bytes} bytes</p>
     <h2>related</h2>
     <p class="meta">${related}</p>
     <h2>본문</h2>
     <div class="md-body">${renderMarkdown(item.body, { wikiHref })}</div>
-    <footer>status_item drill-down · 위키 .md 1개 (read-only) · hand-rolled markdown</footer>`;
+    <footer>status_item drill-down · 위키 .md 1개 ${opts.canWrite ? "(편집 가능 — ✎)" : "(read-only)"} · hand-rolled markdown</footer>`;
+}
+
+// ── #15 편집 뷰 — in-place 에디터(textarea + 라이브 미리보기). textarea.value·preview.innerHTML 는 runtime 이
+//   채운다(HTML 에 본문 인라인 안 함 = </textarea> 깨짐·이스케이프 함정 회피, 그리고 입력마다 textarea 재생성 안 함).
+//   frontmatter 는 **서버 권위라 편집 불가**(read-only 표시). 저장/취소/상태는 data-* delegation(인라인 핸들러 0, CSP). ──
+export function itemEditBody(item, opts = {}) {
+  const fmRO = (item.frontmatter && item.frontmatter.trim())
+    ? `<div class="fm-readonly">${renderMarkdown(item.frontmatter)}</div><p class="fm-note">↑ frontmatter 는 서버 권위 — 편집 불가(저장 시 그대로 보존).</p>`
+    : `<p class="fm-note">frontmatter 없음 — 본문만 저장됩니다.</p>`;
+  return `
+    ${navChrome({ appNav: true, back: opts.backHref ?? true, refreshHref: opts.refreshHref })}
+    <h1>✎ 편집 — ${esc(item.title)}</h1>
+    <p class="meta"><code>${esc(item.ref || item.id)}</code> &nbsp; · &nbsp; baseSha <code>${esc(String(item.sha256 || "").slice(0, 12))}…</code></p>
+    ${fmRO}
+    <div class="editor">
+      <div class="editor-pane">
+        <div class="editor-label">본문 (markdown · mermaid 펜스 지원)</div>
+        <textarea class="editor-ta" data-edit-textarea spellcheck="false"></textarea>
+      </div>
+      <div class="editor-pane">
+        <div class="editor-label">미리보기 (라이브)</div>
+        <div class="md-body editor-preview" data-edit-preview></div>
+      </div>
+    </div>
+    <div class="editbar">
+      <button class="navbtn primary" data-edit-save>저장</button>
+      <button class="navbtn" data-edit-cancel>취소</button>
+      <span class="save-status" data-edit-status></span>
+    </div>
+    <footer>status_page_save · frontmatter 서버 권위 · baseSha256 낙관 동시성 · 저장 후 재로드</footer>`;
+}
+
+// 편집 미리보기 — frontmatter(서버 권위) + 편집 중 본문 = 저장 결과와 같은 모습. 순수 md-render(라이브러리 0).
+export function renderEditPreview(item, text) {
+  return renderMarkdown((item.frontmatter || "") + (typeof text === "string" ? text : ""), {
+    wikiHref: () => "#", // 편집 중엔 네비 비활성(클릭 시 runtime dirty 가드가 잡음)
+  });
 }
 
 // 뷰어 에러(없는 ref) inner — null item 일 때.
@@ -417,9 +476,13 @@ export function renderDashboardHTML(data, opts = {}) {
 export function renderListHTML(list, opts = {}) {
   return `<style>${STYLE}</style>` + listBody(list, { appNav: true, ...opts });
 }
-// #12 뷰어 fragment(클라이언트 App 의 item 뷰 — appNav=true: 뒤로/위키링크가 runtime delegation 용).
+// #12 뷰어 fragment(클라이언트 App 의 item 뷰 — appNav=true: 뒤로/위키링크가 runtime delegation 용). #15: canWrite→에딧버튼.
 export function renderItemHTML(item, opts = {}) {
   return `<style>${STYLE}</style>` + itemBody(item, { appNav: true, ...opts });
+}
+// #15 편집 뷰 fragment(클라이언트 App — textarea·preview·저장은 runtime delegation/JS 가 채움).
+export function renderItemEditHTML(item, opts = {}) {
+  return `<style>${STYLE}</style>` + itemEditBody(item, { appNav: true, ...opts });
 }
 export function renderItemErrorHTML(ref, opts = {}) {
   return `<style>${STYLE}</style>` + itemErrorBody(ref, { appNav: true, ...opts });

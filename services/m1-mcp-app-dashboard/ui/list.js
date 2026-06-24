@@ -2,7 +2,7 @@
 // op 그룹 JSON) → 뷰 라우터 mount → 항목 클릭 drill-down(md 뷰어)·"뒤로". 외부 CDN 0. singlefile 번들.
 import { App } from "@modelcontextprotocol/ext-apps";
 import { renderListHTML } from "../src/render-html.js";
-import { mountApp } from "./app-runtime.js";
+import { mountApp, probeCanWrite } from "./app-runtime.js";
 
 const VIEW = "MCP App (ext-apps · Claude Desktop)";
 const root = document.getElementById("app");
@@ -15,14 +15,15 @@ async function loadHome() {
   const list = JSON.parse(textOf(await app.callServerTool({ name: "status_list", arguments: {} })));
   return renderListHTML(list, { viewLabel: VIEW });
 }
-function boot(result) {
+async function boot(result) {
   if (booted) return;
   const t = textOf(result);
   if (!t) return;
   let list;
   try { list = JSON.parse(t); } catch { return; }
   booted = true;
-  mountApp({ app, root, renderHome: () => renderListHTML(list, { viewLabel: VIEW }), loadHome });
+  const canWrite = await probeCanWrite(app); // #15: 쓰기 게이트 프로브 → ✎ 편집 affordance 노출 여부
+  mountApp({ app, root, renderHome: () => renderListHTML(list, { viewLabel: VIEW }), loadHome, canWrite });
 }
 
 app.ontoolresult = boot; // 호스트가 푸시하는 초기 도구 결과 (connect 전에 등록)

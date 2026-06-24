@@ -3,7 +3,7 @@
 // 항목/위키링크 클릭 → item(md 뷰어) drill-down → "뒤로". 차트=인라인 SVG, 외부 CDN 0. singlefile 번들.
 import { App } from "@modelcontextprotocol/ext-apps";
 import { renderDashboardHTML } from "../src/render-html.js";
-import { mountApp } from "./app-runtime.js";
+import { mountApp, probeCanWrite } from "./app-runtime.js";
 
 const VIEW = "MCP App (ext-apps · Claude Desktop)";
 const root = document.getElementById("app");
@@ -32,7 +32,9 @@ async function boot(dashResult) {
   } catch {
     // status_list 미수신 — 카운트·차트만(dashboardBody 가 정직히 표 생략 note).
   }
-  mountApp({ app, root, renderHome: () => renderDashboardHTML({ stats, list }, { viewLabel: VIEW }), loadHome });
+  // #15: 쓰기 게이트 프로브 — ALLOW_WRITE ON(도구 존재)이면 canWrite=true → 뷰어에 ✎ 편집 affordance.
+  const canWrite = await probeCanWrite(app);
+  mountApp({ app, root, renderHome: () => renderDashboardHTML({ stats, list }, { viewLabel: VIEW }), loadHome, canWrite });
 }
 
 app.ontoolresult = boot; // 호스트가 푸시하는 초기 도구 결과 (connect 전에 등록)
