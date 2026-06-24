@@ -146,3 +146,10 @@ dogfood/v2 fix(#3)→query 1회차 미생성(#4)→query-synthesize 탄생(#5) =
 연산에서 동일 곡선 재현. compounding: recall 연쇄가 매 sprint 다음을 예약 + query 2회 외부소스 0.
 안 한 것(정직): lint 정식 시연·query 스킬 dogfood·schema §8 query 보강 = 아크 이후 후보.
 [[sprints/2026-06-24-104711-query-honesty-invariant/sprint]]
+
+## [2026-06-24 14:48 KST] sprint | #6 lint 첫 standalone 시연 + lint 스킬 생성 시작 (공통, 헤드라인=스킬화)
+[[sprints/2026-06-24-144822-lint-skill/sprint]] 생성. #5 retro 의 "안 한 것" 첫 후보(lint 정식 시연)를 집는다.
+목표 = (a) lint 를 위키 전체에 처음 standalone 결정론 점검 → 리포트, (b) **헤드라인 = lint 스킬 생성**
+([[skills/ingest-source]]·[[skills/query-synthesize]] 와 형식 parity). recall: lint 는 두 기존 skill 검증절
+**안에서 인라인**으로만 반복돼 옴(standalone·skill 화는 처음). **스킬 생성 경로 = 사람-지시(경로 2)** —
+§6-5 자율(2회+)과 별개 두 번째 경로(매뉴얼은 자율만 문서화 → 갭). task 5분할.
