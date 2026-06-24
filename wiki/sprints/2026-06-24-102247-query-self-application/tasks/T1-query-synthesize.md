@@ -23,4 +23,7 @@
 - 새 페이지가 출처 5 concept 을 위키링크로 참조(T2 에서 역링크 배선).
 
 ## 상태
-- [ ] 예정 — 작업 완료 시 산출(성립/어긋남 개수·근거)으로 갱신.
+- [x] 완료 — `concepts/loop-engineering-as-autonomous-agent.md` 생성(query 산출물, 외부 소스 아님).
+  **성립 매핑 4**(brain·planning·memory·tool-use) + **어긋남 5**(a 1:N 경계 · b memory RAG↔사전합성 ·
+  c brain 휘발성=정체성 · d 스킬/ACI≠tool-use · e self-reflection 2단). 질문 세 등식 채점(✅거침/△부분/✗약함).
+  모든 절을 출처 5 concept 인용에 근거(외부 사실 도입 0). T2 에서 역링크·spine 배선.

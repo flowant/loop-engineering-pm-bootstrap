@@ -54,7 +54,7 @@
 
 ## checkpoint (재개 지점)
 - [x] 계획 — sprint 생성·목표 합의·recall(sprint#3 retro 후보#1·카탈로그·흩어진 매핑·직전 activity) 완료.
-- [ ] T1 query+되먹임 — 답 합성 + 새 concept 페이지(성립/어긋남).
+- [x] T1 query+되먹임 — 답 합성 + 새 concept 페이지(성립 4/어긋남 5). 외부 사실 도입 0.
 - [ ] T2 배선+spine — 역링크 + index·log + lint.
 - [ ] T3 activity — 5W1H.
 - [ ] T4 retro+evolve — 종합검증 + 진화 판정 → 종료.
@@ -63,6 +63,13 @@
 - [2026-06-24 10:22 KST] sprint 생성. 목표 합의(**query 첫 시연** — 위키 방법론↔Weng 3컴포넌트 자기적용) +
   recall(sprint#3 retro 후보#1 = 이번 목표·카탈로그 5concept·이미 흩어진 매핑 조각·직전 activity) 완료.
   연산=query(ingest 아님, 스킬 미사용, §7 절차). task 4분할(query 절차 사상). 범위=공통.
+- [2026-06-24 10:31 KST] **T1 완료(§7 query 합성)**. [[index]]→관련 5 concept 정독(축 A 3+축 B 2) →
+  인용 합성 → 새 페이지 [[concepts/loop-engineering-as-autonomous-agent]] **되먹임**(query 핵심 규칙).
+  결과: **성립 4**(brain·planning·memory·tool-use) + **어긋남 5** — (a) 1:N 경계(many-to-many) (b) memory
+  메커니즘 RAG↔사전합성 정반대 (c) **brain 휘발 vs 영속 = 방법론 정체성**(영속 brain+보조 memory →
+  휘발 brain+영속 memory 로 뒤집음) (d) "스킬/ACI=tool-use" 약함(스킬=procedural memory+ACI) (e) self-
+  reflection 2단(retro=Reflexion / 진화=Algorithm Distillation). 질문 세 등식 채점(위키=memory ✅거침 /
+  sprint=planning △부분 / 스킬·ACI=tool-use ✗약함). **정직**: 외부 사실 0, 전 주장 위키 인용 근거.
 
 ## 결과
 _(T4 에서 채움)_
