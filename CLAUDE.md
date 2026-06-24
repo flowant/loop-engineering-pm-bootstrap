@@ -13,29 +13,46 @@
 
 ## 0. 3계층 (어디에 무엇이 사는가)
 - `raw/` — 외부 원본 소스. **불변**(읽되 고치지 않음). source of truth.
-- `wiki/` — LLM 소유 위키 트리. 활동·스프린트·skill·concept·프로젝트가 **전부 여기** 산다.
-  위키가 곧 워크스페이스의 기억이다.
+- `wiki/` — LLM 소유 위키 트리. 활동·스프린트·skill·concept·프로젝트 **위키 아티팩트**(markdown)가
+  **전부 여기** 산다. 위키가 곧 워크스페이스의 기억이다.
+- `services/` — 프로젝트가 빌드한 **코드 제품**. 위키 콘텐츠가 **아니다**(§0.1). (sprint #8, build op 에서 신설.)
 - `CLAUDE.md`(이 파일) — schema. 구조·규약·워크플로.
+
+### 0.1 코드 ↔ 위키 분리 (★ 위키 안에 코드 두지 마라 ★) — sprint #8(build op)
+메서드론이 위키 유지(ingest/query/lint/refactor)를 넘어 **코드 제품 빌드**로 확장될 때의 위치 규약:
+- **코드** = repo 루트 **`services/<project-id>/`** (자유 구조: `src/`·`package.json`·`scripts/`·`dist/` 등).
+  **`wiki/` 안에 코드를 절대 두지 않는다.** 빌드 산출물(`dist/`)·의존성(`node_modules/`)은 `.gitignore`(커밋 금지).
+- **위키 아티팩트(markdown)** = `wiki/projects/<project-id>/` (spec·README·sprint·concept — 코드가 아닌 기록).
+- **같은 project-id 로 짝**: 코드 `services/<id>/` ↔ 위키 `wiki/projects/<id>/`. (ponderloft 정통
+  코드 `services/<biz>/<type>/<name>/` vs 위키 `wiki/businesses/<biz>/` 의 PoC 판.)
+- **검증 게이트 이원화(같은 정직 원리·다른 게이트)**: 위키 페이지 = **lint/round-trip**(§7) · 코드 = **smoke/결정론**
+  (`npm run smoke` 등 JSON-RPC·existsSync — §6 build 절). 둘 다 §10 정직(가짜 PASS 금지)에 묶인다.
+- **매뉴얼 갭(보고)**: 정본 `MANUAL.ko.md` 는 코드 제품의 위치(services/)·코드/위키 분리·build 게이트를
+  모른다(위키 유지만 전제) → schema(이 파일)에만 명문화. 정본 수정 권한 밖(보고만, G10/G9 와 동형 처리).
 
 ## 1. 디렉터리 맵
 ```
 <repo-root>/
 ├── CLAUDE.md                  # schema (이 파일)
 ├── MANUAL.ko.md               # 방법론 정본
+├── .gitignore                 # node_modules·dist·.obsidian 제외 (sprint #8)
 ├── raw/                       # 외부 원본 (불변)
+├── services/    (lazy)        # 프로젝트 코드 제품 (위키 밖 — §0.1)
+│   └── <project-id>/          #   코드 ↔ wiki/projects/<project-id>/ 위키 아티팩트와 짝 (sprint #8)
 ├── .claude/skills → wiki/skills   # 심볼릭 링크 (skill 발견)
 └── wiki/
     ├── index.md               # 내용 카탈로그 (spine, 내용 축)
     ├── activities/            # 시간순 단일 타임라인 (spine, 시간 축; 파일명=타임스탬프, log.md 대체 §7-sprint#7)
     ├── skills/                # 공통 skill (.claude/skills 의 실대상)
-    ├── projects/<project-id>/ # 프로젝트별 격리 namespace
+    ├── projects/<project-id>/ # 프로젝트별 격리 namespace (위키 아티팩트만 — 코드는 services/)
     ├── concepts/   (lazy)     # 공통 개념
     ├── sources/    (lazy)     # 공통 외부 자료 정리
     └── sprints/    (lazy)     # 공통 sprint
 ```
 **lazy** = 미리 만들지 않고 처음 필요할 때 만든다. 부트스트랩 필수 폴더는
-spine(index 내용축 · activities 시간축)·skills/·projects/·raw/ 뿐. (시간순 로그는 별도 `log.md`
-파일이 아니라 activities 파일명 타임스탬프로 — sprint #7 에서 log.md 폐지·흡수. §8 참조.)
+spine(index 내용축 · activities 시간축)·skills/·projects/·raw/ 뿐. (`services/` 는 첫 코드 제품 빌드 시
+생성 — sprint #8. 시간순 로그는 별도 `log.md` 파일이 아니라 activities 파일명 타임스탬프로 — sprint #7
+에서 log.md 폐지·흡수. §8 참조.)
 
 ## 2. 위키링크 문법
 - 형식: `[[<wiki/ 루트 기준 경로, 확장자 없이>]]`. 예: `[[index]]`,
@@ -102,14 +119,16 @@ spine(index 내용축 · activities 시간축)·skills/·projects/·raw/ 뿐. (�
   시간축이다(별도 손-유지 로그 파일 없음). 5W1H+결과, 완료 시점 기록, 위키링크 연결.
   **사람 프롬프트=verbatim, LLM 응답=짧은 요약.**
   - **활동 경계 (어느 op 가 activity 파일을 받나)**:
-    - **헤드라인(substantive) op → activity 파일**: 위키 내용을 산출/변경하는 작업
-      (ingest·query·lint·refactor·bootstrap). sprint 당 보통 1개.
+    - **헤드라인(substantive) op → activity 파일**: 위키 내용을 산출/변경하거나 코드 제품을 빌드하는 작업
+      (ingest·query·lint·refactor·**build**·bootstrap). sprint 당 보통 1개. (코드 op `build` 의 산출물은
+      `services/<id>/` 코드지만 5W1H 기록 자체는 activity 파일 — §0.1.)
     - **프로세스(bookkeeping) op → activity 파일 없음, 소속 `sprint.md` 의 `## 로그` 절(checkpoint)에 기록**:
       sprint 생성·task·retro·skill 생성. sprint.md 자체가 sprint 폴더명 타임스탬프로 시간축에 위치.
-  - **op 어휘집** = {bootstrap, ingest, query, lint, refactor, sprint, task, retro, skill}
-    (헤드라인 = ingest/query/lint/refactor/bootstrap · 프로세스 = sprint/task/retro/skill). sprint.md 로그 절·retro 가 이 어휘로 op 태그.
-  - **전체 시간축 스캔** = `ls -1d wiki/activities/*.md wiki/sprints/*/ | sort`(굵은 눈금: 헤드라인+sprint 경계)
-    + 특정 `sprint.md` 의 `## 로그` 절 drill-in(잔 눈금). **별도 시간순 로그 파일을 손으로 유지하지 않는다**(이중 기록 금지, sprint #7).
+  - **op 어휘집** = {bootstrap, ingest, query, lint, refactor, build, sprint, task, retro, skill}
+    (헤드라인 = ingest/query/lint/refactor/build/bootstrap · 프로세스 = sprint/task/retro/skill). sprint.md 로그 절·retro 가 이 어휘로 op 태그. (`build` = sprint #8 신설, 코드 제품 산출.)
+  - **전체 시간축 스캔** = `ls -1d wiki/activities/*.md wiki/sprints/*/ wiki/projects/*/sprints/*/ | sort`
+    (굵은 눈금: 헤드라인+공통/프로젝트 sprint 경계) + 특정 `sprint.md` 의 `## 로그` 절 drill-in(잔 눈금).
+    **별도 시간순 로그 파일을 손으로 유지하지 않는다**(이중 기록 금지, sprint #7).
 - **sprint**: `sprint.md` + `tasks/T<N>-*.md`. sprint.md = 목표·맥락·checkpoint·task 인덱스·**로그(프로세스 op 시간축)**·결과.
 - **skill**: `<...>/skills/<name>/SKILL.md`. 필수 절 = **언제 쓰나 · 입출력 · 절차 ·
   검증절(PASS/FAIL 판정법)**. 검증절 없으면 미완성.
@@ -117,8 +136,8 @@ spine(index 내용축 · activities 시간축)·skills/·projects/·raw/ 뿐. (�
 
 ## 9. recall
 `activities/` 파일명 시각순 훑기 + [[index]]/카탈로그 훑기 또는 grep. 빠른 시간축 스캔(최근 N) =
-`ls -1d wiki/activities/*.md wiki/sprints/*/ | sort | tail`(헤드라인+sprint 경계) → 필요시 특정
-`sprint.md` 의 `## 로그` 절 drill-in(intra-sprint 프로세스 op). 규모 커지면 검색 도구 연동.
+`ls -1d wiki/activities/*.md wiki/sprints/*/ wiki/projects/*/sprints/*/ | sort | tail`(헤드라인+공통/프로젝트
+sprint 경계) → 필요시 특정 `sprint.md` 의 `## 로그` 절 drill-in(intra-sprint 프로세스 op). 규모 커지면 검색 도구 연동.
 
 ## 10. invariant & 정직 (모든 루프 공통)
 - 종료조건·예산 상한·**"무엇이든 기록(no-op·실패 포함)"**·재실행 안전(checkpoint).

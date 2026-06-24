@@ -1,0 +1,20 @@
+# 빌드 산출물·의존성·에디터 설정은 추적하지 않는다 (sprint #8, m1-mcp-app-dashboard build).
+# 코드는 services/<project-id>/ 에 살지만 node_modules·dist 는 커밋 금지(재생성 가능).
+
+# Node 의존성
+node_modules/
+**/node_modules/
+
+# 빌드 산출물 (npm run build 가 재생성 — dist/wiki-stats.json 등)
+dist/
+**/dist/
+
+# 로그
+*.log
+npm-debug.log*
+
+# Obsidian 에디터 설정 (위키 콘텐츠 아님 — 직전 데모 오커밋 사고 방지)
+.obsidian/
+
+# OS
+.DS_Store
