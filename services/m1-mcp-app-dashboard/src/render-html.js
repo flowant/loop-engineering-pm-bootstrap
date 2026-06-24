@@ -11,9 +11,32 @@ export function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+// ── 다색 팔레트(#12) — op 11종·카드 5키 고유색. 인라인 CSS 만(외부 CDN/폰트 0). ──
+// op 색: 시간축의 작업 종류를 한눈에 구분(색칩). 카드 색: 카운트 키별 톤(왼쪽 accent 바).
+export const OP_COLORS = {
+  bootstrap: "#9b8cff", ingest: "#4ea1ff", query: "#2dd4bf", lint: "#f4b740",
+  refactor: "#f97583", build: "#54d27e", sprint: "#c084fc", task: "#9aa7b8",
+  retro: "#ff9d5c", skill: "#f472b6", other: "#7c8aa0",
+};
+// 카운트 카드 5키(#12: sources 제거) — 키별 고유 톤.
+export const CARD_COLORS = {
+  sprints: "#c084fc", activities: "#4ea1ff", skills: "#f472b6", concepts: "#2dd4bf", projects: "#54d27e",
+};
+export function opColor(op) {
+  return OP_COLORS[op] || OP_COLORS.other;
+}
+// 팔레트에서 CSS 를 생성(손-반복 없이): :root 변수 + .op-<op> 칩 + .card-<key> 톤.
+const opVars = Object.entries(OP_COLORS).map(([op, c]) => `--op-${op}:${c};`).join(" ");
+const opCss = Object.entries(OP_COLORS)
+  .map(([op, c]) => `  .op-${op}{background:${c}22;color:${c};border-color:${c}66;}`)
+  .join("\n");
+const cardCss = Object.entries(CARD_COLORS)
+  .map(([k, c]) => `  .card-${k}{border-left:3px solid ${c};} .card-${k} .n{color:${c};}`)
+  .join("\n");
+
 // 공유 CSS(단일 SSoT) — 서버 layout()·클라이언트 App fragment 둘 다 이걸 인라인한다.
 export const STYLE = `
-  :root { --bg:#0f1419; --card:#1a2230; --ink:#e6edf3; --muted:#8b98a9; --accent:#4ea1ff; --line:#2a3445; }
+  :root { --bg:#0f1419; --card:#1a2230; --card2:#141b27; --ink:#e6edf3; --muted:#8b98a9; --accent:#4ea1ff; --line:#2a3445; ${opVars} }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
   .wrap { max-width:920px; margin:0 auto; padding:28px 20px 60px; }
@@ -23,14 +46,18 @@ export const STYLE = `
   .ok { background:#10331f; color:#54d27e; } .warn { background:#3a2a10; color:#e6b24e; }
   h2 { font-size:15px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:30px 0 12px; }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:10px; padding:14px 16px; transition:transform .08s; }
   .card .n { font-size:30px; font-weight:700; color:var(--accent); }
   .card .k { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+${cardCss}
   table { width:100%; border-collapse:collapse; font-size:13px; }
   th,td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { color:var(--muted); font-weight:600; }
-  .op { display:inline-block; min-width:74px; padding:1px 8px; border-radius:6px; background:#13202f; color:var(--accent); font-weight:600; font-size:12px; }
+  tr.row-link:hover td { background:var(--card2); }
+  .op { display:inline-block; min-width:74px; text-align:center; padding:1px 8px; border-radius:6px; background:#13202f; color:var(--accent); border:1px solid transparent; font-weight:600; font-size:12px; }
+${opCss}
   a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  a.item-link { color:var(--ink); } a.item-link:hover { color:var(--accent); }
   .ts { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
   pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; overflow:auto; white-space:pre-wrap; word-break:break-word; font-size:13px; }
   .meta { color:var(--muted); font-size:13px; margin:0 0 14px; }
@@ -51,7 +78,7 @@ export function layout(title, bodyHtml) {
 </html>`;
 }
 
-// 인라인 SVG 막대 차트 (외부 CDN 0). data = [{k, n}]
+// 인라인 SVG 막대 차트 (외부 CDN 0). data = [{k, n}]. 막대색 = 카드 팔레트(per-key, #12).
 function svgBars(data) {
   const W = 880, rowH = 30, padL = 96, padR = 60, top = 8;
   const H = top * 2 + data.length * rowH;
@@ -61,9 +88,10 @@ function svgBars(data) {
     .map((d, i) => {
       const y = top + i * rowH;
       const w = Math.round((d.n / max) * barW);
+      const fill = CARD_COLORS[d.k] || "#4ea1ff";
       return (
         `<text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" fill="#8b98a9">${esc(d.k)}</text>` +
-        `<rect x="${padL}" y="${y + 6}" width="${w}" height="16" rx="3" fill="#4ea1ff"></rect>` +
+        `<rect x="${padL}" y="${y + 6}" width="${w}" height="16" rx="3" fill="${fill}"></rect>` +
         `<text x="${padL + w + 8}" y="${y + 18}" font-size="12" fill="#e6edf3">${d.n}</text>`
       );
     })
@@ -71,37 +99,41 @@ function svgBars(data) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="wiki counts">${rows}</svg>`;
 }
 
-// op별 activity 표 (대시보드·리스트 공유 — DRY). itemLinks=true 면 /item/ 링크(--http 라우팅 존재),
-// false 면 정적 텍스트(클라이언트 App — navigation 없음). 인라인 JS 0(CSP-safe).
-export function renderOpTable(list, { itemLinks = false } = {}) {
+// op별 activity 표 (대시보드·리스트 공유 — DRY). #12: 모든 행이 **drill-down 클릭 대상**(data-item-id).
+//   --http 는 title anchor href(/item/<id>)로 풀-네비, App 은 번들 runtime 이 data-item-id 클릭을 가로채
+//   status_item 호출(같은 마크업, 두 소비처). 인라인 JS/핸들러 0(CSP-safe) — 동작은 번들 runtime 의 delegation.
+//   op 칩 = 색칩(op-<op> 색, #12 다색).
+export function renderOpTable(list) {
   const rows = list.groups
     .map((g) =>
       g.items
         .map((it, idx) => {
-          const opCell = idx === 0 ? `<td rowspan="${g.items.length}"><span class="op">${esc(g.op)}</span> <span class="ts">×${g.count}</span></td>` : "";
-          const titleCell = itemLinks ? `<a href="/item/${esc(it.id)}">${esc(it.title)}</a>` : esc(it.title);
-          return `<tr>${opCell}<td class="ts">${esc(it.timestamp)}</td><td>${titleCell}</td></tr>`;
+          const opCell = idx === 0 ? `<td rowspan="${g.items.length}"><span class="op op-${esc(g.op)}">${esc(g.op)}</span> <span class="ts">×${g.count}</span></td>` : "";
+          const titleCell = `<a class="item-link" href="/item/${esc(it.id)}" data-item-id="${esc(it.id)}">${esc(it.title)}</a>`;
+          return `<tr class="row-link" data-item-id="${esc(it.id)}">${opCell}<td class="ts">${esc(it.timestamp)}</td><td>${titleCell}</td></tr>`;
         })
         .join("")
     )
     .join("");
-  const head = itemLinks ? "title (drill-down →)" : "title";
-  return `<table><thead><tr><th>op</th><th>timestamp</th><th>${head}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table><thead><tr><th>op</th><th>timestamp</th><th>title (drill-down →)</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
+
+// 카운트 카드 표시 키 — #12: sources 제거(5키). 데이터레이어 computeWikiStats 는 6키 유지(불변),
+// 여기 표시에서만 sources 를 뺀다(카드·차트 공유).
+export const DISPLAY_KEYS = ["sprints", "activities", "skills", "concepts", "projects"];
 
 // 대시보드 body inner(카운트 카드 + SVG + (list 있으면) op 표). data = {stats, list}.
 // list 없으면(클라이언트 App 이 status_list 미수신 등) 카운트·차트만 — 정직히 표 생략 note.
-export function dashboardBody({ stats, list = null }, { buildArtifactPresent = true, itemLinks = false, viewLabel = "MCP App (ext-apps)" } = {}) {
-  const KEYS = ["sprints", "activities", "skills", "concepts", "sources", "projects"];
-  const cards = KEYS.map(
-    (k) => `<div class="card"><div class="n">${stats[k]}</div><div class="k">${k}</div></div>`
+export function dashboardBody({ stats, list = null }, { buildArtifactPresent = true, viewLabel = "MCP App (ext-apps)" } = {}) {
+  const cards = DISPLAY_KEYS.map(
+    (k) => `<div class="card card-${k}"><div class="n">${stats[k]}</div><div class="k">${k}</div></div>`
   ).join("");
-  const chart = svgBars(KEYS.map((k) => ({ k, n: stats[k] })));
+  const chart = svgBars(DISPLAY_KEYS.map((k) => ({ k, n: stats[k] })));
   const badge = buildArtifactPresent
     ? `<span class="badge ok">build artifact ✓</span>`
     : `<span class="badge warn">build artifact 없음</span>`;
   const tableSection = list
-    ? `<h2>activities — op(event) 별 (${list.total})</h2>\n    ${renderOpTable(list, { itemLinks })}`
+    ? `<h2>activities — op(event) 별 (${list.total})</h2>\n    ${renderOpTable(list)}`
     : `<h2>activities — op(event) 별</h2>\n    <p class="sub">(activity 목록 미수신 — status_list 결과 없음)</p>`;
   return `
     <h1>Loop Engineering — Wiki Status Dashboard</h1>
@@ -115,12 +147,12 @@ export function dashboardBody({ stats, list = null }, { buildArtifactPresent = t
 }
 
 // status_list body inner(op 그룹 표 standalone).
-export function listBody(list, { itemLinks = false, viewLabel = "MCP App (ext-apps)" } = {}) {
+export function listBody(list, { viewLabel = "MCP App (ext-apps)" } = {}) {
   return `
     <h1>Loop Engineering — Activities by op</h1>
     <p class="sub">live from <code>${esc(list.generatedFrom)}</code> · ${list.total} activities · LLM 0 · network 0</p>
     <h2>activities — op(event) 별 (${list.total})</h2>
-    ${renderOpTable(list, { itemLinks })}
+    ${renderOpTable(list)}
     <footer>status_list · ${esc(viewLabel)} · 외부 CDN/원격 0</footer>`;
 }
 
@@ -151,8 +183,8 @@ export function gateBody(distFile) {
 // root(=<div id="app" class="wrap">) 안에 들어가므로 .wrap 으로 재감싸지 않는다. STYLE 은 fragment 가
 // 인라인해 들고 온다(브라우저가 div 안 <style> 도 전역 적용). 외부 리소스 로드 0(CSP-safe).
 export function renderDashboardHTML(data, opts = {}) {
-  return `<style>${STYLE}</style>` + dashboardBody(data, { itemLinks: false, ...opts });
+  return `<style>${STYLE}</style>` + dashboardBody(data, opts);
 }
 export function renderListHTML(list, opts = {}) {
-  return `<style>${STYLE}</style>` + listBody(list, { itemLinks: false, ...opts });
+  return `<style>${STYLE}</style>` + listBody(list, opts);
 }

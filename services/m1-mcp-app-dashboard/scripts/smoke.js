@@ -179,6 +179,10 @@ try {
     check("B: GET / 본문에 통계 카드(sprints 값)", body.includes(`<div class="n">${freshStats.sprints}</div>`), `sprints=${freshStats.sprints}`);
     check("B: GET / 본문에 op 그룹 표", body.includes("activities — op"), "");
     check("B: GET / 본문에 인라인 <svg", body.includes("<svg"), "");
+    // #12 (2) sources 카드 제거(표시 5키) — 카드 라벨 'sources' 부재.
+    check("B: GET / sources 카드 제거(5키 표시)", !body.includes('class="k">sources</div>'), body.includes('class="k">sources</div>') ? "sources 카드 잔존" : "제거됨");
+    // #12 (1) 다색 팔레트 — op 색칩 클래스(op-build) + 카드 톤 클래스(card-sprints) 흔적.
+    check("B: GET / 다색 팔레트(op-build·card-sprints)", body.includes("op-build") && body.includes("card-sprints"), `op-build=${body.includes("op-build")} card-sprints=${body.includes("card-sprints")}`);
 
     // GET /item/<유효 id>
     if (firstId) {
