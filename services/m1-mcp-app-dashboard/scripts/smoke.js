@@ -13,6 +13,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { computeWikiStats, listActivities, getActivity, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
 import { renderMarkdown } from "../src/md-render.js";
+import { mermaidToSvg } from "../src/mermaid-svg.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const serverPath = resolve(here, "..", "src", "server.js");
@@ -236,6 +237,21 @@ try {
   want("frontmatter 칩", "fm-chip");
   // 회귀: " 단계 3 완료" 의 숫자가 토큰 센티넬 복원에 깨지지 않아야(plain text 보존).
   check("D: md-render 텍스트 숫자 보존(센티넬 무충돌)", html.includes("단계 3 완료"), "단계 3 완료");
+
+  // ── mermaid SVG (정직: flowchart/graph 만 SVG, 그 외 null→fallback) ──
+  const flow = "graph TD\n  A[계획] --> B(실행)\n  B --> C{검증 통과?}\n  C -->|예| D((완료))\n  C -->|아니오| B";
+  const fsvg = mermaidToSvg(flow);
+  check("D: mermaid flowchart → SVG(non-null)", !!fsvg && fsvg.includes("<svg"), fsvg ? `len=${fsvg.length}` : "null");
+  check("D: mermaid 노드 모양(rect/diamond/circle) + CJK 라벨 + 엣지 라벨", !!fsvg && fsvg.includes("<polygon") && fsvg.includes("<ellipse") && fsvg.includes("계획") && fsvg.includes("검증 통과?") && fsvg.includes(">예<"), fsvg ? `poly=${fsvg.includes("<polygon")} ell=${fsvg.includes("<ellipse")}` : "null");
+  check("D: mermaid LR 방향 SVG", !!mermaidToSvg("flowchart LR\n X[입력]-->Y[출력]"), "");
+  // 미지원 타입 → null (정직 fallback의 근거)
+  check("D: mermaid sequenceDiagram → null(미지원·정직)", mermaidToSvg("sequenceDiagram\n  A->>B: hi") === null, String(mermaidToSvg("sequenceDiagram\n  A->>B: hi")));
+  check("D: mermaid classDiagram → null(미지원·정직)", mermaidToSvg("classDiagram\n  class A") === null, "");
+  // md-render 통합: ```mermaid 펜스 → 지원=SVG·미지원=라벨 코드블록 fallback
+  const mdFlow = renderMarkdown("```mermaid\ngraph TD\n A-->B\n```");
+  check("D: md-render ```mermaid(flowchart) → <svg(div.mermaid)", mdFlow.includes('class="mermaid"') && mdFlow.includes("<svg"), `mermaidDiv=${mdFlow.includes('class="mermaid"')}`);
+  const mdSeq = renderMarkdown("```mermaid\nsequenceDiagram\n A->>B: hi\n```");
+  check("D: md-render ```mermaid(미지원) → fallback 코드블록(SVG 아님)", mdSeq.includes("mermaid-fallback") && !mdSeq.includes("<svg") && mdSeq.includes("SVG 미지원"), `fallback=${mdSeq.includes("mermaid-fallback")} svg=${mdSeq.includes("<svg")}`);
 }
 
 // ====================== 판정 ======================

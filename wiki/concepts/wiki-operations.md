@@ -14,6 +14,23 @@
   덮어쓴)·**orphan**(들어오는 링크 0)·**누락 교차참조**·**페이지 없는 핵심 개념**·웹서치로
   메울 **data gap**. 새 질문·새 소스 후보 제안에도 강함.
 
+## 운영 루프 (이 3 연산이 도는 sprint 루프) — flowchart
+3 연산(ingest/query/lint)·build 는 모두 **sprint 운영 루프**(정본 `CLAUDE.md` §6) 안에서 돈다. 루프가
+도는 이유 = 다음 sprint 의 **recall** 이 이전 activity·회고·skill 을 끌어와 매 루프 숙련도가 누적되는
+것(compounding). 아래 다이어그램이 그 루프다(이 위키 첫 mermaid 샘플 — m1 대시보드 뷰어의 hand-rolled SVG
+렌더 시연용; flowchart 만 SVG, 그 외 타입은 코드블록 fallback):
+
+```mermaid
+graph TD
+  S[sprint 생성] --> P[계획 + recall]
+  P --> E(실행: task 처리)
+  E --> A[기록: activity 5W1H]
+  A --> R{회고: 목표 달성?}
+  R -->|예| K((진화: skill))
+  R -->|아니오| E
+  K -->|다음 루프 recall| P
+```
+
 ## Navigation spine — 내용 축(index) vs 시간 축(activities 타임라인)
 두 길잡이가 위키 성장 시 방향을 준다(목적이 다름). (raw L57–61)
 - **index.md** = **내용 지향**. 모든 페이지를 링크+한 줄 요약(+선택 메타)으로 카탈로그화,
