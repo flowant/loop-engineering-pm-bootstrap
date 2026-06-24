@@ -66,7 +66,7 @@ Run 직행하면 SSoT 드리프트(실제 m1 s9 교훈).
 - [x] C2: schema 갱신(CLAUDE.md §0/§0.1/§1/§8/§9) + repo 루트 `.gitignore`(node_modules·dist·.obsidian).
 - [x] C3: spec-first — `projects/m1-mcp-app-dashboard/spec.md`(verify_command 포함). Run 전.
 - [x] C4: 빌드 scaffold — `services/m1-mcp-app-dashboard/`(package.json·데이터레이어·build·MCP 서버·status_dashboard·smoke). npm install + npm run build + smoke PASS 8/8 + verify_command 4/4.
-- [ ] C5: smoke 실행(PASS/FAIL **실측**) + verify_command 전체 실행 + activity(5W1H).
+- [x] C5: smoke 실행(PASS/FAIL **실측** = PASS 8/8) + verify_command 전체 실행(4/4) + activity(5W1H) + [[index]] 등록.
 - [ ] C6: retro(G1·코드위치·methodology-first·매뉴얼 갭) + 진화 판정(build 1회차) + [[index]] 갱신.
 
 ## task 인덱스
@@ -82,6 +82,7 @@ Run 직행하면 SSoT 드리프트(실제 m1 s9 교훈).
 - C2: schema(CLAUDE.md) 갱신 — §0 에 services/ 계층 + **§0.1 코드↔위키 분리 절 신설**(코드=services/<id>/·위키=wiki/projects/<id>/·검증 게이트 이원화 lint↔smoke·매뉴얼 갭 보고). §1 디렉터리 맵에 services/·.gitignore 추가. §8 op 어휘집에 **build**(헤드라인) 추가 + 시간축 스캔 glob 에 projects/*/sprints/*/ 포함(§8·§9 정합 — 첫 프로젝트 sprint 가 스캔에 잡히게). + repo 루트 .gitignore(node_modules·dist·.obsidian) 생성 → .obsidian 오커밋 구조적 차단(status `!!`).
 - C3: **spec-first**(Run 전) — projects/m1-mcp-app-dashboard/spec.md 작성. 데이터레이어 계약(6 키 glob 정의·현재 스냅샷 8/8/3/7/3/1)·빌드 게이트(dist/wiki-stats.json existsSync)·smoke 게이트 5 점검(특히 #4 동치 검증=드리프트 차단)·**verify_command 4개**(도구 수 grep·LLM-0 grep·빌드 산출물·smoke). methodology-first 규율(spec 없이 Run 직행 금지) 준수.
 - C4: **빌드**(services/m1-mcp-app-dashboard/, SDK @modelcontextprotocol/sdk 1.29.0). 데이터레이어 wiki-stats.js(LLM 0·read-only)→build.js(dist/wiki-stats.json)→server.js(McpServer stdio·status_dashboard·existsSync 게이트)→smoke.js(SDK Client). **실측**: build 산출물 {8,8,3,7,3,1} = spec 스냅샷 일치 · **smoke PASS 8/8** · **verify_command 4/4**(게이트 negative test=dist 숨기면 isError 확인). **드리프트 2건을 verify_command 가 잡음**: (1) grep count=2 — server.js 주석에 도구명 리터럴 중복 → 주석 재작성으로 1 정정 (methodology-first 의 verify_command 가 실제로 작동함을 시연) · (2) negative test 하네스 cwd 버그(코드 무관)로 dist mv 복원 누락 → 즉시 복원(정직: 내 테스트 실수도 기록). node_modules·dist 는 .gitignore 로 미추적 확인.
+- C5: activity(5W1H) `activities/2026-06-24-172006-build-m1-mcp-dashboard.md` 작성(헤드라인 build op → activity 파일, §8 경계). 사람 프롬프트 verbatim·LLM 요약·실측 결과(smoke 8/8·verify 4/4·드리프트 2건). [[index]] Activities 절 등록. (이 activity 생성으로 위키 activities=9 — dist 스냅샷 8 은 빌드 시점값, 도구는 live.)
 
 ## 결과 (종료 시 작성)
 _(C6 에서 채움)_

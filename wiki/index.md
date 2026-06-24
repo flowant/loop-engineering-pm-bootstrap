@@ -22,6 +22,7 @@
 - [[activities/2026-06-24-110200-query-honesty-invariant]] — **2번째 query**: §10 정직 불변식↔에이전트 설계 인식론(#4 와 다른 축)에 §7 query 로 답해 [[concepts/honesty-invariant]] 되먹임(외부 소스 0). 세 후보 채점 + ground-truth 발굴 + 고유 조항 1. 이 query 가 §6-5 트리거를 채워 query 스킬 탄생 촉발(메타-루프).
 - [[activities/2026-06-24-145909-lint-skill]] — **lint 첫 standalone 시연 + lint 스킬 생성**(sprint #6 헤드라인): §7 7 차원 결정론 점검(기존 위키 5 차원 깨끗·진짜 발견 3) → [[skills/lint]] 정형화(사람-지시 경로 2). 3 연산 삼각 완성 + 구조 발견(log↔activities 이중 타임라인, #7 에서 해소).
 - [[activities/2026-06-24-153746-remove-log-absorb-timeline]] — **log.md 완전 제거 + 시간순 기능 activities 흡수**(refactor, sprint #7): #6 이중 타임라인 병을 파일 삭제로 해소. 옛 log 위키링크(⟦log⟧) 90 무-깨짐 마이그레이션(dangling 0)·무손실(26 op 추적)·[[skills/lint]] dogfood(2번째 사용, stale 1 정정)·schema 갱신. 시간 축 spine = 이제 이 activities/ 타임라인 자체.
+- [[activities/2026-06-24-172006-build-m1-mcp-dashboard]] — **첫 코드 제품 빌드**(build op 신설, sprint #8): 메서드론을 위키유지→코드빌드로 처음 적용. 첫 프로젝트 namespace([[projects/m1-mcp-app-dashboard/README]]) + 로컬 stdio MCP 서버(자기 wiki/ 읽는 데이터레이어·도구 status_dashboard·existsSync 빌드 게이트). **smoke PASS 8/8**·verify_command 4/4 실측. 코드=`services/`(위키 밖, §0.1). verify_command 가 드리프트 2건 포착(정직).
 
 ## Skills (공통) — `skills/`
 프로젝트 무관 공통 skill. `.claude/skills` 가 이 폴더를 가리킨다(심볼릭 링크).
