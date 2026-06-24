@@ -1,6 +1,6 @@
 ---
 name: build-mcp-tool
-description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌드한다(build op) — spec-first → 데이터레이어(LLM 0·read-only) → 빌드 게이트(existsSync) → registerTool(게이트) → smoke(stdio JSON-RPC tools/list+tools/call 동치+negative) → verify_command. 선택 뷰는 렌더 타깃으로 고름: MCP 호스트(Claude Desktop)서 열려야 하면 ext-apps MCP App — UI 리소스는 **정적 HTML 이 아니라 번들된 ext-apps 클라이언트 App**(import App→connect→ontoolresult/callServerTool→render, vite-plugin-singlefile 단일 HTML; server 가 dist/<app>.html readFileSync); 로컬 dev/curl 만이면 --http HTML. 순수 render(node:fs 0)를 서버·클라이언트 App 이 공유. 뷰는 정적 1회 렌더를 넘어 상호작용 가능(클라 App 의 event delegation·한 iframe 뷰 라우팅·hand-rolled 마크다운/mermaid 렌더 — 라이브러리 0[CSP], node:fs 0 순수 모듈을 서버·클라·smoke 공유+node 단위검증; v4). 코드는 repo 루트 services/<id>/(위키 밖, §0.1). 코드 제품을 빌드/확장하라는 요청, 또는 sprint 의 build 작업에서 사용. ingest/query/lint(위키유지)와 달리 코드 산출.
+description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌드한다(build op) — spec-first → 데이터레이어(LLM 0·read-only) → 빌드 게이트(existsSync) → registerTool(게이트) → smoke(stdio JSON-RPC tools/list+tools/call 동치+negative) → verify_command. 선택 뷰는 렌더 타깃으로 고름: MCP 호스트(Claude Desktop)서 열려야 하면 ext-apps MCP App — UI 리소스는 **정적 HTML 이 아니라 번들된 ext-apps 클라이언트 App**(import App→connect→ontoolresult/callServerTool→render, vite-plugin-singlefile 단일 HTML; server 가 dist/<app>.html readFileSync); 로컬 dev/curl 만이면 --http HTML. 순수 render(node:fs 0)를 서버·클라이언트 App 이 공유. 뷰는 정적 1회 렌더를 넘어 상호작용 가능(클라 App 의 event delegation·한 iframe 뷰 라우팅·hand-rolled 마크다운/mermaid 렌더 — 라이브러리 0[CSP], node:fs 0 순수 모듈을 서버·클라·smoke 공유+node 단위검증; v4). 데이터레이어는 스칼라 통계뿐 아니라 **목록(enumerate)** 도 같은 read-only·결정론으로 산출하고 **카운트==목록 동치**가 드리프트 게이트; 다단 뷰 라우팅(카드 drill-down→카테고리 목록→문서 백스택)·클라 정렬(재페치 0)·새로고침(도구 재호출)도 같은 event delegation; v5. 코드는 repo 루트 services/<id>/(위키 밖, §0.1). 코드 제품을 빌드/확장하라는 요청, 또는 sprint 의 build 작업에서 사용. ingest/query/lint(위키유지)와 달리 코드 산출.
 ---
 
 # skill: build-mcp-tool
@@ -32,6 +32,18 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 > 보강**(상호작용·hand-rolled 순수 렌더). 정직 함정 2개 추가 명문화(아래 검증절): hand-rolled 기능은 **지원 범위를
 > 정직히**(mermaid=flowchart 만 SVG, 그 외 fallback) · **verify-grep 대상 소스엔 null 바이트 금지**(grep 이 바이너리
 > 취급→게이트 깨짐; 센티넬은 ASCII/PUA escape 로).
+> **v5(sprint #13 dogfood — [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-210202-card-drilldown-category-refresh/sprint]])**:
+> build 6회차서 "죽은 카운트 카드"를 **클릭→카테고리 목록→문서** drill-down 으로 살림 + 새로고침 + 정렬. 새 교훈 3:
+> ① **데이터레이어가 스칼라(통계)→목록(enumerate)으로 일반화** — 같은 read-only·결정론으로 `listX()→{total,items}`
+> 산출하고 **카운트==목록 동치**(`enumerate.total == computeStats[key]`, 공통+하위 namespace 둘 다 열거)가 새 **드리프트
+> 게이트**(카드 숫자 ≠ 목록 길이면 FAIL). 모든 목록 `ref` 는 상세-조회 함수로 **라운드트립**(목록↔문서 무결성). ②
+> **다단 뷰 라우터** — v4 의 home↔detail 백스택을 **home↔category↔item** 으로 확장(같은 event delegation·`data-category`/
+> `data-doc-ref`); **클라 정렬**(`data-sort` th 클릭 → 보유 payload **재페치 없이** 재정렬, desc=asc 의 정확한 역순=결정론)·
+> **새로고침**(`data-nav-refresh` → 현재 뷰 도구 재호출). ③ **현실≠계약이면 계약을 현실에 맞춰라(정직)** — task 가
+> "frontmatter 파싱"을 가정했으나 실제 파일엔 frontmatter 가 없었음 → frontmatter 우선·없으면 **현실 신호로 결정론 파생**
+> (폴더명 타임스탬프·체크박스), **신호 없는 필드는 ""**(날조 0). 핵심 불변 ①~⑤ 또 무변경(read-only enumerate 함수만 추가)
+> = **7회 연속** 일반성 실증. → 절차 2·4(A)·검증절 보강 + 정직 함정 (라)(현실≠계약)·(마)(카운트==목록 동치)·(바)(파생
+> 신호 줄머리 앵커 — `- [ ]` 의 인라인 prose 언급 오탐 방지) 추가. smoke 85/85.
 > 규약 정본 = 루트 `CLAUDE.md` §0.1(코드↔위키 분리)·§6(build)·§8(build op·activity)·§10(정직).
 >
 > **핵심 불변(두 Run 에서 동일 반복)**: ① **코드는 위키 밖** `services/<id>/`(§0.1) · ② **데이터레이어는
@@ -61,6 +73,11 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
    spec 이 코드의 SSoT — 빌드는 이걸 만족해야 한다.
 2. **데이터레이어** `src/<data>.js`. 소스를 FS read-only 로 읽어 **결정론** 산출(순수 함수, **LLM 0·네트워크
    0·쓰기 0**). server·뷰·smoke 가 **같은 함수**를 공유(동치 검증의 근거). 입력 검증(경로 안전패턴 등).
+   - **스칼라(통계)뿐 아니라 목록(enumerate)도(v5, #13)**: 카운트 카드를 누르면 그 카테고리 세부 목록이 필요하면
+     `listX(repoRoot)→{entity,total,items:[{id,title,…,ref}]}` 를 **카운트와 같은 폴더 규칙**으로 센다 →
+     **카운트==목록 동치**(`total == computeStats[key]`; 공통+하위 namespace 둘 다 열거 — 하나라도 빠지면 드리프트).
+     각 item `ref` 는 **상세-조회 함수(getDoc 등)로 라운드트립**(목록↔문서 링크 무결성). 파생 필드(status·날짜)는
+     **현실 신호로만**(없으면 ""·날조 0 — 정직 함정 라).
 3. **빌드 게이트** `src/build.js`. `npm run build` → `dist/<artifact>.json`(빌드 산출물 = **게이트 마커** +
    사람용 스냅샷). 데이터는 live(도구가 재계산), 산출물은 게이트.
 4. **MCP 서버** `src/server.js`. `McpServer` + 각 도구 `server.registerTool(name, {title,description,inputSchema}, handler)`.
@@ -89,6 +106,11 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
          **본문/다이어그램 렌더는 라이브러리 0**(CSP 가 marked/mermaid 의 eval·dynamic-import 차단) → **순수 hand-rolled
          모듈**(`md-render.js`·`mermaid-svg.js`: 데이터-in→HTML/SVG-string-out, `node:fs` 0)로 빼 서버·클라·smoke 공유+
          node 단위검증. SVG 는 `createElementNS`(DOM) 아닌 **문자열**로(순수·공유·테스트 — svgBars 와 동형, 같은 CSP-safety).
+       - **(다단 라우팅·정렬·새로고침 — v5, #13)**: drill-down 이 2단(목록→상세)을 넘으면 라우터를 **뷰 프레임 스택**으로
+         (예 home↔category↔item, 각 프레임이 자기 데이터·정렬상태 보유). **카드 클릭**=`data-category`→그 카테고리 도구 호출.
+         **정렬**=헤더 `data-sort` th 클릭 → **보유 payload 를 재페치 없이 재정렬**(desc=asc 의 정확한 역순=결정론, 안정
+         타이브레이크). **새로고침**=`data-nav-refresh` → 현재 뷰 도구 재호출(라이브 데이터 갱신·캐시 payload 폐기). 전부
+         같은 event delegation(인라인 핸들러 0). 헤더 chrome(뒤로+새로고침)는 순수 render 가 app/http 두 모드 통일.
        - **번들**: `npm i -D vite vite-plugin-singlefile`. `vite.config.js`(viteSingleFile, root=ui, outDir=../dist,
          emptyOutDir:false, input=env.INPUT). 각 app `INPUT=ui/<app>.html vite build` → **`dist/<app>.html`**
          (ext-apps 클라이언트 + app JS + CSS 전부 **인라인 단일 HTML**, 외부 CDN 0). `npm run build` = 데이터레이어
@@ -125,8 +147,9 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 2. **smoke**: `( cd services/<id> && npm run smoke )` → **전부 PASS**(tools/list 개수·이름 · 각 tools/call 동치 ·
    negative isError · 게이트 · **App 모드면 `_meta.ui.resourceUri`·resources/list·resources/read 가 번들 클라이언트
    App HTML[`<script type=module`·App 흔적·인라인 CSS/SVG·외부 ref 0] 실측** · **순수 hand-rolled 렌더 모듈은 node 에서
-   직접 단위검증**[md→기대 DOM·mermaid→SVG/null] · 상호작용이면 번들에 data-* 흔적).
-   실측 PASS/총 수를 activity 에 기록(예: #8 8/8 · #9 22/22 · #10 29/29 · #11 30/30 · #12 63/63[+순수 단위 22·상호작용 뷰어]).
+   직접 단위검증**[md→기대 DOM·mermaid→SVG/null] · 상호작용이면 번들에 data-* 흔적 · **enumerate 면 카운트==목록 동치
+   [`total==computeStats[key]`]·정렬 결정론[asc==desc.reverse]·ref 라운드트립**).
+   실측 PASS/총 수를 activity 에 기록(예: #8 8/8 · #9 22/22 · #10 29/29 · #11 30/30 · #12 63/63 · #13 85/85[+enumerate 단위 10·정렬·카드 drill-down]).
 3. **데이터레이어 순수성**: `! grep -rEi 'anthropic|openai|claude|fetch\(|https?://|api[_-]?key' services/<id>/src/<data>.js`
    → 매치 0(LLM/네트워크 0 증명). (뷰면 순수 `render-html.js` 외부 CDN grep 도 매치 0 + `node:fs` 의존 0[브라우저
    번들 가능]. **번들 산출물 `dist/<app>.html`** 은 외부 **리소스 참조**[src/href/url=http] 0 으로 판정 — 번들 lib 의
@@ -138,9 +161,17 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 - **정직(§10) 함정(v4, #12)**: (가) **hand-rolled 기능은 지원 범위를 정직히** — 일부만 되면 "전부 되는 척" 금지.
   예: mermaid 는 flowchart/graph 만 SVG, 그 외(sequence 등)는 **라벨 단 코드블록 fallback**(null 반환→fallback). 어떤
   타입이 SVG·어떤 게 fallback 인지 명시. (나) **verify-grep 대상 소스에 null 바이트 금지** — 토큰 보호용 센티넬 등을
-  ` ` 로 쓰면 grep 이 파일을 **바이너리로 취급**해 `grep -q` 게이트가 조용히 깨진다(smoke FAIL 로 드러남, #12).
+  `\0` 로 쓰면 grep 이 파일을 **바이너리로 취급**해 `grep -q` 게이트가 조용히 깨진다(smoke FAIL 로 드러남, #12).
   센티넬은 ASCII/PUA escape(`String.fromCharCode(0xE000)`)로. (다) **런타임 생성 토큰은 정적 grep 으로 못 잡음** —
   예 `--op-${op}` 는 소스/번들에 `--op-build` 리터럴이 없다 → verify 는 `--op-`(정적 부분)·소스 객체명으로 판정.
+- **정직(§10) 함정(v5, #13)**: (라) **현실 데이터가 가정한 계약과 다르면 계약을 현실에 맞춰라**(가짜 파싱 금지) —
+  task/spec 이 "frontmatter 에서 status 파싱"을 가정했으나 실제 파일엔 frontmatter 가 **없을 수 있다** → 먼저 **실측**
+  (head -1), 있으면 우선 쓰되 **없으면 현실 신호로 결정론 파생**(폴더명 타임스탬프·미완료 체크박스 등)·**신호가 아예
+  없는 필드는 ""**(그럴듯한 값 날조 0). spec 의 계약 문구도 현실에 맞게 고친다(CLAUDE.md "규약·본문 충돌 시 본문 우선").
+  (마) **카운트==목록 동치를 smoke 불변으로** — enumerate 면 카드 숫자와 목록 길이가 **같은 폴더 규칙**에서 나오게 하고
+  (`total==computeStats[key]`) node 단위로 실측. 한쪽만 namespace 빠뜨리면 카드≠목록 = 조용한 드리프트(가짜 일관).
+  (바) **파생 신호 매칭은 줄머리 앵커로 정밀히** — 예 "미완료 체크박스"를 `/- \[ \]/` 로 잡으면 본문이 그 패턴을 **prose 로
+  언급**(이 규칙을 문서가 설명)만 해도 오탐(#13 에서 status 가 잘못 "진행"). `/^[ \t]*- \[ \]/m`(줄머리)로 앵커 + smoke 회귀.
 - **정직(§10)**: smoke FAIL 이면 **FAIL 로 기록**하고 수정. 안 보이는 뷰를 "보인다" 하지 말 것 — (B) 로컬
   HTTP 뷰는 curl 200·내용 포함으로 실측. **(A) ext-apps App 은 "서버는 UI 리소스(= 번들된 ext-apps 클라이언트
   App HTML)를 올바르게 노출"(tools `_meta.ui`·resources/read 가 `<script type=module`·App 흔적·외부 ref 0)까지만
@@ -150,6 +181,6 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 
 ## 관련
 - 정본 = 루트 `CLAUDE.md` §0.1(코드/위키 분리)·§6(build)·§8(build op·activity 경계)·§10(정직).
-- 시연 = [[activities/2026-06-24-172006-build-m1-mcp-dashboard]](#8 MVP)·[[activities/2026-06-24-174048-build-dashboard-view-3-tools]](#9 뷰+도구2[B 로컬HTTP])·[[activities/2026-06-24-184928-build-ext-apps-mcp-app]](#10 ext-apps App[A 정적], v2 dogfood)·[[activities/2026-06-24-195617-build-ext-apps-client-app]](#11 **번들 클라이언트 App**[A 교정], v3 dogfood-fix)·[[activities/2026-06-24-204640-build-rich-viewer-redesign-nav]](#12 **상호작용 뷰어**[클릭 drill-down·hand-rolled md/mermaid·앱내 네비], v4 dogfood).
+- 시연 = [[activities/2026-06-24-172006-build-m1-mcp-dashboard]](#8 MVP)·[[activities/2026-06-24-174048-build-dashboard-view-3-tools]](#9 뷰+도구2[B 로컬HTTP])·[[activities/2026-06-24-184928-build-ext-apps-mcp-app]](#10 ext-apps App[A 정적], v2 dogfood)·[[activities/2026-06-24-195617-build-ext-apps-client-app]](#11 **번들 클라이언트 App**[A 교정], v3 dogfood-fix)·[[activities/2026-06-24-204640-build-rich-viewer-redesign-nav]](#12 **상호작용 뷰어**[클릭 drill-down·hand-rolled md/mermaid·앱내 네비], v4 dogfood)·[[activities/2026-06-24-211852-build-card-drilldown-category-refresh]](#13 **카드 drill-down + enumerate + 정렬/새로고침**[다단 라우팅·카운트==목록 동치], v5 dogfood).
 - 짝 위키유지 skill = [[skills/ingest-source]]·[[skills/query-synthesize]]·[[skills/lint]] · 연산 개념 = [[concepts/wiki-operations]].
 - [[index]]
