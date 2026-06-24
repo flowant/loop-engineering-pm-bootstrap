@@ -5,6 +5,22 @@
 import { readdirSync, existsSync, statSync, readFileSync } from "node:fs";
 import { join, dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+
+// ── sha256 (낙관 동시성 base — #15). 순수(입력 문자열만; node:crypto, 네트워크 0). ──
+export function sha256(str) {
+  return createHash("sha256").update(String(str), "utf8").digest("hex");
+}
+
+// ── frontmatter raw 분리(#15) — getDoc/savePage 가 공유. 무손실: frontmatter + body === content. ──
+// frontmatter = 맨 앞 "---\n … \n---\n?"(닫는 펜스 + 선택 newline) 블록 전체(없으면 ""). body = 그 뒤 전부.
+// (parseFrontmatter 는 key:value 파싱용 — 이건 raw 분리. 둘 다 read-only·순수.)
+export function splitFrontmatter(content) {
+  const s = typeof content === "string" ? content : "";
+  const m = s.match(/^(---\n[\s\S]*?\n---\n?)([\s\S]*)$/);
+  if (m) return { frontmatter: m[1], body: m[2] };
+  return { frontmatter: "", body: s };
+}
 
 // --- 경로 헬퍼 (cwd 무관 — 파일 위치 기준) ---
 // 이 파일: services/m1-mcp-app-dashboard/src/wiki-stats.js
@@ -380,19 +396,28 @@ export function computeDashboard(repoRoot = defaultRepoRoot()) {
   };
 }
 
+// ── #15: 편집 필드 합성(getDoc 전용 — getActivity 는 불변이라 기존 smoke 동치 보존). read-only·순수. ──
+// body(전체 파일) → sha256(전체)·frontmatter(raw)·editBody(frontmatter 뒤 = 클라가 textarea 에서 편집할 부분).
+// 불변: frontmatter + editBody === body (split 무손실). 클라는 editBody 만 보내고 서버가 frontmatter 재부착(G3).
+function withEditFields(obj) {
+  const { frontmatter, body: editBody } = splitFrontmatter(obj.body);
+  return { ...obj, sha256: sha256(obj.body), frontmatter, editBody };
+}
+
 // getDoc: ref(activity stem 또는 wiki ref) → 문서 1개. 없으면 null. (LLM 0·네트워크 0·읽기만 — 불변 유지.)
+//   #15: 편집용 sha256·frontmatter·editBody 추가(withEditFields). bytes/title 등 기존 필드 불변(smoke 동치 유지).
 export function getDoc(repoRoot = defaultRepoRoot(), ref = "") {
   const r0 = typeof ref === "string" ? ref.trim().replace(/^\[\[/, "").replace(/\]\]$/, "").replace(/\.md$/i, "").replace(/^\/+|\/+$/g, "") : "";
   if (ACT_ID_RE.test(r0)) {
     const a = getActivity(repoRoot, r0); // 하위호환 — 동일 필드(smoke A 동치 유지)
-    return a ? { ...a, ref: r0, kind: "activity" } : null;
+    return a ? withEditFields({ ...a, ref: r0, kind: "activity" }) : null;
   }
   const file = resolveDoc(repoRoot, ref);
   if (!file) return null;
   const body = readFileSync(file, "utf8");
   const top = r0.split("/")[0];
   const kind = KIND_BY_TOP[top] || (r0 === "index" ? "index" : "doc");
-  return {
+  return withEditFields({
     id: r0,
     ref: r0,
     kind,
@@ -402,5 +427,5 @@ export function getDoc(repoRoot = defaultRepoRoot(), ref = "") {
     related: relatedLinks(body),
     bytes: Buffer.byteLength(body, "utf8"),
     body,
-  };
+  });
 }
