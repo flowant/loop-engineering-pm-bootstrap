@@ -12,6 +12,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { computeDashboard, listActivities, getDoc, listCategory, CATEGORIES, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
+import { savePage } from "./save.js";
 import { renderDashboard, renderItem, renderDoc, renderCategory, render404, renderGate } from "./render.js";
 
 const repoRoot = defaultRepoRoot();
@@ -32,7 +33,12 @@ function jsonResult(obj) {
   return { content: [{ type: "text", text: JSON.stringify(obj, null, 2) }] };
 }
 
-const server = new McpServer({ name: "m1-mcp-app-dashboard", version: "0.6.0" });
+const server = new McpServer({ name: "m1-mcp-app-dashboard", version: "0.8.0" });
+
+// #15 G1 deny-by-default 쓰기 게이트: ALLOW_WRITE===1 **그리고 stdio 전송**일 때만 쓰기 도구를 등록한다.
+//   안 켜면(또는 --http) status_page_save 가 tools/list 에 **아예 없음** = 읽기전용 안전 기본. write 는 stdio 전용.
+//   (parseHttpArg 는 함수 선언이라 hoist — 아래 정의를 여기서 호출 가능.)
+const allowWrite = process.env.ALLOW_WRITE === "1" && !parseHttpArg(process.argv.slice(2));
 
 // --- ext-apps UI 리소스 uri (status_dashboard·status_list 가 _meta.ui.resourceUri 로 가리킨다 = "열림"의 핵심) ---
 const DASHBOARD_URI = "ui://m1-dashboard/dashboard.html"; // ui://<ns>/<app>.html
@@ -139,6 +145,30 @@ server.registerTool(
   }
 );
 
+// 도구 5(게이트): status_page_save — **유일한 쓰기 도구**(#15). G1 으로 allowWrite 일 때만 등록(위 deny-by-default).
+//   클라는 body(editBody)만 보냄 → 서버가 디스크 frontmatter 재부착(G3) · baseSha256 낙관 동시성(G4) · realpath
+//   경로 confine(G2) · audit/explicit-pathspec git(G6) = savePage. 가짜 ok 금지(거부는 실제 ok:false). (spec §3)
+if (allowWrite) {
+  server.registerTool(
+    "status_page_save",
+    {
+      title: "Save Wiki Page (gated write)",
+      description:
+        "위키 .md 문서 1개의 본문(body=editBody, frontmatter 뒤)을 저장한다. **게이트 쓰기**: frontmatter 는 서버 권위(클라가 못 건드림 — 서버가 디스크 것 재부착), baseSha256 낙관 동시성(불일치=conflict 거부), 경로 confine(wiki/ 밖·심링크·.. 거부=path). ALLOW_WRITE=1·stdio 전송일 때만 노출(안 켜면 읽기전용). 반환 {ok:true,bytesAfter,sha256After,committed} 또는 {ok:false,reason:'conflict'|'path'|'gate'}.",
+      inputSchema: {
+        ref: z.string().describe("위키 ref (예: concepts/wiki-operations · projects/<id>/README · index)"),
+        body: z.string().describe("editBody = frontmatter 뒤 본문(서버가 디스크 frontmatter 를 재부착). mermaid 펜스 포함 가능."),
+        baseSha256: z.string().describe("로드 시 getDoc.sha256 (전체 파일). 현재 디스크 sha 와 불일치 → conflict(낙관 동시성)."),
+        commit: z.boolean().optional().describe("git 커밋 여부(기본 false — 데모 스팸 방지). true 면 변경 파일만 explicit pathspec 커밋."),
+      },
+    },
+    async ({ ref, body, baseSha256, commit }) => {
+      if (!gateOpen()) return jsonResult({ ok: false, reason: "gate" }); // 빌드 산출물 없음 = gate
+      return jsonResult(savePage(repoRoot, { ref, body, baseSha256, commit: commit === true, distDir }));
+    }
+  );
+}
+
 // --- 전송 분기 ---
 function parseHttpArg(argv) {
   const i = argv.indexOf("--http");
@@ -189,5 +219,5 @@ if (httpAddr) {
   // (1) stdio MCP 모드(기본)
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("[server] m1-mcp-app-dashboard MCP(stdio) 연결됨. App 도구: status_dashboard·status_list(_meta.ui→번들 클라이언트 App) · JSON 도구: status_item·status_category. UI 리소스 2(dist/<app>.html).");
+  console.error(`[server] m1-mcp-app-dashboard MCP(stdio) 연결됨. App 도구: status_dashboard·status_list(_meta.ui→번들 클라이언트 App) · JSON 도구: status_item·status_category. UI 리소스 2(dist/<app>.html). 쓰기(status_page_save): ${allowWrite ? "활성(ALLOW_WRITE=1)" : "비활성(읽기전용 — ALLOW_WRITE 미설정)"}.`);
 }
