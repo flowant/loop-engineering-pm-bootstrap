@@ -87,7 +87,7 @@ grep -q 'getDoc' services/m1-mcp-app-dashboard/src/wiki-stats.js   # #12 read-on
 ! grep -rEi 'src="https?://|href="https?://|cdn\.|googleapis|unpkg|jsdelivr' services/m1-mcp-app-dashboard/src/render-html.js services/m1-mcp-app-dashboard/src/md-render.js services/m1-mcp-app-dashboard/src/mermaid-svg.js
 
 # (c2) #12 기능 증거: 다색 op 토큰 + sources 카드 제거 + 위키링크 네비 + mermaid 통합
-grep -q -- '--op-build' services/m1-mcp-app-dashboard/src/render-html.js          # op 색 팔레트
+grep -q 'OP_COLORS' services/m1-mcp-app-dashboard/src/render-html.js && grep -q -- '--op-' services/m1-mcp-app-dashboard/src/render-html.js   # op 색 팔레트(--op-build 는 런타임 생성)
 grep -q 'data-wikilink' services/m1-mcp-app-dashboard/src/md-render.js            # 위키링크 클릭 네비
 grep -q 'mermaidToSvg' services/m1-mcp-app-dashboard/src/md-render.js             # mermaid 통합(지원=SVG·미지원=fallback)
 grep -q 'data-item-id' services/m1-mcp-app-dashboard/src/render-html.js           # 항목 클릭 drill-down

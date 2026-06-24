@@ -161,6 +161,17 @@ check(
   listHtml?.text ? `len=${listHtml.text.length} script=${listHtml.text.includes('<script type="module"')} extRef=${hasExternalRef(listHtml.text)}` : "(none)"
 );
 
+// C4(#12). 번들에 상호작용 뷰어 + 다색 팔레트 흔적 — 위키링크 네비(data-wikilink)·뷰 라우터(status_item 호출·
+//   data-nav-back)·op 색 토큰(--op- 템플릿; --op-build 는 런타임 생성이라 정적 번들엔 --op- 까지만). 정직.
+function has12Traces(html) {
+  return !!html && html.includes("data-wikilink") && html.includes("--op-") && html.includes("status_item") && html.includes("data-nav-back");
+}
+check(
+  "C: 번들에 #12 흔적(data-wikilink·--op-·status_item·data-nav-back)",
+  has12Traces(dashHtml?.text) && has12Traces(listHtml?.text),
+  dashHtml?.text ? `wl=${dashHtml.text.includes("data-wikilink")} op=${dashHtml.text.includes("--op-")} item=${dashHtml.text.includes("status_item")} back=${dashHtml.text.includes("data-nav-back")}` : "(none)"
+);
+
 try { await client.close(); } catch { /* 종료 정리 실패는 판정 무관 */ }
 
 // ====================== B. 로컬 HTTP 뷰 ======================
