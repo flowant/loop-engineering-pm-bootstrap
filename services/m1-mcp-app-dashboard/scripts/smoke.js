@@ -12,6 +12,7 @@ import { spawn } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { computeWikiStats, listActivities, getActivity, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
+import { renderMarkdown } from "../src/md-render.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const serverPath = resolve(here, "..", "src", "server.js");
@@ -191,6 +192,8 @@ try {
       const expectTitle = freshItem ? freshItem.title : "";
       check("B: GET /item/<유효> → 200", ri.status === 200, `status=${ri.status}`);
       check("B: GET /item 본문에 activity title", expectTitle && ib.includes(expectTitle), expectTitle.slice(0, 30));
+      // #12 (4) 본문이 raw <pre> 가 아니라 **md 렌더**(.md-body + 제목 md-h).
+      check("B: GET /item md 렌더(.md-body·md-h)", ib.includes('class="md-body"') && ib.includes("md-h"), `mdBody=${ib.includes('class="md-body"')} mdH=${ib.includes("md-h")}`);
     }
     // GET /item/<bogus> → 404
     const rb = await fetch(`${base}item/9999-99-99-999999-nope`);
@@ -200,6 +203,39 @@ try {
   check("B: HTTP 뷰 검증", false, e.message);
 } finally {
   if (httpChild) try { httpChild.kill(); } catch { /* */ }
+}
+
+// ====================== D. 순수 모듈 단위(node, 브라우저 없이) — md-render ======================
+// 순수 hand-rolled 마크다운 렌더가 기대 DOM 을 만드는지 결정론 단위 검증(spec §5-D). 라이브러리 0.
+{
+  const sample = [
+    "---", "name: demo", "description: 한 줄", "---",
+    "# 제목1", "## 제목2",
+    "**굵게** 와 *기울임* 과 `code` 그리고 단계 3 완료.",
+    "- A", "- B", "  - 중첩", "1. 첫째", "2. 둘째", "",
+    "> 인용 [[concepts/wiki-operations]]", "",
+    "| 키 | 값 |", "|---|---|", "| a | 1 |", "",
+    "```js", "const x = 1;", "```", "",
+    "---", "외부 [구글](https://example.com) · 위키 [[index]].",
+  ].join("\n");
+  const html = renderMarkdown(sample, { wikiHref: (r) => "/doc/" + encodeURIComponent(r) });
+  const want = (label, sub) => check(`D: md-render ${label}`, html.includes(sub), sub.length > 40 ? sub.slice(0, 40) + "…" : sub);
+  want("제목 h1/h2", "<h1");
+  want("제목 h2", "<h2");
+  want("굵게", "<strong>");
+  want("기울임", "<em>");
+  want("인라인 코드", "<code>");
+  want("목록 ul(중첩)", "<ul");
+  want("목록 ol", "<ol");
+  want("표", "<table");
+  want("코드펜스", "<pre");
+  want("blockquote", "<blockquote");
+  want("hr", "<hr");
+  want("위키링크 data-wikilink", 'data-wikilink="concepts/wiki-operations"');
+  want("외부 링크 anchor", 'href="https://example.com"');
+  want("frontmatter 칩", "fm-chip");
+  // 회귀: " 단계 3 완료" 의 숫자가 토큰 센티넬 복원에 깨지지 않아야(plain text 보존).
+  check("D: md-render 텍스트 숫자 보존(센티넬 무충돌)", html.includes("단계 3 완료"), "단계 3 완료");
 }
 
 // ====================== 판정 ======================

@@ -2,6 +2,8 @@
 // 이래서 두 소비처가 같은 함수를 공유한다: (1) 서버측 render.js(--http full-page, FS 로 데이터 읽어 넘김) ·
 // (2) ext-apps **클라이언트 App**(ui/<app>.js — vite 가 이 모듈을 브라우저 번들에 포함, 도구 결과 JSON 을 넘김).
 // 불변식: 인라인 CSS/SVG only · 외부 CDN/원격 0 · CSP-safe(외부 리소스 로드 0). 순수 함수(부수효과 0).
+// #12: 본문 렌더는 순수 md-render([[md-render]])에 위임(둘 다 node:fs 0 = 순환 없는 순수 모듈 합성).
+import { renderMarkdown } from "./md-render.js";
 
 export function esc(s) {
   return String(s)
@@ -61,7 +63,26 @@ ${opCss}
   .ts { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
   pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; overflow:auto; white-space:pre-wrap; word-break:break-word; font-size:13px; }
   .meta { color:var(--muted); font-size:13px; margin:0 0 14px; }
-  footer { margin-top:34px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; }`;
+  footer { margin-top:34px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; }
+  /* ── #12 마크다운 뷰어 본문(.md-body) — hand-rolled md-render 산출, 인라인 CSS only ── */
+  .backbar { margin:0 0 14px; }
+  .md-body { font-size:14.5px; }
+  .md-body h1,.md-body h2,.md-body h3,.md-body h4,.md-body h5,.md-body h6 { color:var(--ink); text-transform:none; letter-spacing:0; line-height:1.3; margin:18px 0 8px; }
+  .md-h1 { font-size:21px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .md-h2 { font-size:18px; } .md-h3 { font-size:16px; } .md-h4 { font-size:14.5px; color:var(--muted); }
+  .md-body code { background:#0b1119; border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:.9em; color:#e6b88a; }
+  .md-body pre.code { padding:12px 14px; } .md-body pre.code code { background:none; border:0; padding:0; color:var(--ink); }
+  .md-quote { border-left:3px solid var(--accent); margin:12px 0; padding:4px 14px; color:var(--muted); background:var(--card2); border-radius:0 8px 8px 0; }
+  .md-table { margin:12px 0; } .md-table th { background:var(--card2); }
+  .md-list { padding-left:22px; } .md-list li { margin:3px 0; }
+  .md-body hr { border:0; border-top:1px solid var(--line); margin:20px 0; }
+  a.wl { color:#7cc4ff; background:#10243a; border-radius:4px; padding:0 4px; } a.wl:hover { background:#16314f; text-decoration:none; }
+  a.ext { color:#2dd4bf; }
+  .md-frontmatter { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
+  .fm-chip { background:var(--card2); border:1px solid var(--line); border-radius:6px; padding:2px 8px; font-size:12px; color:var(--muted); }
+  .fm-chip b { color:var(--ink); }
+  .mermaid { background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:14px; margin:14px 0; overflow:auto; }
+  .mermaid-fallback { border-left:3px solid var(--op-other); }`;
 
 // 전체 문서(서버측 --http 전용 — full document). 클라이언트 App 은 layout 대신 fragment(아래)를 쓴다.
 export function layout(title, bodyHtml) {
@@ -156,20 +177,39 @@ export function listBody(list, { viewLabel = "MCP App (ext-apps)" } = {}) {
     <footer>status_list · ${esc(viewLabel)} · 외부 CDN/원격 0</footer>`;
 }
 
-// status_item body inner(drill-down). item = getActivity 결과.
-export function itemBody(item) {
-  const related = item.related.length
-    ? item.related.map((r) => `<code>[[${esc(r)}]]</code>`).join(" · ")
-    : "<span class=\"ts\">(없음)</span>";
+// status_item body inner(drill-down 뷰어). item = getDoc/getActivity 결과. #12: raw <pre> → md 렌더.
+//   opts.appNav=true → 뒤로/위키링크가 번들 runtime delegation 용(data-nav-back·data-wikilink, href="#").
+//   appNav=false(--http) → 뒤로=/ · 위키링크 href=/doc/<ref>(서버 라우트). wikiHref 로 두 모드 통일.
+export function itemBody(item, opts = {}) {
+  const appNav = !!opts.appNav;
+  const wikiHref = opts.wikiHref || ((ref) => (appNav ? "#" : "/doc/" + encodeURIComponent(ref)));
+  const back = appNav
+    ? `<a href="#" class="wl" data-nav-back>← 뒤로</a>`
+    : `<a href="${esc(opts.backHref || "/")}">← dashboard</a>`;
+  const related = (item.related && item.related.length)
+    ? item.related.map((r) => `<a class="wl" data-wikilink="${esc(r)}" href="${esc(wikiHref(r))}">[[${esc(r)}]]</a>`).join(" ")
+    : '<span class="ts">(없음)</span>';
+  const ts = item.timestamp ? `<span class="ts">${esc(item.timestamp)}</span> &nbsp; · &nbsp; ` : "";
   return `
-    <p class="sub"><a href="/">← dashboard</a></p>
+    <p class="sub backbar">${back}</p>
     <h1>${esc(item.title)}</h1>
-    <p class="meta"><span class="op">${esc(item.op)}</span> &nbsp; <span class="ts">${esc(item.timestamp)}</span> &nbsp; · &nbsp; <code>${esc(item.id)}</code> &nbsp; · &nbsp; ${item.bytes} bytes</p>
+    <p class="meta"><span class="op op-${esc(item.op)}">${esc(item.op)}</span> &nbsp; ${ts}<code>${esc(item.id)}</code> &nbsp; · &nbsp; ${item.bytes} bytes</p>
     <h2>related</h2>
     <p class="meta">${related}</p>
-    <h2>본문 (raw markdown)</h2>
-    <pre>${esc(item.body)}</pre>
-    <footer>status_item drill-down · 위키 .md 1개 (read-only)</footer>`;
+    <h2>본문</h2>
+    <div class="md-body">${renderMarkdown(item.body, { wikiHref })}</div>
+    <footer>status_item drill-down · 위키 .md 1개 (read-only) · hand-rolled markdown</footer>`;
+}
+
+// 뷰어 에러(없는 ref) inner — null item 일 때.
+export function itemErrorBody(ref, opts = {}) {
+  const appNav = !!opts.appNav;
+  const back = appNav ? `<a href="#" class="wl" data-nav-back>← 뒤로</a>` : `<a href="/">← dashboard</a>`;
+  return `
+    <p class="sub backbar">${back}</p>
+    <h1>문서를 열 수 없음</h1>
+    <p class="sub"><code>${esc(ref)}</code> 에 해당하는 위키 문서(activity·concept·skill·…)가 없거나 잘못된 참조입니다.</p>
+    <footer>status_item · read-only 뷰어</footer>`;
 }
 
 export function notFoundBody(id) {
@@ -187,4 +227,11 @@ export function renderDashboardHTML(data, opts = {}) {
 }
 export function renderListHTML(list, opts = {}) {
   return `<style>${STYLE}</style>` + listBody(list, opts);
+}
+// #12 뷰어 fragment(클라이언트 App 의 item 뷰 — appNav=true: 뒤로/위키링크가 runtime delegation 용).
+export function renderItemHTML(item, opts = {}) {
+  return `<style>${STYLE}</style>` + itemBody(item, { appNav: true, ...opts });
+}
+export function renderItemErrorHTML(ref, opts = {}) {
+  return `<style>${STYLE}</style>` + itemErrorBody(ref, { appNav: true, ...opts });
 }
