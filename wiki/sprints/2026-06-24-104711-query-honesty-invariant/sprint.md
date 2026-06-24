@@ -60,7 +60,7 @@
 - [x] T2 배선+spine — 역링크 5 + index·log(query op) + lint(UNRESOLVED 0·inbound 10·오탐 1 정직 제외).
 - [x] T3 activity — [[activities/2026-06-24-110200-query-honesty-invariant]](5W1H·프롬프트 verbatim·compounding=메타-루프).
 - [x] T4 query-skill — §6-5 트리거 **충족 → [[skills/query-synthesize]] 생성**(4절+검증절 9항). 배선 검증 OK(심볼릭 resolve+툴 목록 등재). #4·#5 절차 대조로 진짜 2회차 입증.
-- [ ] T5 retro — 이번 종합검증 + 아크 캡스톤 → 종료.
+- [x] T5 retro — 종합검증 + **5-스프린트 아크 캡스톤**(스킬0→ingest 탄생/fix→query 탄생) → **종료**.
 
 ## 로그 (sprint 내부, append-only)
 - [2026-06-24 10:47 KST] sprint 생성. 목표 합의(**2번째 query** — §10 정직 불변식↔에이전트 설계 + **query
@@ -84,9 +84,86 @@
   스킬 생성(4절+검증절 9항 PASS/FAIL, ingest-source 대칭). 배선(§2.4): 심볼릭 resolve + 툴 skill 목록 등재
   in-session 관측 + log skill op. 정직 nuance: 표본 2건 모두 합성→concept → 다른 출력형 미검증을 스킬에 명시.
   lint: UNRESOLVED 0 · 새 스킬 inbound 4. **이로써 위키 = source 3·concept 7·skill 2·sprint 5.**
+- [2026-06-24 11:14 KST] **T5 완료(§6-4 회고 + 5-스프린트 아크 캡스톤) → sprint #5 종료 = 데모 아크 종료.**
+  종합검증(됐 (a)query·(b)진화 / 안 한 것 = lint 정식·query dogfood·schema §8 정직 기록), 절차 4단계 표 PASS,
+  근거성(외부 사실 0·질문 영합 회피), lint(UNRESOLVED 0·inbound 10/4). **아크 캡스톤**: 같은 §6-5 규칙이
+  ingest·query 두 연산에서 동일 곡선(1회차 미생성→2회차 탄생→dogfood/fix)을 재현 = 스킬 진화가 규칙의
+  재현 가능한 산물. 다음 후보 5(1=query 스킬 dogfood). [[log]] retro append. **sprint #5 종료.**
 
 ## 결과
-_(T5 에서 채움)_
+**목표 달성 ✅✅** — (a) 매뉴얼 §7 **query 를 2번째로 시연**(#4 와 다른 인식론 축) + (b) **query 스킬 탄생**
+(§6-5 트리거 충족) = 스킬 진화 아크의 캡스톤.
+- 산출(신규 2): [[concepts/honesty-invariant]](위키 2번째 자기참조 query 산출물) + [[skills/query-synthesize]]
+  (2번째 공통 skill).
+- query 답: 세 후보 채점(Reflexion △부분 / Transparency ✅강함·이중 청중 / Simplicity ✗약함) + 질문이 안 댄
+  더 강한 짝 발굴(자율루프 ground-truth) + 고유 조항 1("'없음'도 유효한 결과") + 결론(정직=영속-기억
+  아키텍처의 인식론적 load-bearing 기반).
+- 되먹임 배선: 출처 5 concept 역링크 + [[index]](교차 카테고리·Skills·Sprints·Activities) + [[log]](sprint·query·skill op).
+- 기록: [[activities/2026-06-24-110200-query-honesty-invariant]] (5W1H·프롬프트 verbatim·compounding=메타-루프).
+- 진화: query 2회차 → **[[skills/query-synthesize]] 생성**(배선 검증 OK). 누적 = source 3·concept 7·skill 2·sprint 5.
+- lint: 실 위키링크 UNRESOLVED 0 · 새 페이지 inbound 10 · 새 스킬 inbound 4 (orphan 0).
 
 ## 회고 (retro)
-_(T5 에서 채움 — 이번 종합검증 + 5-스프린트 아크 캡스톤)_
+### 종합 검증 (됐/안 됐)
+- **됐다 (a) query**: §7 절차 4단계(index 먼저→관련 페이지 drill-in→**인용과 함께 synthesis**→**새 페이지
+  되먹임**)를 빠짐없이 수행(아래 표). 답이 위키 인용에 근거(외부 사실 0). #4 와 **다른 축**(구조→정직/인식론)
+  이라 중복 아님. 새 페이지 도달 가능 + inbound 10 + UNRESOLVED 0.
+- **됐다 (b) 진화**: query 2회차 → §6-5 트리거 **충족**을 #4·#5 절차 대조로 입증 → [[skills/query-synthesize]]
+  생성(4절+검증절 9항) + 배선 검증(심볼릭 resolve+툴 목록 등재). **이게 이번 sprint·아크의 헤드라인.**
+- **안 한 것(정직)**: ① **lint 연산 정식 시연** — 여전히 부분 lint(resolve·orphan)만, §7 lint 전체(모순·낡은
+  주장·누락 교차참조·data gap·새 질문 제안)는 미시연(3 연산 중 lint 가 끝까지 남음 — 아크 이후 후보). ②
+  query 스킬 **dogfood** — 만들었지만 아직 한 번도 *그 스킬로* query 를 안 돌렸다(ingest-source 가 #3 에서
+  dogfood 된 것의 query 짝은 미래 sprint 몫). ③ schema(`CLAUDE.md` §8) op 집합 query 보강 — 여전히 보고만.
+
+### query 가 매뉴얼대로 됐나 (절차 점검)
+| §7 query 단계 | 수행 | 증거 |
+|---|---|---|
+| [[index]] 먼저 읽기 | ✅ | recall 에서 index 정독 후 근거 페이지 식별 |
+| 관련 페이지로 drill-in | ✅ | §10 정본 + 4 concept 정독(Reflexion·3원칙·ground-truth·휘발 brain·compounding) |
+| 인용과 함께 synthesis | ✅ | 새 페이지 모든 절이 인용 근거 + 세 후보 정직 채점 |
+| **좋은 답을 위키에 되먹임** | ✅ | [[concepts/honesty-invariant]] 신설 + 양방향 배선 |
+
+### 답의 근거성 (날조 0 검증)
+모든 주장이 위키 인용(§10 정본 포함). **질문에 영합하지 않음**: 질문이 제안한 세 후보 중 둘(Reflexion·
+Simplicity)을 △/✗ 로 정직 강등하고, 질문이 *대지 않은* ground-truth 를 더 강한 짝으로 올렸다 — 깔끔한
+"정직=Reflexion" 같은 1:1 을 날조하지 않음(§10). 고유 조항("'없음'도 유효한 결과")도 "양쪽 문헌 선례 없음"
+이라는 *부재* 를 단정 아닌 대조 근거로 표기.
+
+### lint 결과
+- **링크/orphan**: 모순·낡은 주장·orphan·깨진 링크 **후보 없음**(실 위키링크 UNRESOLVED 0, 새 페이지
+  inbound 10·새 스킬 inbound 4). 오탐 1건 `[[concepts/...]]`(#4 retro 표 산문 placeholder)은 §10 대로 근거
+  남겨 제외 + 스킬 lint 한 줄에 `...` 제외 규칙을 명문화(다음 lint 가 안 걸리게 도구 보강).
+
+### 진화(skill) 판정 — **충족 = skill 생성 (정직)**
+§6-5 트리거 = "같은 성격 작업을 **2회+** skill 없이". query 는 #4·#5 **2회** 동일 절차를 손으로 재발명 →
+**충족** → [[skills/query-synthesize]] 생성. 이는 ingest 가 #1(손)·#2(손)→#2 에 ingest-source 를 만든 것과
+**같은 규율**(없는 진화 날조도, 진짜 진화 회피도 안 함). **정직 nuance**: 표본 2건이 둘 다 합성→concept
+페이지라 §7 의 다른 출력형(비교표·슬라이드)은 미검증 → 스킬에 추정으로 표기.
+
+### ★ 5-스프린트 아크 캡스톤 — 스킬은 어떻게 진화했나 (이 데모의 결론)
+이 데모는 매뉴얼의 **"같은 성격 작업 2회+ → 스킬"(§6-5)** 규칙 하나가 빈 위키에서 어떻게 도구를 길러내는지를
+다섯 sprint 로 보였다. **스킬 0 으로 시작**(#1, Karpathy ingest 1회차 — 트리거 미충족이라 정직히 스킬 미생성)
+→ **첫 스킬 탄생**(#2, Anthropic ingest 2회차 → ingest-source 가 §6-5 트리거로 태어남) → **dogfood + v2 fix**
+(#3, Weng ingest 에서 그 스킬을 처음 실전 사용 → 검증절 8/8 PASS, 그래도 touch 측정·정직 skip 2곳 보강) →
+**1회차 미생성의 재확인**(#4, query 첫 시연 — 새 연산이라 1회차, ingest 와 똑같이 정직히 스킬 0 + "2번째 query
+→ skill 후보" 씨앗 박제) → **두 번째 스킬 탄생**(#5, query 2회차 → query-synthesize 가 ingest-source 와 대칭으로
+태어남). 즉 **같은 규율이 서로 다른 두 연산(ingest·query)에서 독립적으로 같은 곡선**(1회차 미생성 → 2회차 탄생
+→ 이후 dogfood/fix)을 그렸다 — 스킬 진화가 우연이 아니라 **규칙의 재현 가능한 산물**임을 두 번 입증한 것이
+이 아크의 결론이다.
+
+### compounding 누적 증거 (아크 전체)
+매 sprint 의 recall 이 직전 산출을 끌어와 다음을 *예약* 했다: #1→#2 (ingest 반복이 skill 트리거를 채움) /
+#3 이 #2 스킬을 dogfood / #4 retro 가 "2번째 query"를 다음 후보 #1 로 박제 → **#5 가 정확히 그 예약의 실행**.
+그리고 query 두 번(#4·#5)이 **외부 소스 0건**으로 성립 — 축 A(위키 패턴)·축 B(에이전트 설계)가 둘 다 쌓였기에
+같은 5 concept 를 두 렌즈(구조/인식론)로 재수확. **지식(ingest)·탐색(query)·도구(skill)가 한 루프 안에서 서로를
+먹였다** = compounding 의 가장 깨끗한 실증.
+
+### 다음 sprint 후보 (아크 이후, recall 용 우선순위)
+1. **query-synthesize dogfood** — 3번째 query 를 *스킬로* 돌려(ingest-source 가 #3 에서 dogfood 된 것의 query
+   짝) 검증절 9항을 실전 PASS/FAIL 채점 + 필요시 v2 fix. 스킬은 dogfood 전엔 미검증.
+2. **lint 연산 정식 시연** — 3 연산 중 마지막 미시연. §7 lint 전체(모순·낡은 주장·누락 교차참조·data gap·
+   새 질문 제안)를 정식 sprint 로 → ingest/query/lint **3 연산 완주**.
+3. **schema §8 op 집합 `query` 보강** — #4 발견 갭. `CLAUDE.md` §8 의 `<op>` 에 query 추가(사용자 확인 후).
+4. **첫 프로젝트 namespace 생성** — 공통만 있는 현 상태에서 `projects/<id>/` 첫 사례(격리·승격 규칙 실측).
+5. **매뉴얼 갭 종합** — repo 목적(매뉴얼 validate)대로, 아크 전체에서 드러난 갭(§8 op·compounding 측정·
+   dogfood 절차 암묵·스킬 출력형 일반화)을 매뉴얼 개선 제안으로 정리.

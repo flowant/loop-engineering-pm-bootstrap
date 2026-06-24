@@ -138,3 +138,11 @@ index/log→lint]를 손으로 재발명 → §6-5 "2회+" 트리거 충족 → 
 검증절 9항 PASS/FAIL). ingest 가 2회차(#2)에 [[skills/ingest-source]] 로 태어난 것과 대칭(ingest=위키 넓힘/
 query=위키 깊게). §2.4 배선 검증: `.claude/skills → wiki/skills` 경유 resolve + 툴 skill 목록 등재(in-session 관측).
 정직: 진짜 2회차 반복(없는 반복 날조 아님 — #4·#5 절차 대조 입증).
+
+## [2026-06-24 11:14 KST] retro | sprint #5 종료 = 데모 아크 종료 — query 2회차·query 스킬 탄생·아크 캡스톤
+종합검증: query §7 절차 4단계 PASS·답 근거성(외부 사실 0·질문 영합 회피=세 후보 △/✅/✗ 정직 채점)·
+진화 충족→[[skills/query-synthesize]] 생성. **5-스프린트 아크 캡스톤**: 스킬0(#1)→ingest-source 탄생(#2)→
+dogfood/v2 fix(#3)→query 1회차 미생성(#4)→query-synthesize 탄생(#5) = 같은 §6-5 규칙이 ingest·query 두
+연산에서 동일 곡선 재현. compounding: recall 연쇄가 매 sprint 다음을 예약 + query 2회 외부소스 0.
+안 한 것(정직): lint 정식 시연·query 스킬 dogfood·schema §8 query 보강 = 아크 이후 후보.
+[[sprints/2026-06-24-104711-query-honesty-invariant/sprint]]

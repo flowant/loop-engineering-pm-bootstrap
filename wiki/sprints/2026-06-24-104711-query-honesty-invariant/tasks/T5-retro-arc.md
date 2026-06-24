@@ -20,4 +20,9 @@
 - 다음 후보(아크 이후) 존재.
 
 ## 상태
-- [ ] 진행 전
+- [x] 완료 — sprint.md 결과·회고 채움. 종합검증(됐 (a)query 2회차·(b)진화 / 안 한 것 = lint 정식 시연·query
+  스킬 dogfood·schema §8 보강 정직 기록). query 절차 4단계 표 PASS. 근거성(외부 사실 0·질문 영합 회피).
+  진화 판정 = **충족 → [[skills/query-synthesize]] 생성**(T4 와 일치). **★ 5-스프린트 아크 캡스톤 문단**:
+  스킬0(#1)→ingest-source 탄생(#2)→dogfood/v2 fix(#3)→query 1회차 미생성(#4)→query-synthesize 탄생(#5) =
+  같은 §6-5 규칙이 두 연산에서 같은 곡선을 재현. compounding 누적 증거(recall 연쇄·query 외부소스 0).
+  다음 후보 5(1=query 스킬 dogfood 최우선). [[log]] retro append. → **sprint #5 종료 = 데모 아크 종료.**
