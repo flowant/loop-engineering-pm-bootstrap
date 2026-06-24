@@ -1,6 +1,6 @@
 ---
 name: build-mcp-tool
-description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌드한다(build op) — spec-first → 데이터레이어(LLM 0·read-only) → 빌드 게이트(existsSync) → registerTool(게이트) → smoke(stdio JSON-RPC tools/list+tools/call 동치+negative) → verify_command. 선택 뷰는 렌더 타깃으로 고름: MCP 호스트(Claude Desktop)서 열려야 하면 ext-apps MCP App — UI 리소스는 **정적 HTML 이 아니라 번들된 ext-apps 클라이언트 App**(import App→connect→ontoolresult/callServerTool→render, vite-plugin-singlefile 단일 HTML; server 가 dist/<app>.html readFileSync); 로컬 dev/curl 만이면 --http HTML. 순수 render(node:fs 0)를 서버·클라이언트 App 이 공유. 뷰는 정적 1회 렌더를 넘어 상호작용 가능(클라 App 의 event delegation·한 iframe 뷰 라우팅·hand-rolled 마크다운/mermaid 렌더 — 라이브러리 0[CSP], node:fs 0 순수 모듈을 서버·클라·smoke 공유+node 단위검증; v4). 데이터레이어는 스칼라 통계뿐 아니라 **목록(enumerate)** 도 같은 read-only·결정론으로 산출하고 **카운트==목록 동치**가 드리프트 게이트; 다단 뷰 라우팅(카드 drill-down→카테고리 목록→문서 백스택)·클라 정렬(재페치 0)·새로고침(도구 재호출)도 같은 event delegation; v5. 코드는 repo 루트 services/<id>/(위키 밖, §0.1). 코드 제품을 빌드/확장하라는 요청, 또는 sprint 의 build 작업에서 사용. ingest/query/lint(위키유지)와 달리 코드 산출.
+description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌드한다(build op) — spec-first → 데이터레이어(LLM 0·read-only) → 빌드 게이트(existsSync) → registerTool(게이트) → smoke(stdio JSON-RPC tools/list+tools/call 동치+negative) → verify_command. 선택 뷰는 렌더 타깃으로 고름: MCP 호스트(Claude Desktop)서 열려야 하면 ext-apps MCP App — UI 리소스는 **정적 HTML 이 아니라 번들된 ext-apps 클라이언트 App**(import App→connect→ontoolresult/callServerTool→render, vite-plugin-singlefile 단일 HTML; server 가 dist/<app>.html readFileSync); 로컬 dev/curl 만이면 --http HTML. 순수 render(node:fs 0)를 서버·클라이언트 App 이 공유. 뷰는 정적 1회 렌더를 넘어 상호작용 가능(클라 App 의 event delegation·한 iframe 뷰 라우팅·hand-rolled 마크다운/mermaid 렌더 — 라이브러리 0[CSP], node:fs 0 순수 모듈을 서버·클라·smoke 공유+node 단위검증; v4). 데이터레이어는 스칼라 통계뿐 아니라 **목록(enumerate)** 도 같은 read-only·결정론으로 산출하고 **카운트==목록 동치**가 드리프트 게이트; 다단 뷰 라우팅(카드 drill-down→카테고리 목록→문서 백스택)·클라 정렬(재페치 0)·새로고침(도구 재호출)도 같은 event delegation; v5. 데이터레이어는 또한 **집계(group-by)** 를 같은 결정론으로 산출하고 **Σ집계==카운트 동치**가 드리프트 게이트(스칼라/목록/집계 = 같은 동치 게이트 3형태); 인라인 SVG 차트 패밀리(donut=stroke-dasharray 링·sparkline=polyline+area·hbars)는 순수 문자열 렌더(node:fs 0)로 서버·클라·smoke 공유, 색 팔레트는 render 단일 출처(데이터레이어=색 무관·중복 드리프트 방지); v6. 코드는 repo 루트 services/<id>/(위키 밖, §0.1). 코드 제품을 빌드/확장하라는 요청, 또는 sprint 의 build 작업에서 사용. ingest/query/lint(위키유지)와 달리 코드 산출.
 ---
 
 # skill: build-mcp-tool
@@ -44,6 +44,19 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 > (폴더명 타임스탬프·체크박스), **신호 없는 필드는 ""**(날조 0). 핵심 불변 ①~⑤ 또 무변경(read-only enumerate 함수만 추가)
 > = **7회 연속** 일반성 실증. → 절차 2·4(A)·검증절 보강 + 정직 함정 (라)(현실≠계약)·(마)(카운트==목록 동치)·(바)(파생
 > 신호 줄머리 앵커 — `- [ ]` 의 인라인 prose 언급 오탐 방지) 추가. smoke 85/85.
+> **v6(sprint #14 dogfood — [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-213905-inline-svg-charts/sprint]])**:
+> build 7회차서 대시보드 차트를 **단일 카운트 막대 → 의미 있는 인라인 SVG 차트 3종**(donut=sprint status·
+> sparkline=일자별 activity·hbars=op 분포)으로 교체·확장. 새 교훈 2: ① **데이터레이어 동치 게이트가 집계로
+> 일반화** — v5 의 목록(enumerate, 카운트==목록) 에 더해 **집계(group-by counts)** 도 같은 read-only·결정론으로
+> 산출하고 **Σ집계.n == computeStats[key] 동치**가 드리프트 게이트(차트 수치 날조 0). 즉 **파생 데이터는 스칼라·
+> 목록·집계 어느 형태든 항상 source 카운트로 환원**돼야 한다(= 같은 게이트 3형태). 집계는 **새 status/op 로직을
+> 만들지 말고 기존 함수**(`listSprints` status·`listActivities` op) **위에 얹어** 단일 출처 유지(분포 일치 = 드리프트 0).
+> ② **인라인 SVG 차트는 순수 문자열 렌더 패밀리** — donut(`stroke-dasharray` 도넛 링+범례)·sparkline(`polyline`+
+> `polygon` area+`circle` dots)·hbars(가로 막대)를 **svgBars/md-render/mermaid-svg 와 동형**(데이터-in→SVG-string-out,
+> `node:fs` 0·라이브러리 0[CSP]·서버·클라·smoke 공유+node 단위검증·**빈/단일점 입력 graceful**). **색은 데이터에 안
+> 넣는다** — 팔레트(OP_COLORS·status 색)는 **render 단일 출처**, 차트 렌더가 colorOf 로 부여(데이터레이어=색 무관 =
+> presentation 분리·팔레트 중복 드리프트 방지). 핵심 불변 ①~⑤ 또 무변경(read-only 집계 함수만 추가·클라 App 무변경 —
+> charts 가 payload 안에 실려옴) = **#8 이래 7개 build 전부서** 일반성 재실증. → 절차 2·4(A)·검증절 보강. smoke 104/104.
 > 규약 정본 = 루트 `CLAUDE.md` §0.1(코드↔위키 분리)·§6(build)·§8(build op·activity)·§10(정직).
 >
 > **핵심 불변(두 Run 에서 동일 반복)**: ① **코드는 위키 밖** `services/<id>/`(§0.1) · ② **데이터레이어는
@@ -78,6 +91,11 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
      **카운트==목록 동치**(`total == computeStats[key]`; 공통+하위 namespace 둘 다 열거 — 하나라도 빠지면 드리프트).
      각 item `ref` 는 **상세-조회 함수(getDoc 등)로 라운드트립**(목록↔문서 링크 무결성). 파생 필드(status·날짜)는
      **현실 신호로만**(없으면 ""·날조 0 — 정직 함정 라).
+   - **집계(group-by)도(v6, #14)**: 차트(분포·추세)가 필요하면 `aggregateX(repoRoot)→{entity,total,buckets:[{key,n}]}`
+     를 산출하되 **새 status/op 로직 만들지 말고 기존 함수**(enumerate·통계) **위에 얹어** 단일 출처 유지. **Σbuckets.n
+     == computeStats[key] == enumerate.total 동치**가 드리프트 게이트(차트 수치 날조 0). 즉 파생 데이터는 **스칼라·목록·
+     집계 어느 형태든 항상 source 카운트로 환원**돼야 한다(같은 게이트 3형태). 버킷 정렬은 결정론(추세=키 오름차순·분포=
+     n 내림차순). **차트 데이터에 색을 넣지 마라** — 색은 render 팔레트 단일 출처(데이터레이어=색 무관).
 3. **빌드 게이트** `src/build.js`. `npm run build` → `dist/<artifact>.json`(빌드 산출물 = **게이트 마커** +
    사람용 스냅샷). 데이터는 live(도구가 재계산), 산출물은 게이트.
 4. **MCP 서버** `src/server.js`. `McpServer` + 각 도구 `server.registerTool(name, {title,description,inputSchema}, handler)`.
@@ -111,6 +129,12 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
          **정렬**=헤더 `data-sort` th 클릭 → **보유 payload 를 재페치 없이 재정렬**(desc=asc 의 정확한 역순=결정론, 안정
          타이브레이크). **새로고침**=`data-nav-refresh` → 현재 뷰 도구 재호출(라이브 데이터 갱신·캐시 payload 폐기). 전부
          같은 event delegation(인라인 핸들러 0). 헤더 chrome(뒤로+새로고침)는 순수 render 가 app/http 두 모드 통일.
+       - **(인라인 SVG 차트 — v6, #14)**: 시각화(분포·추세)는 **순수 문자열 SVG 렌더 함수 패밀리**로 — `svgDonut`
+         (`stroke-dasharray` 도넛 링: 세그먼트 누적 dashoffset+rotate(-90)+중앙 total+범례)·`svgSparkline`(`polyline`
+         선+`polygon` area+`circle` dots)·`svgHBars`(가로 막대). svgBars/md-render/mermaid-svg 와 **동형**(데이터-in→
+         SVG-string-out·`node:fs` 0·라이브러리 0[CSP]·서버/클라/smoke 공유). **빈/단일점 입력 graceful**(throw 0·빈 상태
+         메시지). 차트 데이터는 status_dashboard payload 의 `charts` 키로 실어 보내고(클라 App 무변경 — render 가 읽음),
+         **색은 colorOf 콜백+render 팔레트**(데이터엔 색 0). 차트는 정적 표시(상호작용 불요 시) — 클릭이 필요하면 위 delegation.
        - **번들**: `npm i -D vite vite-plugin-singlefile`. `vite.config.js`(viteSingleFile, root=ui, outDir=../dist,
          emptyOutDir:false, input=env.INPUT). 각 app `INPUT=ui/<app>.html vite build` → **`dist/<app>.html`**
          (ext-apps 클라이언트 + app JS + CSS 전부 **인라인 단일 HTML**, 외부 CDN 0). `npm run build` = 데이터레이어
@@ -147,9 +171,11 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 2. **smoke**: `( cd services/<id> && npm run smoke )` → **전부 PASS**(tools/list 개수·이름 · 각 tools/call 동치 ·
    negative isError · 게이트 · **App 모드면 `_meta.ui.resourceUri`·resources/list·resources/read 가 번들 클라이언트
    App HTML[`<script type=module`·App 흔적·인라인 CSS/SVG·외부 ref 0] 실측** · **순수 hand-rolled 렌더 모듈은 node 에서
-   직접 단위검증**[md→기대 DOM·mermaid→SVG/null] · 상호작용이면 번들에 data-* 흔적 · **enumerate 면 카운트==목록 동치
-   [`total==computeStats[key]`]·정렬 결정론[asc==desc.reverse]·ref 라운드트립**).
-   실측 PASS/총 수를 activity 에 기록(예: #8 8/8 · #9 22/22 · #10 29/29 · #11 30/30 · #12 63/63 · #13 85/85[+enumerate 단위 10·정렬·카드 drill-down]).
+   직접 단위검증**[md→기대 DOM·mermaid→SVG/null·**차트 함수→비어있지 않은 `<svg>`+빈/단일점 graceful**] · 상호작용이면
+   번들에 data-* 흔적 · **enumerate 면 카운트==목록 동치[`total==computeStats[key]`]·정렬 결정론[asc==desc.reverse]·ref
+   라운드트립** · **집계(차트)면 Σbuckets.n==computeStats[key] 동치[payload 의 charts·node 단위 둘 다]·버킷 정렬 결정론·
+   번들에 차트 마크업 흔적[chart-donut 등]**).
+   실측 PASS/총 수를 activity 에 기록(예: #8 8/8 · #9 22/22 · #10 29/29 · #11 30/30 · #12 63/63 · #13 85/85 · #14 104/104[+집계 동치 6·차트 SVG·순수 렌더 graceful]).
 3. **데이터레이어 순수성**: `! grep -rEi 'anthropic|openai|claude|fetch\(|https?://|api[_-]?key' services/<id>/src/<data>.js`
    → 매치 0(LLM/네트워크 0 증명). (뷰면 순수 `render-html.js` 외부 CDN grep 도 매치 0 + `node:fs` 의존 0[브라우저
    번들 가능]. **번들 산출물 `dist/<app>.html`** 은 외부 **리소스 참조**[src/href/url=http] 0 으로 판정 — 번들 lib 의
@@ -181,6 +207,6 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 
 ## 관련
 - 정본 = 루트 `CLAUDE.md` §0.1(코드/위키 분리)·§6(build)·§8(build op·activity 경계)·§10(정직).
-- 시연 = [[activities/2026-06-24-172006-build-m1-mcp-dashboard]](#8 MVP)·[[activities/2026-06-24-174048-build-dashboard-view-3-tools]](#9 뷰+도구2[B 로컬HTTP])·[[activities/2026-06-24-184928-build-ext-apps-mcp-app]](#10 ext-apps App[A 정적], v2 dogfood)·[[activities/2026-06-24-195617-build-ext-apps-client-app]](#11 **번들 클라이언트 App**[A 교정], v3 dogfood-fix)·[[activities/2026-06-24-204640-build-rich-viewer-redesign-nav]](#12 **상호작용 뷰어**[클릭 drill-down·hand-rolled md/mermaid·앱내 네비], v4 dogfood)·[[activities/2026-06-24-211852-build-card-drilldown-category-refresh]](#13 **카드 drill-down + enumerate + 정렬/새로고침**[다단 라우팅·카운트==목록 동치], v5 dogfood).
+- 시연 = [[activities/2026-06-24-172006-build-m1-mcp-dashboard]](#8 MVP)·[[activities/2026-06-24-174048-build-dashboard-view-3-tools]](#9 뷰+도구2[B 로컬HTTP])·[[activities/2026-06-24-184928-build-ext-apps-mcp-app]](#10 ext-apps App[A 정적], v2 dogfood)·[[activities/2026-06-24-195617-build-ext-apps-client-app]](#11 **번들 클라이언트 App**[A 교정], v3 dogfood-fix)·[[activities/2026-06-24-204640-build-rich-viewer-redesign-nav]](#12 **상호작용 뷰어**[클릭 drill-down·hand-rolled md/mermaid·앱내 네비], v4 dogfood)·[[activities/2026-06-24-211852-build-card-drilldown-category-refresh]](#13 **카드 drill-down + enumerate + 정렬/새로고침**[다단 라우팅·카운트==목록 동치], v5 dogfood)·[[activities/2026-06-24-215349-build-inline-svg-charts]](#14 **인라인 SVG 차트 3종**[donut·sparkline·hbars·집계 Σ==카운트 동치·순수 SVG 렌더 패밀리], v6 dogfood).
 - 짝 위키유지 skill = [[skills/ingest-source]]·[[skills/query-synthesize]]·[[skills/lint]] · 연산 개념 = [[concepts/wiki-operations]].
 - [[index]]
