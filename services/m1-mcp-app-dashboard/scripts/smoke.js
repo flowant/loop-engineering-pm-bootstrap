@@ -5,13 +5,14 @@
 //    **번들된 ext-apps 클라이언트 App HTML**(<script type=module·App 흔적·인라인 CSS/SVG·외부 ref 0) 실측 (#11).
 // 하나라도 FAIL 이면 exit 1 (가짜 PASS 금지, §10 정직).
 
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { computeWikiStats, computeDashboard, listActivities, getActivity, getDoc, listSprints, listSkills, listConcepts, listProjects, listCategory, sprintStatusCounts, activitiesByDay, opCounts, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
+import { computeWikiStats, computeDashboard, listActivities, getActivity, getDoc, listSprints, listSkills, listConcepts, listProjects, listCategory, sprintStatusCounts, activitiesByDay, opCounts, sha256, splitFrontmatter, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
+import { buildGitAddArgs, buildGitCommitArgs } from "../src/save.js";
 import { renderMarkdown } from "../src/md-render.js";
 import { mermaidToSvg } from "../src/mermaid-svg.js";
 import { svgDonut, svgSparkline, svgHBars } from "../src/render-html.js";
@@ -83,6 +84,8 @@ const names = tools.map((t) => t.name).sort();
 const EXPECT = ["status_category", "status_dashboard", "status_item", "status_list"];
 check("A: tools/list 도구 4개", tools.length === 4, `len=${tools.length}`);
 check("A: 도구 이름 = {category,dashboard,item,list}", JSON.stringify(names) === JSON.stringify(EXPECT), names.join(","));
+// #15 G1: gate OFF(ALLOW_WRITE 미설정) → 쓰기 도구 status_page_save **부재**(읽기전용 안전 기본).
+check("A: gate OFF — status_page_save 부재(읽기전용 기본)", !names.includes("status_page_save"), names.join(","));
 
 // A3. status_dashboard — 6 키 정수 + 동치
 let dash = null;
@@ -218,7 +221,105 @@ check(
   dashHtml?.text ? `donut=${dashHtml.text.includes("chart-donut")} spark=${dashHtml.text.includes("chart-spark")} hbars=${dashHtml.text.includes("chart-hbars")} ss=${dashHtml.text.includes("sprintStatus")}` : "(none)"
 );
 
+// C7(#15). 번들(dashboard·list 둘 다)에 게이트된 편집 흔적 — status_page_save(쓰기 도구 호출·프로브)·data-edit-textarea
+//   (에디터)·data-edit-save(저장 버튼). app-runtime 이 두 번들에 공통 포함되므로 둘 다 가져야 함. (정적 번들 JS 문자열.)
+function has15Traces(html) {
+  return !!html && html.includes("status_page_save") && html.includes("data-edit-textarea") && html.includes("data-edit-save");
+}
+check(
+  "C: 번들(dashboard·list)에 #15 편집 흔적(status_page_save·data-edit-textarea·data-edit-save)",
+  has15Traces(dashHtml?.text) && has15Traces(listHtml?.text),
+  dashHtml?.text ? `save=${dashHtml.text.includes("status_page_save")} ta=${dashHtml.text.includes("data-edit-textarea")} btn=${dashHtml.text.includes("data-edit-save")}` : "(none)"
+);
+
 try { await client.close(); } catch { /* 종료 정리 실패는 판정 무관 */ }
+
+// ====================== F. 게이트된 쓰기(#15) — gate ON stdio(env ALLOW_WRITE=1) ======================
+// gate OFF(위 A)는 도구 0(읽기전용). 여기선 별도 서버를 ALLOW_WRITE=1 로 spawn 해 쓰기 도구를 **실측**:
+//   5도구 · 라운드트립 무손실 · conflict 거부 · path 거부 · G3 frontmatter 서버권위 · audit. 가짜 ok 금지(§10).
+// 검증용 임시 파일 = wiki/projects/.../​.smoke-write-probe.md (computeWikiStats 미집계 위치 · finally 삭제 · git 미추적).
+const probeRef = "projects/m1-mcp-app-dashboard/.smoke-write-probe";
+const probeFile = join(repoRoot, "wiki", probeRef + ".md");
+const auditFile = join(pkgRoot(), "dist", "save-audit.jsonl");
+const PROBE_ORIG = "---\nname: probe\ndescription: smoke write 게이트 검증\n---\n# 프로브\n원본 본문\n```mermaid\ngraph TD\n A-->B\n```\n";
+let wClient = null, wTransport = null;
+try {
+  wTransport = new StdioClientTransport({ command: process.execPath, args: [serverPath], env: { ...process.env, ALLOW_WRITE: "1" } });
+  wClient = new Client({ name: "smoke-write", version: "0.1.0" });
+  await wClient.connect(wTransport);
+  const wt = await wClient.listTools();
+  const wNames = wt.tools.map((t) => t.name).sort();
+  check("F: gate ON tools/list = 5(status_page_save 포함)", wt.tools.length === 5 && wNames.includes("status_page_save"), wNames.join(","));
+
+  writeFileSync(probeFile, PROBE_ORIG); // 임시 검증 파일 생성(실제 위키 파일은 안 건드림)
+  const callSave = async (args) => { const r = await wClient.callTool({ name: "status_page_save", arguments: args }); try { return JSON.parse(r?.content?.[0]?.text || ""); } catch { return null; } };
+  const loadDoc = async () => { const r = await wClient.callTool({ name: "status_item", arguments: { id: probeRef } }); try { return JSON.parse(r?.content?.[0]?.text || ""); } catch { return null; } };
+
+  // F2. getDoc 확장 필드(편집 read 측) — sha256(64 hex)·editBody·frontmatter, split 무손실.
+  const d0 = await loadDoc();
+  check("F: getDoc(probe) sha256(64)·editBody·frontmatter+editBody===body", !!d0 && /^[0-9a-f]{64}$/.test(d0.sha256 || "") && d0.frontmatter + d0.editBody === d0.body, d0 ? `sha=${d0.sha256?.slice(0, 8)} fmLen=${d0.frontmatter?.length}` : "(none)");
+
+  // F3. 라운드트립 무손실 — editBody 그대로 저장 → sha 불변(byte-동일).
+  const r1 = await callSave({ ref: probeRef, body: d0.editBody, baseSha256: d0.sha256, commit: false });
+  check("F: round-trip ok:true · sha 불변(byte-동일·무손실)", !!r1 && r1.ok === true && r1.sha256After === d0.sha256, r1 ? `ok=${r1.ok} after=${r1.sha256After?.slice(0, 8)} base=${d0.sha256.slice(0, 8)}` : "(none)");
+
+  // F4. 실제 편집 — 수정 body 저장 → 재로드 editBody == 수정본.
+  const d1 = await loadDoc();
+  const mod = d1.editBody + "\n추가 줄(smoke 편집).\n";
+  const r2 = await callSave({ ref: probeRef, body: mod, baseSha256: d1.sha256, commit: false });
+  const d2 = await loadDoc();
+  check("F: 실제 편집 ok:true · 재로드 editBody==수정본", !!r2 && r2.ok === true && d2.editBody === mod, r2 ? `ok=${r2.ok} match=${d2?.editBody === mod}` : "(none)");
+
+  // F5. conflict 거부(negative) — 잘못된 baseSha → reason conflict, 파일 불변.
+  const r3 = await callSave({ ref: probeRef, body: "덮어쓰기 시도", baseSha256: "deadbeefdeadbeefdeadbeefdeadbeef", commit: false });
+  const d3 = await loadDoc();
+  check("F: conflict 거부(잘못된 baseSha) · 파일 불변", !!r3 && r3.ok === false && r3.reason === "conflict" && d3.editBody === mod, r3 ? `reason=${r3.reason} unchanged=${d3?.editBody === mod}` : "(none)");
+
+  // F6. path 거부(negative) — .. 탈출 ref → reason path(쓰기 0).
+  const r4 = await callSave({ ref: "../../../../etc/passwd", body: "x", baseSha256: "x", commit: false });
+  check("F: path 거부(.. 탈출)", !!r4 && r4.ok === false && r4.reason === "path", r4 ? `reason=${r4.reason}` : "(none)");
+
+  // F7. G3 frontmatter 서버 권위 — body 에 가짜 frontmatter 주입 → 디스크 frontmatter(name: probe) 보존, 가짜는 body 로 흡수.
+  const d4 = await loadDoc();
+  const inject = "---\nname: HACKED\n---\n탈취 본문\n";
+  const r5 = await callSave({ ref: probeRef, body: inject, baseSha256: d4.sha256, commit: false });
+  const d5 = await loadDoc();
+  check(
+    "F: G3 frontmatter 서버권위(주입해도 name=probe 유지 · HACKED 는 body)",
+    !!r5 && r5.ok === true && d5.frontmatter.includes("name: probe") && !d5.frontmatter.includes("HACKED") && d5.editBody.includes("HACKED"),
+    d5 ? `fm=${d5.frontmatter.replace(/\n/g, "|")}` : "(none)"
+  );
+
+  // F8. audit — 성공 save 후 dist/save-audit.jsonl 마지막 줄에 ref·sha256After.
+  let auditOk = false, auditDetail = "";
+  try {
+    const lines = readFileSync(auditFile, "utf8").trim().split("\n").filter(Boolean);
+    const last = JSON.parse(lines[lines.length - 1]);
+    auditOk = last.ref === probeRef && /^[0-9a-f]{64}$/.test(last.sha256After || "");
+    auditDetail = `ref=${last.ref} sha=${last.sha256After?.slice(0, 8)}`;
+  } catch (e) { auditDetail = e.message; }
+  check("F: audit JSONL 마지막 줄(ref·sha256After)", auditOk, auditDetail);
+} catch (e) {
+  check("F: 게이트된 쓰기 검증", false, e.message);
+} finally {
+  if (wClient) try { await wClient.close(); } catch { /* */ }
+  if (existsSync(probeFile)) try { rmSync(probeFile); } catch { /* */ }
+  check("F: probe 임시파일 정리(삭제 — 실제 위키 무변경)", !existsSync(probeFile), probeFile);
+}
+
+// ====================== U. 쓰기 경로 단위(node, 브라우저 없이) — #15 ======================
+// split 무손실·sha 결정론·**git args = explicit pathspec(-- · rel · -A/'.' 부재)**. writeFileSync 0(순수 인자 검사).
+{
+  const withFm = "---\nname: x\ndescription: y\n---\n# T\n본문\n", noFm = "# T\n본문만\n";
+  const a = splitFrontmatter(withFm), b = splitFrontmatter(noFm);
+  check("U: splitFrontmatter(fm) 무손실(frontmatter+body===content)", a.frontmatter + a.body === withFm && a.frontmatter.includes("name: x"), "");
+  check("U: splitFrontmatter(noFm) 무손실 · frontmatter 빈", b.frontmatter + b.body === noFm && b.frontmatter === "", "");
+  check("U: sha256 결정론 · 64 hex", sha256("abc") === sha256("abc") && /^[0-9a-f]{64}$/.test(sha256("abc")), "");
+  const addA = buildGitAddArgs("/repo", "wiki/x.md");
+  const ciA = buildGitCommitArgs("/repo", "wiki/x.md", "msg");
+  check("U: git add explicit pathspec(-- 포함 · rel · -A/'.' 부재)", addA.includes("--") && addA.includes("wiki/x.md") && !addA.includes("-A") && !addA.includes("."), addA.join(" "));
+  check("U: git commit explicit pathspec(-- 포함 · rel · -A 부재)", ciA.includes("--") && ciA.includes("wiki/x.md") && !ciA.includes("-A"), ciA.join(" "));
+}
 
 // ====================== B. 로컬 HTTP 뷰 ======================
 function waitForUrl(child, timeoutMs = 5000) {
@@ -275,6 +376,8 @@ try {
       check("B: GET /item 본문에 activity title", expectTitle && ib.includes(expectTitle), expectTitle.slice(0, 30));
       // #12 (4) 본문이 raw <pre> 가 아니라 **md 렌더**(.md-body + 제목 md-h).
       check("B: GET /item md 렌더(.md-body·md-h)", ib.includes('class="md-body"') && ib.includes("md-h"), `mdBody=${ib.includes('class="md-body"')} mdH=${ib.includes("md-h")}`);
+      // #15 http 는 항상 읽기전용 — write 도구 없음 → 에딧 affordance(data-edit) 부재.
+      check("B: GET /item 에딧버튼 부재(http 읽기전용)", !ib.includes("data-edit"), `data-edit=${ib.includes("data-edit")}`);
     }
     // GET /item/<bogus> → 404
     const rb = await fetch(`${base}item/9999-99-99-999999-nope`);

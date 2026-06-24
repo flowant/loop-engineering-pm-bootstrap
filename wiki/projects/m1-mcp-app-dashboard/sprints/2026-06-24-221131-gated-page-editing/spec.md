@@ -78,8 +78,9 @@ cd services/m1-mcp-app-dashboard
 ! grep -rEi 'anthropic|openai|claude|fetch\(|https?://|api[_-]?key' src/wiki-stats.js
 # (2) writer 는 네트워크/LLM 0(로컬 writeFileSync·git 로컬만)
 ! grep -rEi 'anthropic|openai|claude|fetch\(|https?://|api[_-]?key' src/save.js
-# (3) explicit pathspec — 코드에 'add -A'/'add . ' 없음(명시 경로만)
-! grep -nE "add['\"], *['\"]-A|add -A" src/save.js
+# (3) explicit pathspec — git 인자에 -A 리터럴 없음(명시 경로만). **코드 형태(따옴표 친 "-A")** 로 매칭 —
+#     주석의 규칙 설명("git add -A 금지")을 오탐하지 않게(§10 verify-grep 정밀 함정). 권위 검증은 smoke U 단위.
+! grep -nE "[\"']-A[\"']" src/save.js
 # (4) 번들 외부 리소스 참조 0
 ! grep -nE '(src|href)=["'"'"']https?://' dist/dashboard.html dist/list.html
 # (5) 빌드 + smoke
