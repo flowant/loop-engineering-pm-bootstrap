@@ -59,7 +59,13 @@ Engineering 은 이 위에 **운영 루프(sprint) + 폴더 델타**만 더한 �
 - 또 Weng 의 단기(in-context)/장기(외부) 계층은 이 위키의 **recall**(장기=`wiki/` → 단기=1M 컨텍스트 로딩)과
   동형 → memory 축을 3소스(Karpathy·Anthropic·Weng)가 삼각측량. 상세 해부는 [[concepts/agent-components]].
 
+## 교차참조 — [[concepts/loop-engineering-as-autonomous-agent]] (query #4, 자기적용)
+이 hub 의 "RAG 와 핵심 차이"(사전합성·compounding) + "영속 아티팩트·유지비≈0"가 query #4 자기적용의
+**가장 깊은 어긋남**을 떠받친다: Weng 의 자율 에이전트가 "**영속 brain + 보조 memory**"라면, 이 위키는
+그걸 뒤집은 "**휘발 brain + 영속 memory**"(brain=세션 LLM 은 매번 새로, 연속성은 위키가 보유) — 그 영속
+memory 의 메커니즘이 곧 이 페이지가 말하는 RAG 아닌 사전합성이다. 상세 → [[concepts/loop-engineering-as-autonomous-agent]].
+
 ## 관련
 [[concepts/wiki-three-layers]] · [[concepts/wiki-operations]] · [[concepts/effective-agents]] ·
-[[concepts/agent-components]] · [[sources/llm-wiki-karpathy]] ·
+[[concepts/agent-components]] · [[concepts/loop-engineering-as-autonomous-agent]] · [[sources/llm-wiki-karpathy]] ·
 [[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]]

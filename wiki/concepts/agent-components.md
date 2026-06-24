@@ -52,6 +52,10 @@ call/retrieve/plan 3레벨 벤치마크).
 - **Challenges ↔ 이 레포의 방어 규약**: 유한 컨텍스트→1M 분할·recall; 장기계획 취약→checkpoint 재개;
   NL 신뢰성→스킬 **검증절**(PASS/FAIL)·정직 규칙(§10). 한계를 규약으로 막는 설계.
 
+> **→ 자기적용 합성(query #4)**: 위 매핑들(memory↔recall, self-reflection↔retro, decomposition↔task
+> 분할)을 하나의 렌즈로 통합하고 **어긋나는 곳**(1:N 경계·RAG↔사전합성·brain 휘발·실행모드)을 발굴한
+> 결과 → [[concepts/loop-engineering-as-autonomous-agent]]. (이 페이지가 그 자기적용의 정본 출처.)
+
 ## 관련
 [[sources/llm-powered-autonomous-agents]] · [[concepts/effective-agents]] · [[concepts/llm-maintained-wiki]] ·
-[[concepts/wiki-operations]]
+[[concepts/wiki-operations]] · [[concepts/loop-engineering-as-autonomous-agent]]

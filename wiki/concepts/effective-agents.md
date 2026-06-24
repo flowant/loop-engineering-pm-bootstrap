@@ -86,4 +86,4 @@ truth' 획득**(툴 결과·코드 실행)으로 진척 평가 → **체크포�
 ## 관련
 [[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]] ·
 [[concepts/agent-components]] · [[concepts/llm-maintained-wiki]] ·
-[[concepts/wiki-operations]] · [[concepts/wiki-three-layers]]
+[[concepts/wiki-operations]] · [[concepts/wiki-three-layers]] · [[concepts/loop-engineering-as-autonomous-agent]]

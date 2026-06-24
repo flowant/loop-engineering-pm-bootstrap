@@ -1,7 +1,9 @@
 # Wiki Log
 
 > Append-only 시간순 운영 로그. 한 줄 prefix 규약: `## [YYYY-MM-DD HH:MM KST] <op> | <요약>`
-> `<op>` ∈ {bootstrap, ingest, sprint, task, retro, lint, skill}.
+> `<op>` ∈ {bootstrap, ingest, **query**, sprint, task, retro, lint, skill}.
+> (`query` 는 sprint #4 에서 처음 등장 — [[concepts/wiki-operations]] 의 3 연산 중 마지막 미시연분.
+>  schema `../CLAUDE.md` §8 의 op 집합엔 아직 query 누락 → retro 에 갭으로 보고.)
 > 빠른 조회: `grep "^## \[" log.md | tail -5`. 내용 카탈로그는 [[index]].
 
 ## [2026-06-23 20:37 KST] bootstrap | wiki spine + 필수 폴더 생성
@@ -91,3 +93,18 @@ ReAct/Reflexion↔추상루프, 온도차 nuance)·[[concepts/llm-maintained-wik
 compounding 추세 데이터를 자동 기록 ② cross-update **"주제 무관 페이지 정직 skip"** 명문화(절차 6·검증절 #3) —
 관련 없는데 억지 갱신=날조 방지(§10). 출처 노트·skills/README v2 이력. 배선 재검증 PASS(심볼릭 resolve·lint 0·9행).
 **정직**: "개선 불요"(구멍 은폐)도 "대대적 재작성"(없는 문제 날조)도 아닌 **최소 2곳 fix** = 양방향 정직. **sprint #3 종료.**
+
+## [2026-06-24 10:22 KST] sprint | #4 query 연산 첫 시연 시작 (공통)
+[[sprints/2026-06-24-102247-query-self-application/sprint]] 생성. ingest 만 3회 했던 흐름에서
+매뉴얼 §7 의 3 연산 중 미시연이던 **query** 를 처음 실행하는 sprint. 목표 = 두 축(위키 패턴 × 에이전트
+설계)을 가로지르는 질문(위키 방법론을 Weng 3컴포넌트로 자기적용)에 §7 절차로 답하고 **답을 새 페이지로
+되먹임**. recall: sprint #3 retro 다음 후보 #1 이 정확히 이 목표(compounding — 이전 retro 가 이번을 예약).
+
+## [2026-06-24 10:31 KST] query | "위키 방법론↔Weng 3컴포넌트 자기적용" → 새 합성 페이지 1
+**위키 첫 query 연산.** [[index]]→관련 5 concept(축 A 3+축 B 2) 인용 합성 → 새 페이지
+[[concepts/loop-engineering-as-autonomous-agent]] 되먹임(query 핵심: 채팅에 안 버리고 위키화). 결과:
+**성립 4**(brain·planning·memory·tool-use) + **어긋남 5** — 1:N 경계 / memory RAG↔사전합성 정반대 /
+**brain 휘발 vs 영속(=방법론 정체성: 영속 brain+보조 memory 를 휘발 brain+영속 memory 로 뒤집음)** /
+스킬·ACI≠tool-use / self-reflection 2단(retro=Reflexion·진화=Algorithm Distillation). 세 등식 채점
+(위키=memory ✅거침 / sprint=planning △부분 / 스킬·ACI=tool-use ✗약함). 출처 5 concept 에 역링크 배선,
+[[index]] 등록. **정직**: 외부 사실 0(전 주장 위키 인용 근거), 매핑 억지 1:1 안 함(어긋남 그대로 기록).

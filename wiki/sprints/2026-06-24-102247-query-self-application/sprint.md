@@ -55,7 +55,7 @@
 ## checkpoint (재개 지점)
 - [x] 계획 — sprint 생성·목표 합의·recall(sprint#3 retro 후보#1·카탈로그·흩어진 매핑·직전 activity) 완료.
 - [x] T1 query+되먹임 — 답 합성 + 새 concept 페이지(성립 4/어긋남 5). 외부 사실 도입 0.
-- [ ] T2 배선+spine — 역링크 + index·log + lint.
+- [x] T2 배선+spine — 역링크 5 + index·log(query op) + lint(UNRESOLVED 0·inbound 9).
 - [ ] T3 activity — 5W1H.
 - [ ] T4 retro+evolve — 종합검증 + 진화 판정 → 종료.
 
@@ -70,6 +70,13 @@
   휘발 brain+영속 memory 로 뒤집음) (d) "스킬/ACI=tool-use" 약함(스킬=procedural memory+ACI) (e) self-
   reflection 2단(retro=Reflexion / 진화=Algorithm Distillation). 질문 세 등식 채점(위키=memory ✅거침 /
   sprint=planning △부분 / 스킬·ACI=tool-use ✗약함). **정직**: 외부 사실 0, 전 주장 위키 인용 근거.
+- [2026-06-24 10:39 KST] **T2 완료(되먹임 배선 + spine + lint)**. 출처 5 concept 의 관련/교차 절에
+  역링크(agent-components·llm-maintained-wiki·wiki-operations 엔 통합 노트도 — 자기적용이 그 페이지의 어떤
+  주장을 떠받치는지 명시). [[index]] Concepts 에 **축 A×B 교차** 카테고리 신설 + Sprints 등록. [[log]] 에
+  sprint+query op 첫 append → **op 집합에 `query` 보강**(schema `../../../CLAUDE.md` §8 op 집합엔 query
+  누락 = **갭 발견**, retro 보고). **lint**: 실 위키링크 **UNRESOLVED 0**, 새 페이지 **inbound 9**(출처
+  5+spine 2+sprint+T1 → orphan 아님). lint 스크립트 1차 오탐 36건(스킬 `<name>/SKILL.md` 규약·README
+  플레이스홀더·grep 정규식 예시 `[[^`)을 **정직 식별·제외**(없는 깨진 링크 날조 안 함, §10).
 
 ## 결과
 _(T4 에서 채움)_

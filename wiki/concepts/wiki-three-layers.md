@@ -40,4 +40,4 @@
 
 ## 관련
 [[concepts/llm-maintained-wiki]] · [[concepts/wiki-operations]] · [[concepts/effective-agents]] ·
-[[sources/llm-wiki-karpathy]] · [[sources/building-effective-agents-anthropic]]
+[[concepts/loop-engineering-as-autonomous-agent]] · [[sources/llm-wiki-karpathy]] · [[sources/building-effective-agents-anthropic]]

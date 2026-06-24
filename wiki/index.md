@@ -31,6 +31,9 @@
 - [[concepts/effective-agents]] — 워크플로vs에이전트·단순성 우선·augmented LLM·5 워크플로 패턴·자율 에이전트 루프·ACI·3원칙 + Loop Engineering 매핑(루프↔sprint, fanout↔orchestrator-workers). (+agent-components 보완)
 - [[concepts/agent-components]] — 자율 에이전트 해부: LLM(brain)+**Planning**(CoT/ToT·ReAct/Reflexion)·**Memory**(단기 in-context/장기 vector store+MIPS·ANN)·**Tool use**(MRKL/HuggingGPT) + challenges + 매핑(memory↔recall/위키, self-reflection↔retro, decomposition↔task 분할).
 
+**축 A × 축 B 교차 — 자기적용 합성(query 산출물)**:
+- [[concepts/loop-engineering-as-autonomous-agent]] — **query #4 산출**(외부 소스 아님, 위키 자기참조). 이 위키 방법론을 Weng 3컴포넌트로 자기적용: 성립 4(brain·planning·memory·tool-use) + **어긋남 5**(1:N 경계·memory RAG↔사전합성·**brain 휘발 vs 영속=정체성**·스킬/ACI≠tool-use·self-reflection 2단). 세 등식 채점(위키=memory ✅거침/sprint=planning △부분/스킬·ACI=tool-use ✗약함).
+
 ## Sources (공통) — `sources/`
 외부 자료 정리 페이지(원본은 루트 `../raw/`, 불변).
 - [[sources/llm-wiki-karpathy]] — Andrej Karpathy "LLM Wiki" gist 요약(위키 패턴 정본 토대 소스). 원본 `../raw/llm-wiki-karpathy.md` (verbatim).
@@ -42,6 +45,7 @@
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]] — #1 토대 소스 ingest (완료, range=공통).
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] — #2 2번째 소스 ingest + cross-source 강화 + ingest skill 화 (완료, range=공통).
 - [[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]] — #3 3번째 소스 ingest + **ingest-source skill dogfood**(검증절 8/8 PASS) + touch 7 + 스킬 v2 fix (완료, range=공통).
+- [[sprints/2026-06-24-102247-query-self-application/sprint]] — #4 **query 연산 첫 시연**(위키 방법론↔Weng 3컴포넌트 자기적용 → 새 합성 페이지 되먹임, 성립 4/어긋남 5) (완료, range=공통).
 
 ## Projects — `projects/<project-id>/`
 프로젝트별 격리 namespace.

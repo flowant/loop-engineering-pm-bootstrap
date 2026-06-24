@@ -18,4 +18,8 @@
 - [[log]] 에 query 줄이 prefix 규약(`## [YYYY-MM-DD HH:MM KST] query | ...`)으로 파싱됨.
 
 ## 상태
-- [ ] 예정 — 작업 완료 시 역링크·spine 갱신·lint 결과로 갱신.
+- [x] 완료 — 출처 5 concept 의 관련/교차 절에 역링크 추가(agent-components·llm-maintained-wiki·
+  wiki-operations 엔 통합 노트도), [[index]] Concepts(축 A×B 교차 신설)·Sprints 등록, [[log]] 에
+  **sprint+query op 첫 append**(op 집합에 query 보강 — schema §8 누락은 retro 갱). lint: 실 링크
+  **UNRESOLVED 0**, 새 페이지 **inbound 9**(orphan 아님). lint 스크립트 오탐(스킬 `<name>/SKILL.md`
+  규약·README 플레이스홀더·grep 예시) 정직 식별·제외.
