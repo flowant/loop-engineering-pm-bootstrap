@@ -1,11 +1,12 @@
 {
   "name": "m1-mcp-app-dashboard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "로컬 stdio MCP 서버 — 이 Loop Engineering 위키 자기 상태를 도구 3개(status_dashboard·status_list·status_item)로 노출. status_dashboard·status_list 는 ext-apps MCP App(_meta.ui.resourceUri → 호스트 iframe 렌더) — Claude Desktop 에서 시각 대시보드가 열림 (PoC, sprint #10)",
+  "description": "로컬 stdio MCP 서버 — 이 Loop Engineering 위키 자기 상태를 도구 3개(status_dashboard·status_list·status_item)로 노출. status_dashboard·status_list 는 ext-apps MCP App 으로, UI 리소스 = vite-plugin-singlefile 로 번들된 ext-apps **클라이언트 App**(import App→connect→render) — Claude Desktop 에서 실제로 열림 (PoC, sprint #11)",
   "scripts": {
-    "build": "node src/build.js",
+    "build": "node src/build.js && node scripts/build-ui.mjs",
+    "build:data": "node src/build.js",
     "start": "node src/server.js",
     "start:http": "node src/server.js --http 127.0.0.1:39517",
     "smoke": "node scripts/smoke.js"
