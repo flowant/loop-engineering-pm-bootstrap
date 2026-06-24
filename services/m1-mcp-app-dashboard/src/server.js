@@ -1,6 +1,7 @@
-// 로컬 MCP 서버 — 도구 3개(status_dashboard·status_list·status_item)로 이 위키 자기 상태를 노출.
-// 두 전송(둘 다 로컬): (1) stdio(기본, MCP)  (2) --http 127.0.0.1:PORT (plain HTML 대시보드 뷰).
-// 원격/OAuth/HTTP-bearer/외부 CDN 전부 제외(spec §1). 공식 @modelcontextprotocol/sdk + node:http.
+// 로컬 stdio MCP 서버 — 도구 3개(status_dashboard·status_list·status_item)로 이 위키 자기 상태를 노출.
+// status_dashboard·status_list = ext-apps **MCP App 도구**(_meta.ui.resourceUri → 호스트가 UI 리소스를
+// iframe 으로 렌더 = Claude Desktop 에서 시각 대시보드가 "열림"). status_item = JSON 전용(drill-down).
+// 전송 = stdio(기본, MCP). 보너스 --http 127.0.0.1:PORT(plain HTML 뷰, dev/curl). 원격/OAuth/외부 CDN 0(spec §1).
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -8,8 +9,9 @@ import { createServer } from "node:http";
 import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { computeWikiStats, listActivities, getActivity, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
-import { renderDashboard, renderItem, render404, renderGate } from "./render.js";
+import { renderDashboard, renderList, renderItem, render404, renderGate } from "./render.js";
 
 const repoRoot = defaultRepoRoot();
 const distFile = join(pkgRoot(), "dist", "wiki-stats.json");
@@ -30,31 +32,79 @@ function jsonResult(obj) {
 
 const server = new McpServer({ name: "m1-mcp-app-dashboard", version: "0.2.0" });
 
-// 도구 1: status_dashboard — 6 키 카운트 (spec §3a)
-server.registerTool(
+// --- ext-apps UI 리소스 uri (status_dashboard·status_list 가 _meta.ui.resourceUri 로 가리킨다 = "열림"의 핵심) ---
+const DASHBOARD_URI = "ui://m1-dashboard/dashboard.html"; // ui://<ns>/<app>.html
+const LIST_URI = "ui://m1-dashboard/list.html";
+const APP_VIEW_LABEL = "MCP App (ext-apps · Claude Desktop)";
+
+// 도구 1: status_dashboard — ext-apps **App 도구**. 6 키 카운트 JSON(모델용 content) + _meta.ui →
+// 호스트가 dashboard.html UI 리소스를 iframe 으로 렌더(사람용 시각 대시보드). 게이트 유지. (spec §3a)
+registerAppTool(
+  server,
   "status_dashboard",
   {
     title: "Wiki Status Dashboard",
     description:
-      "이 Loop Engineering 위키의 자기 상태 통계(sprint·activity·skill·concept·source·project 카운트)를 반환한다. 결정론·LLM 0·네트워크 0.",
+      "이 Loop Engineering 위키의 자기 상태 통계(sprint·activity·skill·concept·source·project 카운트)를 반환한다. 결정론·LLM 0·네트워크 0. 호스트는 _meta.ui 의 UI 리소스(시각 대시보드)를 iframe 으로 렌더한다.",
     inputSchema: {},
+    _meta: { ui: { resourceUri: DASHBOARD_URI } },
   },
   async () => (gateOpen() ? jsonResult(computeWikiStats(repoRoot)) : gateError())
 );
 
-// 도구 2: status_list — activities 를 op(event) 별 그룹/정렬 (spec §3b)
-server.registerTool(
+// 도구 2: status_list — ext-apps **App 도구**. activities op별 그룹 JSON + _meta.ui →
+// 호스트가 list.html UI 리소스(op 그룹 표)를 iframe 으로 렌더. 게이트 유지. (spec §3b)
+registerAppTool(
+  server,
   "status_list",
   {
     title: "Activity List (grouped by op)",
     description:
-      "activities 를 op(event: ingest/query/lint/refactor/build/…) 별로 그룹·정렬해 리스트로 반환한다. 각 항목 = {id, timestamp, title}.",
+      "activities 를 op(event: ingest/query/lint/refactor/build/…) 별로 그룹·정렬해 리스트로 반환한다. 각 항목 = {id, timestamp, title}. 호스트는 _meta.ui 의 UI 리소스(op 그룹 표)를 iframe 으로 렌더한다.",
     inputSchema: {},
+    _meta: { ui: { resourceUri: LIST_URI } },
   },
   async () => (gateOpen() ? jsonResult(listActivities(repoRoot)) : gateError())
 );
 
-// 도구 3: status_item — activity .md 1개 drill-down (spec §3c)
+// UI 리소스 ×2 — 핸들러가 위키를 **live 로 읽어 HTML 생성**(데이터 구워넣기 → iframe 이 그대로 렌더).
+// render.js 재사용(itemLinks=false 정적, CSP-safe). 게이트 거짓이면 게이트 HTML(빌드 게이트 일관). (spec §4)
+registerAppResource(
+  server,
+  "Wiki Status Dashboard (UI)",
+  DASHBOARD_URI,
+  { mimeType: RESOURCE_MIME_TYPE },
+  async () => ({
+    contents: [
+      {
+        uri: DASHBOARD_URI,
+        mimeType: RESOURCE_MIME_TYPE,
+        text: gateOpen()
+          ? renderDashboard(repoRoot, { itemLinks: false, viewLabel: APP_VIEW_LABEL })
+          : renderGate(distFile),
+      },
+    ],
+  })
+);
+registerAppResource(
+  server,
+  "Activities by op (UI)",
+  LIST_URI,
+  { mimeType: RESOURCE_MIME_TYPE },
+  async () => ({
+    contents: [
+      {
+        uri: LIST_URI,
+        mimeType: RESOURCE_MIME_TYPE,
+        text: gateOpen()
+          ? renderList(repoRoot, { itemLinks: false, viewLabel: APP_VIEW_LABEL })
+          : renderGate(distFile),
+      },
+    ],
+  })
+);
+
+// 도구 3: status_item — JSON 전용(drill-down — 정적 iframe·navigation 0 환경에 UI 부적합). (spec §3c)
 server.registerTool(
   "status_item",
   {
@@ -110,5 +160,5 @@ if (httpAddr) {
   // (1) stdio MCP 모드(기본)
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("[server] m1-mcp-app-dashboard MCP(stdio) 연결됨. 도구: status_dashboard·status_list·status_item");
+  console.error("[server] m1-mcp-app-dashboard MCP(stdio) 연결됨. App 도구: status_dashboard·status_list(_meta.ui→UI 리소스) · JSON 도구: status_item. UI 리소스 2.");
 }
