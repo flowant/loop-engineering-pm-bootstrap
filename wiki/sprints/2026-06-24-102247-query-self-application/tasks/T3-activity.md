@@ -14,4 +14,6 @@
 - [[index]] Activities 에 새 activity 링크.
 
 ## 상태
-- [ ] 예정.
+- [x] 완료 — [[activities/2026-06-24-104200-query-self-application]] 기록(5W1H + 프롬프트 verbatim 발췌 +
+  응답 요약 + **compounding 1줄**: 이 query 가 외부 소스 0으로 성립 = 이전 루프가 재료를 미리 쌓아둠).
+  [[index]] Activities 등록.

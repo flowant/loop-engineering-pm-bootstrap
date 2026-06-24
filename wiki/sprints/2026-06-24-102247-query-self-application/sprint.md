@@ -56,7 +56,7 @@
 - [x] 계획 — sprint 생성·목표 합의·recall(sprint#3 retro 후보#1·카탈로그·흩어진 매핑·직전 activity) 완료.
 - [x] T1 query+되먹임 — 답 합성 + 새 concept 페이지(성립 4/어긋남 5). 외부 사실 도입 0.
 - [x] T2 배선+spine — 역링크 5 + index·log(query op) + lint(UNRESOLVED 0·inbound 9).
-- [ ] T3 activity — 5W1H.
+- [x] T3 activity — 5W1H + 프롬프트 verbatim + compounding 1줄(외부 소스 0).
 - [ ] T4 retro+evolve — 종합검증 + 진화 판정 → 종료.
 
 ## 로그 (sprint 내부, append-only)
@@ -77,6 +77,10 @@
   누락 = **갭 발견**, retro 보고). **lint**: 실 위키링크 **UNRESOLVED 0**, 새 페이지 **inbound 9**(출처
   5+spine 2+sprint+T1 → orphan 아님). lint 스크립트 1차 오탐 36건(스킬 `<name>/SKILL.md` 규약·README
   플레이스홀더·grep 정규식 예시 `[[^`)을 **정직 식별·제외**(없는 깨진 링크 날조 안 함, §10).
+- [2026-06-24 10:42 KST] **T3 완료(§8 activity)**. [[activities/2026-06-24-104200-query-self-application]]
+  기록 — 5W1H + **사람 프롬프트 verbatim 발췌** + LLM 응답 요약 + **compounding 1줄**(이 query 가
+  외부 소스 **0건**으로 성립 = sprint #1~#3 이 쌓은 5 concept 만으로 답; 한 축만 있었으면 못 던질 질문).
+  [[index]] Activities 등록.
 
 ## 결과
 _(T4 에서 채움)_

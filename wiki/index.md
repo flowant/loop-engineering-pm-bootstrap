@@ -16,6 +16,7 @@
 - [[activities/2026-06-23-221733-ingest-llm-wiki]] — 토대 소스(Karpathy "LLM Wiki") ingest, 지식 4페이지 합성.
 - [[activities/2026-06-23-223559-ingest-building-effective-agents]] — 2번째 소스(Anthropic "Building Effective Agents") ingest, cross-source 강화 7페이지 touch + ingest skill 화.
 - [[activities/2026-06-23-230026-ingest-autonomous-agents]] — 3번째 소스(Lilian Weng "LLM Powered Autonomous Agents") ingest, **ingest-source skill 첫 dogfood**(검증절 8/8 PASS) + touch 7 + 스킬 2곳 fix.
+- [[activities/2026-06-24-104200-query-self-application]] — **query 연산 첫 시연**: 위키 방법론↔Weng 3컴포넌트 자기적용 질문에 §7 query 로 답해 새 합성 페이지 되먹임(외부 소스 0 = compounding 실증). 성립 4/어긋남 5.
 
 ## Skills (공통) — `skills/`
 프로젝트 무관 공통 skill. `.claude/skills` 가 이 폴더를 가리킨다(심볼릭 링크).
