@@ -3,7 +3,7 @@
 // full-document layout** 만 담당(--http full-page 전송용). 클라이언트 App(ui/<app>.js)은 render-html 의
 // fragment 엔트리(renderDashboardHTML·renderListHTML)를 직접 쓴다 = 같은 순수 함수 공유(동치·DRY).
 
-import { computeWikiStats, listActivities, getActivity } from "./wiki-stats.js";
+import { computeWikiStats, listActivities, getActivity, getDoc } from "./wiki-stats.js";
 import { layout, dashboardBody, listBody, itemBody, notFoundBody, gateBody } from "./render-html.js";
 
 // --http GET / : full-page 대시보드(카운트+차트+op 표). itemLinks=true(라우팅 존재).
@@ -20,9 +20,17 @@ export function renderList(repoRoot, { itemLinks = false, viewLabel = "로컬 HT
   return layout("Activities by op", listBody(list, { itemLinks, viewLabel }));
 }
 
-// --http GET /item/<id> : drill-down. 없으면 null(server 가 404).
+// --http GET /item/<id> : activity drill-down. 없으면 null(server 가 404). itemBody 가 md 렌더(#12).
 export function renderItem(repoRoot, id) {
   const a = getActivity(repoRoot, id);
+  if (!a) return null;
+  return layout(a.title, itemBody(a));
+}
+
+// --http GET /doc/<ref> : 일반 위키 문서 뷰어(getDoc — activity stem 또는 wiki ref). #12. 없으면 null(404).
+//   itemBody(appNav 기본 false) → 위키링크 href=/doc/<ref> 로 풀-네비(브라우저 없이 결정론 네비 검증 가능).
+export function renderDoc(repoRoot, ref) {
+  const a = getDoc(repoRoot, ref);
   if (!a) return null;
   return layout(a.title, itemBody(a));
 }

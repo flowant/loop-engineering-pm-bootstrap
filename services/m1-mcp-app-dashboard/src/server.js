@@ -11,8 +11,8 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
-import { computeWikiStats, listActivities, getActivity, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
-import { renderDashboard, renderItem, render404, renderGate } from "./render.js";
+import { computeWikiStats, listActivities, getDoc, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
+import { renderDashboard, renderItem, renderDoc, render404, renderGate } from "./render.js";
 
 const repoRoot = defaultRepoRoot();
 const distDir = join(pkgRoot(), "dist");
@@ -98,20 +98,21 @@ registerAppResource(
   })
 );
 
-// 도구 3: status_item — JSON 전용(drill-down — 정적 iframe·navigation 0 환경에 UI 부적합). (spec §3c)
+// 도구 3: status_item — JSON 전용(drill-down 뷰어가 소비). #12: activity stem 뿐 아니라 **wiki ref**
+// (concepts/x·skills/y·index·projects/.../README 등)도 해석(getDoc) = 뷰어의 [[ref]] 앱 내 네비 백엔드. (spec §3c)
 server.registerTool(
   "status_item",
   {
-    title: "Activity Item (drill-down)",
+    title: "Wiki Doc Item (drill-down)",
     description:
-      "activity .md 1개의 파싱 meta(title·op·timestamp·related links)와 본문(raw markdown)을 반환한다. id = activity 파일명 stem.",
-    inputSchema: { id: z.string().describe("activity 파일명 stem (예: 2026-06-24-172006-build-m1-mcp-dashboard)") },
+      "위키 md 문서 1개의 파싱 meta(title·op/kind·timestamp·related links)와 본문(raw markdown)을 반환한다. id = activity 파일명 stem **또는** wiki ref(예: 'concepts/wiki-operations', 'skills/build-mcp-tool', 'index'). 뷰어의 [[ref]] 네비가 이 도구를 재호출한다.",
+    inputSchema: { id: z.string().describe("activity stem 또는 wiki ref (예: 2026-06-24-...-build / concepts/wiki-operations / index)") },
   },
   async ({ id }) => {
     if (!gateOpen()) return gateError();
-    const item = getActivity(repoRoot, id);
+    const item = getDoc(repoRoot, id);
     if (!item) {
-      return { isError: true, content: [{ type: "text", text: `activity 없음/잘못된 id: ${id}` }] };
+      return { isError: true, content: [{ type: "text", text: `위키 문서 없음/잘못된 ref: ${id}` }] };
     }
     return jsonResult(item);
   }
@@ -141,6 +142,12 @@ if (httpAddr) {
     if (m) {
       const html = renderItem(repoRoot, decodeURIComponent(m[1]));
       return html ? send(200, html) : send(404, render404(m[1]));
+    }
+    // #12 /doc/<ref> — 일반 위키 문서 뷰어(getDoc). [[ref]] 네비를 브라우저 없이 결정론 검증(smoke B).
+    const d = url.pathname.match(/^\/doc\/(.+)$/);
+    if (d) {
+      const html = renderDoc(repoRoot, decodeURIComponent(d[1]));
+      return html ? send(200, html) : send(404, render404(d[1]));
     }
     return send(404, render404(url.pathname));
   });

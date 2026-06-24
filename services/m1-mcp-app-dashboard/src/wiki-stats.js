@@ -3,7 +3,7 @@
 // (자기참조: 이 위키가 자기 상태를 노출 = m1 이 ponderloft 를 노출한 것의 미니어처.)
 
 import { readdirSync, existsSync, statSync, readFileSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import { join, dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // --- 경로 헬퍼 (cwd 무관 — 파일 위치 기준) ---
@@ -161,6 +161,55 @@ export function getActivity(repoRoot = defaultRepoRoot(), id = "") {
     timestamp: timestampOf(id),
     op: deriveOp(id, body),
     title: titleOf(body, id),
+    related: relatedLinks(body),
+    bytes: Buffer.byteLength(body, "utf8"),
+    body,
+  };
+}
+
+// ── #12: 위키 문서 일반 해석(뷰어 [[ref]] 네비) — read-only·path-safe. 기존 함수는 불변(추가만). ──
+// ref 의 top 세그먼트 → 종류(칩 표시용).
+const KIND_BY_TOP = { activities: "activity", concepts: "concept", skills: "skill", sources: "source", projects: "project", sprints: "sprint" };
+
+// ref(위키링크 경로·확장자 없이) → wiki/ 내 절대 md 경로 또는 null.
+//   규칙: activity stem → activities/<stem>.md(하위호환) · 그 외 → <ref>.md → <ref>/SKILL.md →
+//   <ref>/README.md → <ref>/sprint.md 순. path-traversal 차단(.. / 절대경로 / 위키 밖 거부).
+export function resolveDoc(repoRoot = defaultRepoRoot(), ref = "") {
+  if (typeof ref !== "string") return null;
+  const r = ref.trim().replace(/^\[\[/, "").replace(/\]\]$/, "").replace(/^\/+|\/+$/g, "").replace(/\.md$/i, "");
+  if (!r || r.includes("..") || r.includes("\0") || ref.startsWith("/")) return null;
+  if (!/^[A-Za-z0-9._/-]+$/.test(r)) return null; // 안전 문자만(traversal·특수문자 차단)
+  const wiki = resolve(join(repoRoot, "wiki"));
+  const candidates = [];
+  if (ACT_ID_RE.test(r)) candidates.push(join(wiki, "activities", `${r}.md`));
+  candidates.push(join(wiki, `${r}.md`), join(wiki, r, "SKILL.md"), join(wiki, r, "README.md"), join(wiki, r, "sprint.md"));
+  for (const c of candidates) {
+    const rp = resolve(c);
+    if (rp !== wiki && !rp.startsWith(wiki + sep)) continue; // wiki/ 밖이면 거부
+    if (existsSync(rp) && statSync(rp).isFile()) return rp;
+  }
+  return null;
+}
+
+// getDoc: ref(activity stem 또는 wiki ref) → 문서 1개. 없으면 null. (LLM 0·네트워크 0·읽기만 — 불변 유지.)
+export function getDoc(repoRoot = defaultRepoRoot(), ref = "") {
+  const r0 = typeof ref === "string" ? ref.trim().replace(/^\[\[/, "").replace(/\]\]$/, "").replace(/\.md$/i, "").replace(/^\/+|\/+$/g, "") : "";
+  if (ACT_ID_RE.test(r0)) {
+    const a = getActivity(repoRoot, r0); // 하위호환 — 동일 필드(smoke A 동치 유지)
+    return a ? { ...a, ref: r0, kind: "activity" } : null;
+  }
+  const file = resolveDoc(repoRoot, ref);
+  if (!file) return null;
+  const body = readFileSync(file, "utf8");
+  const top = r0.split("/")[0];
+  const kind = KIND_BY_TOP[top] || (r0 === "index" ? "index" : "doc");
+  return {
+    id: r0,
+    ref: r0,
+    kind,
+    timestamp: timestampOf(r0), // 비-activity 면 ""
+    op: kind === "activity" ? deriveOp(r0, body) : kind, // 칩에 종류 표시
+    title: titleOf(body, r0),
     related: relatedLinks(body),
     bytes: Buffer.byteLength(body, "utf8"),
     body,

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { computeWikiStats, listActivities, getActivity, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
+import { computeWikiStats, listActivities, getActivity, getDoc, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
 import { renderMarkdown } from "../src/md-render.js";
 import { mermaidToSvg } from "../src/mermaid-svg.js";
 
@@ -41,9 +41,10 @@ function opCountMap(list) {
 const transport = new StdioClientTransport({ command: process.execPath, args: [serverPath] });
 const client = new Client({ name: "smoke", version: "0.2.0" });
 
-let toolsResult, dashRes, listRes, itemRes, badItemRes, connectErr;
+let toolsResult, dashRes, listRes, itemRes, badItemRes, docRes, badDocRes, connectErr;
 let resourcesResult, dashReadRes, listReadRes;
 let firstId = null;
+const DOC_REF = "concepts/wiki-operations"; // #12: activity 아닌 wiki ref(mermaid 샘플 보유) — 일반화·네비 검증
 try {
   await client.connect(transport);
   toolsResult = await client.listTools();
@@ -57,6 +58,9 @@ try {
   } catch { /* 아래 check 가 잡음 */ }
   if (firstId) itemRes = await client.callTool({ name: "status_item", arguments: { id: firstId } });
   badItemRes = await client.callTool({ name: "status_item", arguments: { id: "9999-99-99-999999-nope" } });
+  // #12 A6: status_item 일반화 — wiki ref(activity 아님)도 해석
+  docRes = await client.callTool({ name: "status_item", arguments: { id: DOC_REF } });
+  badDocRes = await client.callTool({ name: "status_item", arguments: { id: "concepts/does-not-exist" } });
   // C 부(ext-apps): UI 리소스 열거 + read
   resourcesResult = await client.listResources();
   dashReadRes = await client.readResource({ uri: "ui://m1-dashboard/dashboard.html" });
@@ -100,7 +104,15 @@ check("A: status_item(유효 id) id 일치·title·body", item && item.id === fi
 check("A: status_item 동치(== getActivity)", item && freshItem && item.id === freshItem.id && item.bytes === freshItem.bytes, item && freshItem ? `bytes ${item.bytes}==${freshItem.bytes}` : "");
 check("A: status_item(없는 id) → isError(negative)", badItemRes && badItemRes.isError === true, badItemRes ? `isError=${badItemRes.isError}` : "(none)");
 
-// A6. 빌드 게이트 — 산출물 존재
+// A6. status_item 일반화(#12) — wiki ref(activity 아님) drill-down + 동치(== getDoc) + bogus ref negative
+let doc = null;
+try { doc = JSON.parse(docRes?.content?.[0]?.text || ""); } catch { /* */ }
+const freshDoc = getDoc(repoRoot, DOC_REF);
+check("A: status_item(wiki ref) body 반환 + kind", doc && doc.ref === DOC_REF && doc.body && doc.body.length > 0, doc ? `ref=${doc.ref} kind=${doc.kind} bodyLen=${doc.body?.length}` : "(none)");
+check("A: status_item(wiki ref) 동치(== getDoc)", doc && freshDoc && doc.bytes === freshDoc.bytes && doc.title === freshDoc.title, doc && freshDoc ? `bytes ${doc.bytes}==${freshDoc.bytes}` : "");
+check("A: status_item(없는 ref) → isError(negative)", badDocRes && badDocRes.isError === true, badDocRes ? `isError=${badDocRes.isError}` : "(none)");
+
+// A7. 빌드 게이트 — 산출물 존재
 check("A: 빌드 산출물 dist/wiki-stats.json 존재", existsSync(distFile), distFile);
 
 // ====================== C. ext-apps MCP App (번들 클라이언트 App UI 리소스) ======================
@@ -199,6 +211,15 @@ try {
     // GET /item/<bogus> → 404
     const rb = await fetch(`${base}item/9999-99-99-999999-nope`);
     check("B: GET /item/<bogus> → 404", rb.status === 404, `status=${rb.status}`);
+
+    // #12 (5) GET /doc/<ref> — 일반 위키 문서 뷰어(getDoc) + mermaid SVG 실렌더(브라우저 없이 결정론).
+    const rd = await fetch(`${base}doc/${encodeURIComponent("concepts/wiki-operations")}`);
+    const db = await rd.text();
+    check("B: GET /doc/<concept ref> → 200", rd.status === 200, `status=${rd.status}`);
+    check("B: GET /doc 본문 md 렌더 + mermaid <svg", db.includes('class="md-body"') && db.includes("<svg") && db.includes('class="mermaid"'), `mdBody=${db.includes('class="md-body"')} svg=${db.includes("<svg")}`);
+    check("B: GET /doc 위키링크 네비(data-wikilink·href=/doc/)", db.includes("data-wikilink") && db.includes('href="/doc/'), `wl=${db.includes("data-wikilink")}`);
+    const rdb = await fetch(`${base}doc/${encodeURIComponent("concepts/does-not-exist")}`);
+    check("B: GET /doc/<bogus> → 404", rdb.status === 404, `status=${rdb.status}`);
   }
 } catch (e) {
   check("B: HTTP 뷰 검증", false, e.message);
