@@ -9,7 +9,7 @@
   cross-source → index/log → activity), 비-verbatim·정직·cross-update 규칙 포함.
 - §2.4 배선 검증: `.claude/skills → wiki/skills` 심볼릭 링크가 이 새 skill 을 노출하는지 확인
   (이미 wiki/skills 를 가리킴 → 실파일만 두면 발견됨).
-- [[index]] Skills 섹션 "(아직 없음)" → 실제 skill 로 갱신. [[log]] 에 `skill` 한 줄.
+- [[index]] Skills 섹션 "(아직 없음)" → 실제 skill 로 갱신. log 에 `skill` 한 줄.
 
 ## 검증 (PASS 조건)
 - [ ] SKILL.md 4필수 절 모두(특히 검증절 PASS/FAIL).

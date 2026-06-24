@@ -1,7 +1,7 @@
 # Activity — 3번째 소스 ingest (Lilian Weng "LLM Powered Autonomous Agents") · 스킬 dogfood
 
 > 단일 활동 타임라인 1파일. 5W1H + 결과. 사람 프롬프트 = **verbatim**, LLM 응답 = 짧은 요약(§8).
-> 소속 sprint: [[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]] · 카탈로그 [[index]] · 로그 [[log]]
+> 소속 sprint: [[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]] · 카탈로그 [[index]]
 
 ## When
 2026-06-23 22:49–23:0x KST (sprint #3, scope-driven 1세션).

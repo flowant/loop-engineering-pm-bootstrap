@@ -12,4 +12,4 @@
 
 ## 검증 (PASS 조건)
 - [ ] 종합검증·touch 추세·dogfood 평가·진화 판정 근거가 sprint.md 회고 절에 기록.
-- [ ] [[log]] 에 retro 한 줄 append.
+- [ ] log 에 retro 한 줄 append.

@@ -2,13 +2,15 @@
 
 > 이 위키의 **내용 카탈로그**(content-oriented). 모든 페이지를 카테고리별로 링크 +
 > 한 줄 요약으로 모은다. 쿼리/recall 시 **여기를 먼저 읽고** 관련 페이지로 들어간다.
-> 규약 정본은 루트 `../CLAUDE.md`(schema). 시간순 기록은 [[log]].
+> 규약 정본은 루트 `../CLAUDE.md`(schema). 시간순 기록은 `activities/` 타임라인(아래 Spine — log.md 폐지 §7).
 >
 > 유지: 페이지를 새로 만들거나 의미가 바뀌면 이 index 를 갱신한다(누락 = lint 대상).
 
 ## Spine
-- [[index]] — 이 파일. 위키 전체 내용 카탈로그.
-- [[log]] — append-only 시간순 운영 로그(ingest·sprint·retro·lint).
+- [[index]] — 이 파일. 위키 전체 내용 카탈로그(**내용 축**).
+- **시간 축 = `activities/` 타임라인** — 별도 `log.md` 없음(sprint #7 에서 폐지·흡수). 파일명이 곧
+  타임스탬프 → 시간순 스캔 `ls -1d wiki/activities/*.md wiki/sprints/*/ | sort`. intra-sprint 프로세스 op 은
+  소속 sprint.md `## 로그` 절. (정본 §8)
 
 ## Activities — 단일 활동 타임라인 (`activities/`)
 공통 + 모든 프로젝트 활동이 한 흐름. 파일명 `YYYY-MM-DD-HHMMSS-<slug>.md`.

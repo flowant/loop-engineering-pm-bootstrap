@@ -1,7 +1,7 @@
 # Activity — query 연산 첫 시연 (위키 방법론 ↔ Weng 3컴포넌트 자기적용)
 
 > 단일 활동 타임라인 1파일. 5W1H + 결과. 사람 프롬프트 = **verbatim**, LLM 응답 = 짧은 요약(§8).
-> 소속 sprint: [[sprints/2026-06-24-102247-query-self-application/sprint]] · 카탈로그 [[index]] · 로그 [[log]]
+> 소속 sprint: [[sprints/2026-06-24-102247-query-self-application/sprint]] · 카탈로그 [[index]]
 
 ## When
 2026-06-24 10:22–10:4x KST (sprint #4, scope-driven 1세션).
@@ -19,7 +19,7 @@ sprint #1~#3 은 전부 **ingest** 였다 — 매뉴얼 §7 의 3 연산(ingest/
 > 지금까지 ingest 만 3회 했다. 매뉴얼 §7 의 3 연산(ingest/query/lint) 중 **query 가 아직 미시연**이다. 이번엔 query 를 매뉴얼대로 처음 돌린다.
 > …
 > 3. **두 축을 가로지르는 의미 있는 질문**을 던진다. … 추천 질문: **"이 위키 방법론 자체를 Weng 의 자율 에이전트 3컴포넌트(planning·memory·tool-use)로 자기적용하면 무엇에 대응하나? 위키=장기 memory, sprint=planning, 스킬/ACI=tool-use 인가? 이 매핑이 성립하는 곳과 어긋나는 곳은?"** — 위키에 쌓인 내용으로 답할 수 있고, 답이 위키를 더 똑똑하게 만드는 질문.
-> 4. **매뉴얼 §7 query 절차대로 답한다**: [[index]] 를 먼저 읽고 → 관련 페이지로 들어가 → **인용과 함께 합성**. 채팅에만 답하고 끝내지 말고, **좋은 답을 새 위키 페이지로 되먹인다** … 되먹인 페이지는 출처 페이지들과 상호 링크하고 [[index]]·[[log]] 갱신.
+> 4. **매뉴얼 §7 query 절차대로 답한다**: [[index]] 를 먼저 읽고 → 관련 페이지로 들어가 → **인용과 함께 합성**. 채팅에만 답하고 끝내지 말고, **좋은 답을 새 위키 페이지로 되먹인다** … 되먹인 페이지는 출처 페이지들과 상호 링크하고 [[index]]·log 갱신.
 > …
 > 7. **진화(§6-5) 정직 판정** — query 는 이번이 **1회차**라 skill 생성 트리거(같은 성격 2회+)는 정직하게 **미충족**일 것이다. 없는 진화를 지어내지 말 것. 단 retro 다음 후보에 "2번째 query 시 query-skill 후보(§6-5 트리거)"를 남겨라.
 > [정직 규율: 무엇이든 기록(no-op·실패 포함), query 답이 위키 근거가 약하면 약하다고·매핑이 어긋나면 어긋난다고 정직히, 억지로 깔끔한 답 날조 금지. 추정은 추정으로.]
@@ -29,7 +29,7 @@ sprint #1~#3 은 전부 **ingest** 였다 — 매뉴얼 §7 의 3 연산(ingest/
 1. **먼저 sprint #4 생성**(§6) → recall: sprint#3 retro 후보#1(=이번 목표)·[[index]] 카탈로그 5 concept·
    **이미 흩어진 매핑 조각**([[concepts/agent-components]]·[[concepts/effective-agents]] "이 레포에서" 절) 회수.
 2. **query(§7)**: [[index]]→관련 5 concept 정독 → 인용 합성 → 새 페이지 [[concepts/loop-engineering-as-autonomous-agent]] **되먹임**.
-3. 되먹임 배선: 출처 5 concept 역링크 + [[index]]·[[log]](query op 첫 등장) + lint(UNRESOLVED 0·inbound 9).
+3. 되먹임 배선: 출처 5 concept 역링크 + [[index]]·log(query op 첫 등장) + lint(UNRESOLVED 0·inbound 9).
 4. activity(이 파일)·retro·진화 판정.
 
 ## 결과

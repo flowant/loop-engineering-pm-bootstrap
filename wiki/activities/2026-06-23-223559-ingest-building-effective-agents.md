@@ -2,7 +2,7 @@
 
 > activity #3 · op: ingest · 시각: 2026-06-23 22:24~22:36 KST · 완료 시점 기록
 > sprint: [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] (범위=공통)
-> 직전: [[activities/2026-06-23-221733-ingest-llm-wiki]] · 카탈로그: [[index]] · [[log]]
+> 직전: [[activities/2026-06-23-221733-ingest-llm-wiki]] · 카탈로그: [[index]]
 
 ## 5W1H
 - **Who**: 사용자(flowant@gmail.com) 지시 + LLM 에이전트(Claude Opus 4.8) 실행.
@@ -28,7 +28,7 @@
 4. **T3 concept page**: 신규 hub [[concepts/effective-agents]] + Loop Engineering 매핑 절. (`1a6e5e8`)
 5. **T4 cross-source(헤드라인)**: [[concepts/llm-maintained-wiki]]·[[concepts/wiki-operations]]·
    [[concepts/wiki-three-layers]] 강화(모순 0). (`fc644e4`)
-6. **T5 spine**: [[index]](2축 재구성)·[[log]] 갱신 + 선제 lint PASS. (`27c1e3e`)
+6. **T5 spine**: [[index]](2축 재구성)·log 갱신 + 선제 lint PASS. (`27c1e3e`)
 7. **기록**: 이 activity (T6).
 8. **회고·진화**: retro(T7) + ingest-source skill 생성(T8, 2회차 충족).
 

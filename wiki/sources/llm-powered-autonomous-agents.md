@@ -2,7 +2,7 @@
 
 > **source-oriented 요약 페이지.** 원본은 외부 웹(아래 URL). raw/ 아카이브는 **비-verbatim**
 > (WebFetch 모델 추출 요약) — `../../raw/llm-powered-autonomous-agents.md` 상단 배너 참조.
-> 개념 단위 합성은 concept 페이지로 분리. 카탈로그=[[index]], 시간순=[[log]].
+> 개념 단위 합성은 concept 페이지로 분리. 카탈로그=[[index]], 시간순=activities 타임라인.
 
 ## Provenance
 - **제목**: LLM Powered Autonomous Agents

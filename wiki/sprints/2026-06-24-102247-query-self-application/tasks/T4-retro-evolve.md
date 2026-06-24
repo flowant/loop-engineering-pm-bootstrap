@@ -10,7 +10,7 @@
 4. **진화(§6-5) 정직 판정**: query 는 **이번이 1회차** → "같은 성격 2회+" skill 트리거 **미충족**.
    없는 진화를 지어내지 않는다(§10). 단 **다음 후보에 "2번째 query 시 query-skill 후보" 씨앗**을 남긴다.
 5. **다음 sprint 후보** 갱신(compounding 씨앗).
-6. sprint.md 결과·회고 절 채우고 [[log]] 에 retro append → **종료**.
+6. sprint.md 결과·회고 절 채우고 log 에 retro append → **종료**.
 
 ## 검증 (PASS 조건)
 - 종합검증이 "됐/안 됐"을 둘 다 기록(정직).

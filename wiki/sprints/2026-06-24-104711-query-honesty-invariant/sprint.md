@@ -3,7 +3,7 @@
 > sprint #5 · 범위: **공통**(프로젝트 무관 메타-질문) · op: sprint · **데모 아크(5-sprint)의 캡스톤**
 > 위치: `wiki/sprints/2026-06-24-104711-query-honesty-invariant/` · 시작: 2026-06-24 10:47 KST
 > schema=`../../../CLAUDE.md` · 정본=`../../../MANUAL.ko.md`
-> 관련: [[index]] · [[log]] · 직전 activity=[[activities/2026-06-24-104200-query-self-application]] · 이전 sprint=[[sprints/2026-06-24-102247-query-self-application/sprint]]
+> 관련: [[index]] · 직전 activity=[[activities/2026-06-24-104200-query-self-application]] · 이전 sprint=[[sprints/2026-06-24-102247-query-self-application/sprint]]
 > **연산: query (이번이 2번째 시연)** — #4 가 query 1회차였고, 이번이 2회차 → §6-5 스킬 트리거 판정 대상.
 
 ## 목표 (사용자 합의)
@@ -23,7 +23,7 @@
    않는다(§10 정직 판단).
 
 ## 종료조건 (scope-driven)
-질문이 [[index]]→관련 페이지 인용으로 합성되고 + 답이 새 concept 페이지로 되먹여져 [[index]]/[[log]] 에서
+질문이 [[index]]→관련 페이지 인용으로 합성되고 + 답이 새 concept 페이지로 되먹여져 [[index]]/log 에서
 도달 가능 + 출처 역링크 + activity(5W1H·프롬프트 verbatim) + **query 스킬 §6-5 판정(만들면 4절 구비·배선
 검증 / 안 만들면 정직한 이유)** + **캡스톤 retro(이번 + 5-스프린트 아크 전체 회고)**가 기록되면 종료. 기간 무관.
 
@@ -49,7 +49,7 @@
 
 ## task 인덱스 (1M 컨텍스트 분할 — 합성 단일 컨텍스트 충분, fanout 불필요)
 - [[sprints/2026-06-24-104711-query-honesty-invariant/tasks/T1-query-synthesize]] — §7: [[index]]→근거 페이지 정독 → 인용 합성 → **새 페이지 [[concepts/honesty-invariant]] 되먹임**(일치/어긋남/고유 정직 채점)
-- [[sprints/2026-06-24-104711-query-honesty-invariant/tasks/T2-backlink-spine]] — 되먹임 배선: 출처 역링크 + [[index]]·[[log]](query op) 갱신 + lint(resolve·orphan)
+- [[sprints/2026-06-24-104711-query-honesty-invariant/tasks/T2-backlink-spine]] — 되먹임 배선: 출처 역링크 + [[index]]·log(query op) 갱신 + lint(resolve·orphan)
 - [[sprints/2026-06-24-104711-query-honesty-invariant/tasks/T3-activity]] — §8: activity(5W1H·프롬프트 verbatim·compounding 1줄)
 - [[sprints/2026-06-24-104711-query-honesty-invariant/tasks/T4-query-skill]] — **§6-5 진화 헤드라인**: query 2회차 → 스킬 탄생 정직 판정 → (충족 시) `skills/<name>/SKILL.md` 생성 + 배선 검증
 - [[sprints/2026-06-24-104711-query-honesty-invariant/tasks/T5-retro-arc]] — §6-4 회고(이번 종합검증) + **5-스프린트 아크 캡스톤 회고**(스킬 진화 아크 결론) → 종료
@@ -71,7 +71,7 @@
   청중) / Simplicity ✗약함. 질문이 안 댄 더 강한 짝 발굴=자율루프 **ground-truth**. **고유 조항**="'없음'도
   유효한 결과"(양쪽 문헌 선례 없음). 결론: 정직=영속-기억 아키텍처의 인식론적 load-bearing 기반. #4 와 다른 축.
 - [2026-06-24 10:58 KST] **T2 완료(되먹임 배선+spine+lint)**. 출처 5 concept 역링크(교차참조 노트+관련
-  링크 양방향) + [[index]](축 A×B 교차 카테고리에 #5·Sprints 등록) + [[log]](sprint+query op append).
+  링크 양방향) + [[index]](축 A×B 교차 카테고리에 #5·Sprints 등록) + log(sprint+query op append).
   **lint**: 실 위키링크 UNRESOLVED **0** / 새 페이지 inbound **10**(orphan 아님). 오탐 1건 `[[concepts/...]]`
   (#4 retro 표 산문 placeholder, 내 변경 아님) §10 대로 근거 남겨 제외. 스킬 링크는 T4(탄생 시) 배선.
 - [2026-06-24 11:02 KST] **T3 완료(§8 activity)**. [[activities/2026-06-24-110200-query-honesty-invariant]]
@@ -88,7 +88,7 @@
   종합검증(됐 (a)query·(b)진화 / 안 한 것 = lint 정식·query dogfood·schema §8 정직 기록), 절차 4단계 표 PASS,
   근거성(외부 사실 0·질문 영합 회피), lint(UNRESOLVED 0·inbound 10/4). **아크 캡스톤**: 같은 §6-5 규칙이
   ingest·query 두 연산에서 동일 곡선(1회차 미생성→2회차 탄생→dogfood/fix)을 재현 = 스킬 진화가 규칙의
-  재현 가능한 산물. 다음 후보 5(1=query 스킬 dogfood). [[log]] retro append. **sprint #5 종료.**
+  재현 가능한 산물. 다음 후보 5(1=query 스킬 dogfood). log retro append. **sprint #5 종료.**
 
 ## 결과
 **목표 달성 ✅✅** — (a) 매뉴얼 §7 **query 를 2번째로 시연**(#4 와 다른 인식론 축) + (b) **query 스킬 탄생**
@@ -98,7 +98,7 @@
 - query 답: 세 후보 채점(Reflexion △부분 / Transparency ✅강함·이중 청중 / Simplicity ✗약함) + 질문이 안 댄
   더 강한 짝 발굴(자율루프 ground-truth) + 고유 조항 1("'없음'도 유효한 결과") + 결론(정직=영속-기억
   아키텍처의 인식론적 load-bearing 기반).
-- 되먹임 배선: 출처 5 concept 역링크 + [[index]](교차 카테고리·Skills·Sprints·Activities) + [[log]](sprint·query·skill op).
+- 되먹임 배선: 출처 5 concept 역링크 + [[index]](교차 카테고리·Skills·Sprints·Activities) + log(sprint·query·skill op).
 - 기록: [[activities/2026-06-24-110200-query-honesty-invariant]] (5W1H·프롬프트 verbatim·compounding=메타-루프).
 - 진화: query 2회차 → **[[skills/query-synthesize]] 생성**(배선 검증 OK). 누적 = source 3·concept 7·skill 2·sprint 5.
 - lint: 실 위키링크 UNRESOLVED 0 · 새 페이지 inbound 10 · 새 스킬 inbound 4 (orphan 0).

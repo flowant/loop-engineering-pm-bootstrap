@@ -3,15 +3,15 @@
 > sprint #1 · 범위: **공통**(프로젝트 무관 토대 소스) · op: sprint
 > 위치: `wiki/sprints/2026-06-23-221111-ingest-llm-wiki/` · 시작: 2026-06-23 22:11 KST
 > schema=`../../../CLAUDE.md` · 정본=`../../../MANUAL.ko.md`
-> 관련: [[index]] · [[log]] · 직전=[[activities/2026-06-23-203734-bootstrap]]
+> 관련: [[index]] · 직전=[[activities/2026-06-23-203734-bootstrap]]
 
 ## 목표 (사용자 합의)
 부트스트랩에서 `raw/` 에 아카이브된 토대 소스 **`raw/llm-wiki-karpathy.md`**
 (Andrej Karpathy, "LLM Wiki" gist)를 위키에 **ingest** 한다. CLAUDE.md §7 ingest
 워크플로 그대로: 읽기 → 지식 페이지(요약/개념) 작성 → 관련 페이지 갱신 →
-[[index]] 등록 → [[log]] 에 `ingest` 한 줄.
+[[index]] 등록 → log 에 `ingest` 한 줄.
 
-**종료조건(scope-driven)**: 소스의 핵심이 위키 페이지로 합성되어 [[index]]·[[log]]
+**종료조건(scope-driven)**: 소스의 핵심이 위키 페이지로 합성되어 [[index]]·log
 에서 도달 가능하고, activity(5W1H)와 retro 가 기록되면 종료. 기간 무관.
 
 ## 맥락 / recall
@@ -28,7 +28,7 @@
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T1-read-extract]] — 소스 정독 + 핵심 추출 (recall 포함)
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T2-source-page]] — `sources/llm-wiki-karpathy.md` 작성
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T3-concept-pages]] — `concepts/` 개념 페이지 작성
-- [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T4-spine-update]] — [[index]]·[[log]] 갱신 (ingest 이벤트)
+- [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T4-spine-update]] — [[index]]·log 갱신 (ingest 이벤트)
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T5-activity]] — activity(5W1H) 기록
 - [[sprints/2026-06-23-221111-ingest-llm-wiki/tasks/T6-retro]] — 회고·검증·sprint 종료
 
@@ -53,7 +53,7 @@
 **목표 달성 ✅** — `raw/llm-wiki-karpathy.md` 를 §7 ingest 워크플로대로 위키에 합성 완료.
 - 산출: 지식 4페이지 — [[sources/llm-wiki-karpathy]] + [[concepts/llm-maintained-wiki]]·
   [[concepts/wiki-three-layers]]·[[concepts/wiki-operations]].
-- spine: [[index]] Concepts/Sources/Sprints/Activities 갱신, [[log]] sprint·ingest·task 기록.
+- spine: [[index]] Concepts/Sources/Sprints/Activities 갱신, log sprint·ingest·task 기록.
 - 기록: [[activities/2026-06-23-221733-ingest-llm-wiki]] (5W1H, 프롬프트 verbatim).
 - 커밋 7개(계획→source→concept→spine→activity→retro)로 단계 분리.
 

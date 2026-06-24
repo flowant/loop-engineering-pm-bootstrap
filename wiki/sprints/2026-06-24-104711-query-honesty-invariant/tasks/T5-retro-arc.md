@@ -11,7 +11,7 @@
    **한 문단**으로 — 스킬 0(#1) → ingest-source 탄생(#2) → dogfood+v2 fix(#3) → query 1회차 미생성(#4) →
    query 스킬 탄생 판정(#5). compounding 누적 증거(각 sprint 의 recall 이 이전 산출을 끌어와 다음을 예약).
 4. **lint 결과**·**다음 후보**(아크 이후) 기록.
-5. sprint.md 결과·회고 절 채우고 [[log]] retro append → **종료**.
+5. sprint.md 결과·회고 절 채우고 log retro append → **종료**.
 
 ## 검증 (PASS 조건)
 - 종합검증이 됐/안 됐 둘 다 기록(정직).
@@ -25,4 +25,4 @@
   진화 판정 = **충족 → [[skills/query-synthesize]] 생성**(T4 와 일치). **★ 5-스프린트 아크 캡스톤 문단**:
   스킬0(#1)→ingest-source 탄생(#2)→dogfood/v2 fix(#3)→query 1회차 미생성(#4)→query-synthesize 탄생(#5) =
   같은 §6-5 규칙이 두 연산에서 같은 곡선을 재현. compounding 누적 증거(recall 연쇄·query 외부소스 0).
-  다음 후보 5(1=query 스킬 dogfood 최우선). [[log]] retro append. → **sprint #5 종료 = 데모 아크 종료.**
+  다음 후보 5(1=query 스킬 dogfood 최우선). log retro append. → **sprint #5 종료 = 데모 아크 종료.**

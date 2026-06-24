@@ -31,7 +31,7 @@ description: 외부/내부 소스 1건을 Loop Engineering 위키에 ingest 한�
 - `<sources>/<slug>.md` — source 요약 페이지(진입점).
 - `<concepts>/<name>.md` — concept 페이지 1개 이상(소스의 핵심 개념 합성).
 - **기존 관련 페이지 cross-update** — 새 소스가 강화/모순/링크하는 기존 concept 갱신.
-- `[[index]]` 갱신(카테고리별 링크+한 줄) + `[[log]]` 에 `ingest` 한 줄.
+- `[[index]]` 갱신(카테고리별 링크+한 줄) + activity(§8) + 소속 sprint.md `## 로그` 절에 `ingest` 기록.
 
 ## 절차
 1. **(sprint 컨텍스트 확인)** sprint 밖이면 §6 대로 sprint 부터. **recall**: 직전 ingest activity +
@@ -56,9 +56,9 @@ description: 외부/내부 소스 1건을 Loop Engineering 위키에 ingest 한�
    - **touch 수 측정(v2, compounding 증거)**: 이 소스가 건드린 페이지를 집계한다 —
      **신규 N + cross-update M + spine 2 = 총 touch**. (예: #2·#3 = 신규 2 + cross-update 3 + spine 2 = 7.)
      touch 는 위키 *크기*가 아니라 **새 소스와 기존 위키의 주제 중첩**으로 결정되므로 단조증가를 기대하지 말 것.
-     이 수치를 7번 spine 갱신의 `[[log]]` 한 줄 + sprint 결과/retro 에 기록(매 ingest 가 추세 데이터를 남김).
-7. **spine 갱신** — `[[index]]` 에 신규/의미변경 페이지 등록(카테고리별), `[[log]]` 에
-   `## [YYYY-MM-DD HH:MM KST] ingest | <소스명> → <요약>` append (**요약에 6번의 touch 수 포함**, v2).
+     이 수치를 7번 spine 갱신 시 activity + sprint.md 로그 절·결과/retro 에 기록(매 ingest 가 추세 데이터를 남김).
+7. **spine 갱신** — `[[index]]` 에 신규/의미변경 페이지 등록(카테고리별). 시간순 기록 = activity(§8, ingest 헤드라인)
+   + 소속 sprint.md `## 로그` 절에 `ingest | <소스명> → <요약>`(**요약에 6번의 touch 수 포함**, v2). (별도 log.md 없음 — §7.)
 8. **(sprint 루프 잔여)** activity(5W1H, 사람 프롬프트 verbatim) 기록 → retro → 진화 판정.
 9. **단계별 git commit**(무엇·왜·before/after) — 의미 단계마다 분리(narration).
 
@@ -67,15 +67,15 @@ description: 외부/내부 소스 1건을 Loop Engineering 위키에 ingest 한�
 
 | # | 점검 | PASS | FAIL |
 |---|---|---|---|
-| 1 | 도달성 | 새 source·concept 가 `[[index]]`·`[[log]]` 에서 도달 가능 | index 또는 log 미갱신 |
+| 1 | 도달성 | 새 source·concept 가 `[[index]]` 에서 도달 가능 + activity·sprint.md 로그 절에 기록 | index 미갱신 또는 시간축 기록 누락 |
 | 2 | 합성 | concept 페이지 ≥1 이 소스 핵심을 합성(요약 복붙 아님) | source 요약만 있고 개념 합성 없음 |
 | 3 | cross-update | **주제가 겹치는** 기존 concept 는 전부 갱신 + **무관한 것은 정직 skip** **또는** "대상 없음(N회차)" 정직 기록 (v2) | **주제 관련** 페이지인데 갱신 누락 **또는** 주제 무관한데 억지 갱신(날조) |
 | 4 | 링크 resolve | 신규/갱신 위키링크 전부 resolve (`grep -rho "\[\[[^]]*\]\]" wiki` → 전부 파일 존재; `<placeholder>` 제외) | 깨진 위키링크 존재 |
 | 5 | orphan 0 | 신규 페이지 inbound ≥1 (다른 페이지가 가리킴) | orphan 페이지(inbound 0) |
 | 6 | raw 정직 | raw 아카이브가 verbatim **또는** NON-VERBATIM 배너 4요소 구비 | 출처/verbatim 표식 없는 아카이브 |
-| 7 | log 파싱 | `grep "^## \[" wiki/log.md | tail -5` 에 이번 ingest 가 prefix 규약대로 보임 | prefix 깨짐 |
+| 7 | 시간축 기록 | activity 파일명이 시간순 정렬에 잡힘 + sprint.md `## 로그` 절에 이번 ingest 가 op 태그로 보임 | activity 미생성 / sprint.md 로그 누락 |
 | 8 | 정직 | 강화/모순 표기가 실제와 일치(없는 상충·없는 페이지 수 날조 없음) | 진척·cross-update 과장 |
-| 9 | touch 측정 (v2) | 신규 N + cross-update M + spine 2 = 총 touch 를 집계해 `[[log]]`·sprint 에 기록 | touch 수 미집계/미기록 |
+| 9 | touch 측정 (v2) | 신규 N + cross-update M + spine 2 = 총 touch 를 집계해 activity·sprint 에 기록 | touch 수 미집계/미기록 |
 
 빠른 lint 한 줄(4·5 동시 점검). 위키링크는 `wiki/<X>.md` **또는** skill 폴더 규약
 `wiki/<X>/SKILL.md`(§2) 로 resolve. `<placeholder>`·`^`(명령어 자기참조 오탐) 는 제외:
@@ -86,4 +86,4 @@ grep -rho "\[\[[^]]*\]\]" wiki --include="*.md" | sed 's/\[\[//;s/\]\]//' | sort
 ```
 
 ## 관련
-[[concepts/wiki-operations]] (ingest/query/lint 개념) · [[index]] · [[log]] · 루트 `CLAUDE.md` §7
+[[concepts/wiki-operations]] (ingest/query/lint 개념) · [[index]] · 루트 `CLAUDE.md` §7·§8

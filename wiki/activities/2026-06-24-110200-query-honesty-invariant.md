@@ -1,6 +1,6 @@
 # Activity — 2번째 query: 정직 불변식(§10)을 에이전트 설계로 자기적용 (+ query 스킬 탄생 판정의 query 부분)
 
-> 단일 활동 타임라인 · 카탈로그 [[index]] · 시간 로그 [[log]]
+> 단일 활동 타임라인 · 카탈로그 [[index]]
 > sprint: [[sprints/2026-06-24-104711-query-honesty-invariant/sprint]] (#5, 아크 캡스톤) · op: query
 > 직전 활동: [[activities/2026-06-24-104200-query-self-application]] (#4 query 첫 시연)
 
@@ -16,7 +16,7 @@
 - **How**: [[index]] 먼저 → 근거 페이지(§10 정본 `../../MANUAL.ko.md` L70–71 + [[concepts/agent-components]]
   Reflexion + [[concepts/effective-agents]] 3원칙·자율루프 ground-truth + [[concepts/loop-engineering-as-autonomous-agent]]
   휘발 brain + [[concepts/llm-maintained-wiki]] compounding) drill-in → 인용 합성 → 새 페이지 되먹임 →
-  출처 5 역링크 + [[index]]/[[log]] 갱신 → lint.
+  출처 5 역링크 + [[index]]/log 갱신 → lint.
 
 ## 사람 프롬프트 (verbatim 발췌 — taste 신호)
 > "이번 sprint(#5) 목표 — 2번째 query + query 스킬 탄생 판정 (스킬 진화 아크의 캡스톤). **이번이 계획된
@@ -42,7 +42,7 @@ Reflexion 은 reward 결합·도구적이고 null trajectory 를 버리는 반�
 
 ## 결과
 - 신규 1: [[concepts/honesty-invariant]] (위키 **2번째 자기참조 query 산출물**, #4 와 다른 축).
-- 되먹임 배선: 출처 5 concept 역링크 + [[index]](교차 카테고리·Sprints) + [[log]](sprint+query op).
+- 되먹임 배선: 출처 5 concept 역링크 + [[index]](교차 카테고리·Sprints) + log(sprint+query op).
 - lint: 실 위키링크 UNRESOLVED 0 · inbound 10(orphan 아님) · 오탐 1 정직 제외.
 - query 스킬 §6-5 판정(2회차 트리거)은 T4 헤드라인으로 분리.
 

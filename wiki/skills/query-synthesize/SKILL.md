@@ -38,7 +38,7 @@ description: 위키에 질문을 던져 쌓인 페이지만으로 인용 합성�
   산출 = 위키 자기참조, 외부 사실 0)·질문·한줄답·매핑/비교·정직 채점(일치/어긋남/고유)·관련 링크.
 - **출처 페이지 역링크**(양방향) — 인용한 각 페이지의 관련/교차참조 절에 새 페이지로의 링크 + "이 합성이
   내 어떤 주장을 떠받치는가" 한 줄.
-- `[[index]]` 갱신(카테고리별 링크+한 줄) + `[[log]]` 에 `query` 한 줄.
+- `[[index]]` 갱신(카테고리별 링크+한 줄) + activity(§8) + 소속 sprint.md `## 로그` 절에 `query` 기록.
 
 ## 절차
 1. **(sprint 컨텍스트 확인)** sprint 밖이면 §6 대로 sprint 부터. **recall**: 직전 query/activity + `[[index]]`
@@ -55,8 +55,8 @@ description: 위키에 질문을 던져 쌓인 페이지만으로 인용 합성�
    "query 산출·외부 소스 아님·모든 주장 위키 인용 근거·새 외부 사실 0". 모든 절이 [[...]] 인용에 근거.
 6. **출처 역링크 배선** — 인용한 각 페이지에 새 페이지로의 역링크 + 통합 노트(orphan 0 + 출처가 이
    합성을 알게). **양방향**이어야 다음 recall 이 양쪽에서 도달.
-7. **spine 갱신** — `[[index]]` 에 새 페이지 등록(카테고리; 자기적용/교차면 해당 카테고리), `[[log]]` 에
-   `## [YYYY-MM-DD HH:MM KST] query | <질문 요지> → <산출>` append.
+7. **spine 갱신** — `[[index]]` 에 새 페이지 등록(카테고리; 자기적용/교차면 해당 카테고리). 시간순 기록 =
+   activity(§8, query 헤드라인) + 소속 sprint.md `## 로그` 절에 `query | <질문 요지> → <산출>`. (별도 log.md 없음 — §7.)
 8. **lint** — 위키링크 resolve(UNRESOLVED 0) + 새 페이지 orphan 아님(inbound ≥1). 오탐(placeholder·grep
    예시)은 **덮지 말고 근거 남겨 제외**(없는 깨진 링크 날조 금지, §10).
 9. **(sprint 루프 잔여)** activity(5W1H, 사람 프롬프트 verbatim, **compounding 1줄** — 이 답이 쌓인 자산으로
@@ -73,10 +73,10 @@ description: 위키에 질문을 던져 쌓인 페이지만으로 인용 합성�
 | 3 | **외부 사실 0** | query 산출물에 **새 외부 사실 도입 없음**(전부 위키 내부에서 도출) | 위키에 없던 외부 사실을 끌어옴(→ ingest 였어야) |
 | 4 | 정직 채점 | 매핑/비교가 **일치/부분/어긋남/고유**로 정직 채점 + 질문 영합 회피 | 깔끔한 1:1 날조 / 어긋남 은폐 / 질문에 영합 |
 | 5 | provenance | 새 페이지에 "query 산출·외부 소스 아님" 배너 명시 | ingest 산출과 구분 안 됨(출처 불명) |
-| 6 | 도달성 | 새 페이지가 `[[index]]`·`[[log]]` 에서 도달 가능 | index 또는 log 미갱신 |
+| 6 | 도달성 | 새 페이지가 `[[index]]` 에서 도달 가능 + activity·sprint.md 로그 절에 기록 | index 미갱신 또는 시간축 기록 누락 |
 | 7 | orphan 0 / 양방향 | 새 페이지 inbound ≥1 + **출처 페이지에 역링크**(양방향) | orphan(inbound 0) 또는 단방향(출처가 새 페이지 모름) |
 | 8 | 링크 resolve | 신규/갱신 위키링크 전부 resolve(`<placeholder>`·grep 예시 오탐은 근거 남겨 제외) | 깨진 위키링크 존재 / 오탐을 근거 없이 0 으로 주장 |
-| 9 | log 파싱 | `grep "^## \[" wiki/log.md | tail -5` 에 이번 query 가 `query` op prefix 로 보임 | prefix 깨짐 / op 누락 |
+| 9 | 시간축 기록 | activity 파일명이 시간순 정렬에 잡힘 + sprint.md `## 로그` 절에 이번 query 가 `query` op 태그로 보임 | activity 미생성 / sprint.md 로그 누락 |
 
 빠른 lint 한 줄(8·7 동시 점검). 위키링크는 `wiki/<X>.md` **또는** skill 폴더 규약 `wiki/<X>/SKILL.md`(§2)
 로 resolve. `<placeholder>`·`^`(명령어 자기참조 오탐)·`...`(산문 placeholder) 는 근거 남겨 제외:
@@ -89,4 +89,4 @@ grep -rho "\[\[[^]]*\]\]" wiki --include="*.md" | sed 's/\[\[//;s/\]\]//' | sort
 ## 관련
 [[concepts/wiki-operations]] (ingest/query/lint 개념) · [[skills/ingest-source]] (ingest 짝 — 위키를 넓힘) ·
 [[concepts/loop-engineering-as-autonomous-agent]] (#4 산출) · [[concepts/honesty-invariant]] (#5 산출) ·
-[[index]] · [[log]] · 루트 `CLAUDE.md` §7
+[[index]] · 루트 `CLAUDE.md` §7·§8

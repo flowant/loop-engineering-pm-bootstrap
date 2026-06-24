@@ -3,7 +3,7 @@
 > sprint #2 · 범위: **공통**(프로젝트 무관 방법론 소스) · op: sprint
 > 위치: `wiki/sprints/2026-06-23-222447-ingest-building-effective-agents/` · 시작: 2026-06-23 22:24 KST
 > schema=`../../../CLAUDE.md` · 정본=`../../../MANUAL.ko.md`
-> 관련: [[index]] · [[log]] · 직전=[[activities/2026-06-23-221733-ingest-llm-wiki]] · 이전 sprint=[[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]]
+> 관련: [[index]] · 직전=[[activities/2026-06-23-221733-ingest-llm-wiki]] · 이전 sprint=[[sprints/2026-06-23-221111-ingest-llm-wiki/sprint]]
 
 ## 목표 (사용자 합의)
 **2번째 소스를 ingest** 한다 — "에이전트 방법론 / agentic loop / 효과적 에이전트 설계" 공개
@@ -15,7 +15,7 @@
   [[concepts/llm-maintained-wiki]]·[[concepts/wiki-operations]])를 **강화/모순/링크**하도록
   실제로 갱신해 "1소스 → 여러 페이지 touch" 를 **측정**한다(gist "10–15페이지" 검증의 첫 실측).
 
-**종료조건(scope-driven)**: 새 소스 핵심이 위키 페이지로 합성되어 [[index]]·[[log]] 에서 도달
+**종료조건(scope-driven)**: 새 소스 핵심이 위키 페이지로 합성되어 [[index]]·log 에서 도달
 가능하고, 기존 concept 최소 2개가 cross-source 갱신되고, activity(5W1H)·retro·skill 판정이
 기록되면 종료. 기간 무관.
 
@@ -38,7 +38,7 @@
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T2-source-page]] — `sources/building-effective-agents-anthropic.md` 작성
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T3-concept-page]] — `concepts/effective-agents.md` 신규 합성
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T4-cross-source]] — **기존 concept 3개 cross-source 갱신(헤드라인)**
-- [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T5-spine-update]] — [[index]]·[[log]] 갱신(ingest) + 선제 lint
+- [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T5-spine-update]] — [[index]]·log 갱신(ingest) + 선제 lint
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T6-activity]] — activity(5W1H, 프롬프트 verbatim) 기록
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T7-retro]] — 회고·종합검증·lint·교훈 합성
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/tasks/T8-evolve-skill]] — **진화: `skills/ingest-source` SKILL.md 생성(2회차 충족) + 배선 검증**
@@ -60,10 +60,10 @@
 - [2026-06-23 22:26 KST] T2 완료. source 요약 페이지 [[sources/building-effective-agents-anthropic]] 작성(#1 source 와 대칭 포맷: Provenance 비-verbatim 명시·절별요약·source→Loop Engineering 매핑표·관련 concept). 신규 concept [[concepts/effective-agents]] 로 forward-link 4건.
 - [2026-06-23 22:27 KST] T3 완료. 신규 hub concept [[concepts/effective-agents]] 작성(워크플로vs에이전트·단순성 우선·augmented LLM·5패턴·에이전트루프·ACI·3원칙). **이 레포 매핑 절**에 cross-synthesis(에이전트루프↔sprint, fanout↔orchestrator-workers, schema↔ACI, memory↔영속위키) — 소스 단독엔 없는 합성. 기존 concept 3개로 상호 링크.
 - [2026-06-23 22:29 KST] **T4 완료(헤드라인)**. 기존 concept 3개에 "교차출처 강화" 절 + 링크 추가: llm-maintained-wiki(augmented LLM memory·분업 확증), wiki-operations(orchestrator-workers/parallelization↔§6 fanout), wiki-three-layers(3원칙↔schema/transparency/simplicity). 모두 **강화**(모순 0, 정직 표기). → **1소스가 touch 한 위키 페이지 = source 1(신규)+concept 1(신규)+concept 3(갱신)=5 (+spine 2 = 7)**. #1(빈 위키 4페이지)과 달리 cross-update 가 실제로 작동.
-- [2026-06-23 22:30 KST] T5 완료. [[index]] Concepts(축 A 위키패턴/축 B 에이전트설계로 분리)·Sources·Sprints 갱신, [[log]] ingest 이벤트 append. **선제 lint PASS**: 실 위키링크 전부 resolve(UNRESOLVED 3건은 README `<placeholder>` 2 + lint 명령어 텍스트 자기참조 1 = 의도/오탐), 신규 페이지 inbound 9·8(orphan 0), log prefix grep 파싱 정상.
+- [2026-06-23 22:30 KST] T5 완료. [[index]] Concepts(축 A 위키패턴/축 B 에이전트설계로 분리)·Sources·Sprints 갱신, log ingest 이벤트 append. **선제 lint PASS**: 실 위키링크 전부 resolve(UNRESOLVED 3건은 README `<placeholder>` 2 + lint 명령어 텍스트 자기참조 1 = 의도/오탐), 신규 페이지 inbound 9·8(orphan 0), log prefix grep 파싱 정상.
 - [2026-06-23 22:36 KST] T6 완료. activity [[activities/2026-06-23-223559-ingest-building-effective-agents]] 기록(5W1H + 단계→커밋 + 사람 프롬프트 verbatim). [[index]] Activities 등록.
-- [2026-06-23 22:38 KST] T7 완료. sprint.md 결과·회고 절 채움(종합검증·lint PASS·cross-source 7페이지 실측 보고·교훈 합성). 진화 판정 = **생성**(ingest 2회차 충족). [[log]] retro append. 남은 단계: T8 진화(skill 생성).
-- [2026-06-23 22:40 KST] T8 완료. **첫 skill [[skills/ingest-source]] 생성**(필수 4절 + 검증절 8항목 PASS/FAIL). §2.4 배선 검증 PASS(심볼릭 링크 경유 발견 + 툴 skill 목록 등장). [[index]] Skills·skills/README·[[log]] skill 갱신. **sprint #2 종료.**
+- [2026-06-23 22:38 KST] T7 완료. sprint.md 결과·회고 절 채움(종합검증·lint PASS·cross-source 7페이지 실측 보고·교훈 합성). 진화 판정 = **생성**(ingest 2회차 충족). log retro append. 남은 단계: T8 진화(skill 생성).
+- [2026-06-23 22:40 KST] T8 완료. **첫 skill [[skills/ingest-source]] 생성**(필수 4절 + 검증절 8항목 PASS/FAIL). §2.4 배선 검증 PASS(심볼릭 링크 경유 발견 + 툴 skill 목록 등장). [[index]] Skills·skills/README·log skill 갱신. **sprint #2 종료.**
 
 ## 결과
 **목표 달성 ✅** — Anthropic "Building Effective Agents" 를 §7 ingest 워크플로대로 위키에 합성 +
@@ -71,13 +71,13 @@
 - 산출(신규 2): [[sources/building-effective-agents-anthropic]] + hub [[concepts/effective-agents]].
 - **cross-source 강화(갱신 3)**: [[concepts/llm-maintained-wiki]]·[[concepts/wiki-operations]]·
   [[concepts/wiki-three-layers]] (모두 "강화", 모순 0).
-- spine: [[index]] Concepts 2축 재구성 + Sources/Sprints/Activities 갱신, [[log]] sprint·ingest 기록.
+- spine: [[index]] Concepts 2축 재구성 + Sources/Sprints/Activities 갱신, log sprint·ingest 기록.
 - 기록: [[activities/2026-06-23-223559-ingest-building-effective-agents]] (5W1H, 프롬프트 verbatim).
 - **진화**: ingest 2회차 → [[skills/ingest-source]] 생성(T8). 커밋 단계별 분리.
 
 ## 회고 (retro)
 ### 종합 검증 (됐/안 됐)
-- **됐다**: 소스 핵심이 [[index]]/[[log]] 에서 도달 가능, lint PASS(실 위키링크 전부 resolve, 신규
+- **됐다**: 소스 핵심이 [[index]]/log 에서 도달 가능, lint PASS(실 위키링크 전부 resolve, 신규
   페이지 inbound 9·8 → **orphan 0**, log grep 파싱 OK). cross-source 갱신 3건 실제 수행. scope
   종료조건(목표 절: 핵심 합성·기존 concept ≥2 갱신·activity·retro·skill 판정) 전부 충족.
 - **cross-source 실측 보고(이번 sprint 핵심 측정)**: 1소스가 touch 한 위키 페이지 =

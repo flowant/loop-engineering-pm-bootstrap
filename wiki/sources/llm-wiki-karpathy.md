@@ -1,7 +1,7 @@
 # Source — "LLM Wiki" (Andrej Karpathy)
 
 > **source-oriented 요약 페이지.** 원본은 불변 `raw/` 계층에 아카이브됨(이 페이지는 그
-> 요약·진입점). 개념 단위 합성은 concept 페이지로 분리. 카탈로그=[[index]], 시간순=[[log]].
+> 요약·진입점). 개념 단위 합성은 concept 페이지로 분리. 카탈로그=[[index]], 시간순=activities 타임라인.
 
 ## Provenance
 - **제목**: LLM Wiki — *A pattern for building personal knowledge bases using LLMs.*

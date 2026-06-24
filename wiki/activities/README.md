@@ -1,7 +1,9 @@
 # activities/ — 단일 활동 타임라인
 
 **공통 + 모든 프로젝트의 활동이 한 흐름으로** 쌓이는 5W1H 상세 기록층.
-위키 spine 의 [[log]](요약 한 줄)과 별개로, 여기 각 파일은 활동 하나의 전체 맥락을 담는다.
+**이 폴더가 곧 위키의 시간 축 spine 이다** — 파일명 `YYYY-MM-DD-HHMMSS-<slug>` 가 타임스탬프라
+`ls -1` 정렬이 진화 타임라인. (별도 `log.md` 는 sprint #7 에서 폐지·흡수 — 손-유지 이중 기록 제거.)
+intra-sprint 프로세스 op(sprint·task·retro·skill)은 소속 sprint.md `## 로그` 절에 산다. (정본 `../../CLAUDE.md` §8)
 
 ## 규약 (정본은 루트 `../../CLAUDE.md` §activity)
 - **1 활동 = 1 파일**: `YYYY-MM-DD-HHMMSS-<slug>.md` (시각순 정렬 = recall 의 기본 축).
