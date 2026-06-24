@@ -18,4 +18,7 @@
 - 다음 후보에 query-skill 씨앗 존재.
 
 ## 상태
-- [ ] 예정.
+- [x] 완료 — sprint.md 결과·회고 채움. 종합검증(됐/안 됐, query 절차 4단계 표·근거성·lint). **진화 판정
+  = 미충족(query 1회차 → skill 미생성, 정직)** + query 절차 씨앗 박제(2회차 skill 화 재료). **갭 발견**:
+  schema §8·log op 집합에 query 누락(log 헤더만 보강, CLAUDE.md 는 보고만). 다음 후보 5(1=query-skill 최우선).
+  → **sprint #4 종료.**

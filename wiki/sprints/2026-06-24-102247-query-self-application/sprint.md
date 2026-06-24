@@ -57,7 +57,7 @@
 - [x] T1 query+되먹임 — 답 합성 + 새 concept 페이지(성립 4/어긋남 5). 외부 사실 도입 0.
 - [x] T2 배선+spine — 역링크 5 + index·log(query op) + lint(UNRESOLVED 0·inbound 9).
 - [x] T3 activity — 5W1H + 프롬프트 verbatim + compounding 1줄(외부 소스 0).
-- [ ] T4 retro+evolve — 종합검증 + 진화 판정 → 종료.
+- [x] T4 retro+evolve — 종합검증 + 진화 판정(미충족·정직) + 갭 보고 → **종료**.
 
 ## 로그 (sprint 내부, append-only)
 - [2026-06-24 10:22 KST] sprint 생성. 목표 합의(**query 첫 시연** — 위키 방법론↔Weng 3컴포넌트 자기적용) +
@@ -81,9 +81,84 @@
   기록 — 5W1H + **사람 프롬프트 verbatim 발췌** + LLM 응답 요약 + **compounding 1줄**(이 query 가
   외부 소스 **0건**으로 성립 = sprint #1~#3 이 쌓은 5 concept 만으로 답; 한 축만 있었으면 못 던질 질문).
   [[index]] Activities 등록.
+- [2026-06-24 10:48 KST] **T4 완료(§6-4 회고 + §6-5 진화) → sprint #4 종료**. 종합검증: query §7 절차
+  4단계 전부 PASS(표), 답 근거성(인용·날조 0·질문 영합 회피), lint(UNRESOLVED 0·inbound 9·오탐 정직 제외).
+  **진화 판정 = 미충족**: query 1회차라 §6-5 "2회+" 트리거 불충족 → **skill 미생성**(ingest #1 과 같은 규율,
+  없는 진화 날조 안 함) + query 절차를 retro 에 씨앗으로 박제(2회차 skill 화 재료). **갭 발견 1**: schema
+  §8·log op 집합에 query 누락 → log 헤더만 보강(내 소유), CLAUDE.md 는 정직 보고만(다음 후보 3). 다음 후보
+  5(1=2번째 query→query-skill 최우선, 2=lint 정식 시연으로 3 연산 완주). [[log]] retro append. **sprint #4 종료.**
 
 ## 결과
-_(T4 에서 채움)_
+**목표 달성 ✅** — 매뉴얼 §7 **query 연산을 처음 시연**(index→관련 페이지→인용 합성→**새 페이지 되먹임**).
+- 산출(신규 1): [[concepts/loop-engineering-as-autonomous-agent]] — 위키 첫 **자기참조 합성물**(외부 소스
+  아님). 성립 4 + 어긋남 5 + 질문 세 등식 채점.
+- 되먹임 배선: 출처 5 concept 역링크(+3 통합 노트) · [[index]](축 A×B 교차 카테고리 신설·Sprints·Activities) ·
+  [[log]](sprint+query op 첫 등장, op 집합 query 보강).
+- 기록: [[activities/2026-06-24-104200-query-self-application]] (5W1H·프롬프트 verbatim·compounding 1줄).
+- lint: 실 위키링크 UNRESOLVED 0 · 새 페이지 inbound 9(orphan 아님).
+- **진화**: query 1회차 → §6-5 트리거 미충족 = **skill 미생성**(정직). 다음 후보에 query-skill 씨앗.
 
 ## 회고 (retro)
-_(T4 에서 채움)_
+### 종합 검증 (됐/안 됐)
+- **됐다**: query 가 §7 절차 4단계(index 먼저→관련 페이지→**인용과 함께 synthesis**→**좋은 답을 위키에
+  되먹임**)를 빠짐없이 수행. 답이 위키 5 concept **인용에 근거**(외부 사실 도입 0 — 어긋남조차 위키 내부
+  대비에서 도출). 새 페이지가 [[index]]/[[log]] 에서 도달 가능 + inbound 9(orphan 아님) + 실 링크 UNRESOLVED 0.
+  scope 종료조건(질문 합성·새 페이지 되먹임·상호 링크·activity·retro·진화 판정) 전부 충족.
+- **query 의 정체 확인(이번 핵심)**: query 의 산출은 *새 외부 지식*이 아니라 **기존 지식의 재배치·통합·
+  어긋남 발굴**이었다. ingest 가 위키를 **넓힌다면**(새 소스 흡수), query 는 위키를 **깊게 한다**(쌓인
+  페이지 사이의 숨은 관계·긴장을 표면화). 둘 다 새 페이지를 낳지만 재료의 출처가 다르다(ingest=raw, query=위키 자신).
+- **안 한 것(정직)**: ① **lint 연산 정식 시연** — 이번에 부분 lint(링크 resolve·orphan)만 배선 검증으로
+  돌렸고, §7 lint 전체(모순·낡은 주장·누락 교차참조·data gap)는 미시연(3 연산 중 lint 가 마지막 남음).
+  ② 2번째 query·프로젝트 namespace(범위 밖). ③ schema(`CLAUDE.md` §8) 직접 수정 — 갭만 보고(아래).
+
+### query 가 매뉴얼대로 됐나 (절차 점검)
+| §7 query 단계 | 수행 | 증거 |
+|---|---|---|
+| [[index]] 먼저 읽기 | ✅ | recall 에서 index 정독 후 관련 5 concept 식별 |
+| 관련 페이지로 drill-in | ✅ | 축 A 3 + 축 B 2 concept 전문 정독 |
+| 인용과 함께 synthesis | ✅ | 새 페이지 모든 절이 [[concepts/...]] 인용 근거 |
+| **좋은 답을 위키에 되먹임** | ✅ | [[concepts/loop-engineering-as-autonomous-agent]] 신설 + 양방향 배선 |
+
+### 답의 근거성 (날조 0 검증)
+모든 주장이 위키 인용. **어긋남 5**도 전부 위키 내부에서 도출: (b)RAG↔사전합성=[[concepts/llm-maintained-wiki]]
+"RAG 와 차이", (c)brain 휘발=같은 페이지 "영속 아티팩트", (d)ACI≠tool=[[concepts/wiki-three-layers]]·
+[[concepts/effective-agents]] 3원칙, (e)self-reflection 2단=[[concepts/agent-components]] Reflexion/AD.
+**질문에 영합하지 않음**: 질문이 제안한 세 등식 중 둘(sprint=planning·스킬/ACI=tool-use)을 부정확(△/✗)으로
+정직 채점 — 깔끔한 1:1 을 날조하지 않고 어긋남을 그대로 드러냄(§10).
+
+### lint 결과
+- **링크/orphan**: 모순·낡은 주장·orphan·깨진 링크 **후보 없음**(스크립트 실행: 실 링크 UNRESOLVED 0,
+  새 페이지 inbound 9). lint 스크립트 1차 오탐 36건(스킬 `<name>/SKILL.md` 규약·README 플레이스홀더·grep
+  예시)을 **덮지 않고 왜 오탐인지 근거를 남긴 뒤** 제외 — 없는 깨진 링크를 날조하지 않음(§10).
+- **갭 발견 1(보고)**: [[log]] op 집합과 schema `../../../CLAUDE.md` §8 의 `<op>` 집합에 **`query` 가
+  누락**돼 있었다(`{bootstrap, ingest, sprint, task, retro, lint, skill}` — query 가 빠짐). [[concepts/wiki-operations]]
+  엔 query 가 3 연산으로 정의됐는데 운영 어휘집엔 없던 **불일치**. query 를 처음 써서 드러난 갭. **조치**:
+  내 소유인 [[log]] 헤더 op 집합은 보강(query 추가). **schema(`CLAUDE.md`)는 사용자 정본이라 직접 수정
+  보류** — 끝 요약·다음 후보에 "§8 op 집합 query 보강"으로 올림(scope=query 시연 유지, 갭은 정직 보고).
+
+### 교훈 합성
+- **별도 concept 페이지로 박을 새 도메인 교훈 없음**(정직) — query 의 산출물 자체
+  ([[concepts/loop-engineering-as-autonomous-agent]])가 곧 이번의 지식이고, "query=위키를 깊게 함" 메타
+  교훈은 [[concepts/wiki-operations]] query 절 교차참조로 이미 반영. 별도 페이지 불요.
+- **메타 교훈(이번의 진짜 산출)**: ① query 의 부가가치는 **통합 + 어긋남 발굴**(흩어진 매핑을 합치고
+  숨은 긴장을 표면화) ② query 가 **외부 소스 0**으로 성립한 것이 compounding 의 가장 깨끗한 실증(축 A·B
+  가 둘 다 쌓였기에 교차 통찰 가능) — 둘 다 retro·activity 에 박제, 별도 페이지 불요.
+
+### 진화(skill) 판정 — **미충족 = skill 미생성 (정직)**
+§6-5 트리거 = "같은 성격 작업을 **2회+** skill 없이 했으면 skill 화". query 는 **이번이 1회차** → 트리거
+**미충족**. → **skill 생성 안 함**. 이는 ingest 가 1회차(sprint #1)엔 skill 없이 하고 2회차(#2)에 ingest-source
+를 만든 것과 **같은 규율**(없는 진화를 지어내지 않음, §10). **씨앗 남김**: 이번에 손으로 실행한 query 절차
+= [index 정독 → 관련 페이지 drill-in → 인용 합성 → 새 페이지 되먹임 → 출처 역링크 배선 → index/log 갱신 →
+lint] 를 retro 에 박아 둠 → **2번째 query 시 이 절차를 SKILL 로 정형화**(검증절: 인용 근거성·되먹임 여부·
+orphan 0·질문 영합 회피)하는 §6-5 판정의 재료로.
+
+### 다음 sprint 후보 (recall 용, 우선순위)
+1. **2번째 query → query-skill 후보(§6-5 트리거)** — 또 다른 cross-axis 질문(예: lint 를 자기적용? /
+   "이 위키가 실제 PM 에 쓰이면 projects/ 구조가 어떻게 작동?")에 query 하고, **2회차이므로 query 절차를
+   SKILL 로 정형화 판정**. ingest-source 와 대칭의 compounding(연산 균형 + skill 진화). **최우선.**
+2. **lint 연산 정식 시연** — 3 연산 중 마지막 미시연. 이번 부분 lint 를 넘어 §7 lint 전체(모순·낡은 주장·
+   누락 교차참조·data gap·새 질문 제안)를 정식 sprint 로 → ingest/query/lint **3 연산 완주**.
+3. **schema §8 op 집합 `query` 보강** — 이번 발견한 갭. `CLAUDE.md` §8 의 `<op>` 집합에 query 추가(작은
+   lint성 수정, 사용자 확인 후). log 헤더는 이미 보강됨.
+4. **fix 된 ingest-source 재-dogfood(4번째 ingest)** — sprint #3 fix(touch 측정·정직 skip)의 재검증.
+5. **첫 프로젝트 namespace 생성** — 공통만 있는 현 상태에서 `projects/<id>/` 첫 사례(격리·승격 규칙 실측).

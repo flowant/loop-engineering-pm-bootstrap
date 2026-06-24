@@ -108,3 +108,13 @@ compounding 추세 데이터를 자동 기록 ② cross-update **"주제 무관 
 스킬·ACI≠tool-use / self-reflection 2단(retro=Reflexion·진화=Algorithm Distillation). 세 등식 채점
 (위키=memory ✅거침 / sprint=planning △부분 / 스킬·ACI=tool-use ✗약함). 출처 5 concept 에 역링크 배선,
 [[index]] 등록. **정직**: 외부 사실 0(전 주장 위키 인용 근거), 매핑 억지 1:1 안 함(어긋남 그대로 기록).
+
+## [2026-06-24 10:48 KST] retro | sprint #4 종료 — query 첫 시연 성공·skill 미생성(정직)·schema 갭 1
+[[sprints/2026-06-24-102247-query-self-application/sprint]] 종합 검증. **query §7 절차 4단계 전부 PASS**
+(index→관련 페이지→인용 합성→**새 페이지 되먹임**), 답 근거성 = 위키 5 concept 인용(외부 사실 0, 어긋남도
+위키 내부 대비에서 도출), **질문 영합 회피**(제안된 세 등식 중 둘을 △/✗ 정직 채점). lint: 실 링크 UNRESOLVED 0,
+새 페이지 inbound 9(orphan 아님), 스크립트 오탐 36건 정직 식별·제외. **진화 판정 = 미충족**: query 1회차 →
+§6-5 "2회+" 트리거 불충족 → **skill 미생성**(ingest #1 과 같은 규율 — 없는 진화 날조 안 함), query 절차는
+2회차 skill 화 씨앗으로 박제. **갭 발견**: schema(`../CLAUDE.md` §8)·log op 집합에 `query` 누락([[concepts/wiki-operations]]
+엔 연산으로 정의됐는데 어휘집엔 없음) → log 헤더만 보강, CLAUDE.md 는 정직 보고만. 다음 후보: **2번째 query→
+query-skill(최우선)** · lint 정식 시연(3 연산 완주) · schema §8 query 보강 · ingest 재dogfood · 첫 프로젝트.
