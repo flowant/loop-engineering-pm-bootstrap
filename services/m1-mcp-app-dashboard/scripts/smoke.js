@@ -1,6 +1,7 @@
 // smoke — 코드의 결정론 검증 게이트(위키 lint 에 해당). spec §5.
 // A. stdio MCP: JSON-RPC tools/list(3) + tools/call(status_dashboard·status_list·status_item) + 동치 + 게이트.
 // B. 로컬 HTTP 뷰: --http spawn → 실제 URL 파싱 → GET / · GET /item/<id> · 404.
+// C. ext-apps MCP App: tools/list 의 _meta.ui.resourceUri + resources/list(2 uri) + resources/read(HTML 실측).
 // 하나라도 FAIL 이면 exit 1 (가짜 PASS 금지, §10 정직).
 
 import { existsSync } from "node:fs";
@@ -38,6 +39,7 @@ const transport = new StdioClientTransport({ command: process.execPath, args: [s
 const client = new Client({ name: "smoke", version: "0.2.0" });
 
 let toolsResult, dashRes, listRes, itemRes, badItemRes, connectErr;
+let resourcesResult, dashReadRes, listReadRes;
 let firstId = null;
 try {
   await client.connect(transport);
@@ -52,6 +54,10 @@ try {
   } catch { /* 아래 check 가 잡음 */ }
   if (firstId) itemRes = await client.callTool({ name: "status_item", arguments: { id: firstId } });
   badItemRes = await client.callTool({ name: "status_item", arguments: { id: "9999-99-99-999999-nope" } });
+  // C 부(ext-apps): UI 리소스 열거 + read
+  resourcesResult = await client.listResources();
+  dashReadRes = await client.readResource({ uri: "ui://m1-dashboard/dashboard.html" });
+  listReadRes = await client.readResource({ uri: "ui://m1-dashboard/list.html" });
 } catch (e) {
   connectErr = e;
 }
@@ -93,6 +99,35 @@ check("A: status_item(없는 id) → isError(negative)", badItemRes && badItemRe
 
 // A6. 빌드 게이트 — 산출물 존재
 check("A: 빌드 산출물 dist/wiki-stats.json 존재", existsSync(distFile), distFile);
+
+// ====================== C. ext-apps MCP App (UI 리소스) ======================
+const DASHBOARD_URI = "ui://m1-dashboard/dashboard.html";
+const LIST_URI = "ui://m1-dashboard/list.html";
+const APP_MIME = "text/html;profile=mcp-app";
+const uiUri = (t) => t?._meta?.ui?.resourceUri ?? t?._meta?.["ui/resourceUri"] ?? null;
+
+// C1. tools/list 의 App 도구에 _meta.ui.resourceUri (= "열림"의 핵심)
+const dashTool = tools.find((t) => t.name === "status_dashboard");
+const listTool = tools.find((t) => t.name === "status_list");
+const itemTool = tools.find((t) => t.name === "status_item");
+check("C: status_dashboard _meta.ui.resourceUri == dashboard.html", uiUri(dashTool) === DASHBOARD_URI, uiUri(dashTool) || "(none)");
+check("C: status_list _meta.ui.resourceUri == list.html", uiUri(listTool) === LIST_URI, uiUri(listTool) || "(none)");
+check("C: status_item UI 리소스 없음(JSON 전용)", uiUri(itemTool) === null, String(uiUri(itemTool)));
+
+// C2. resources/list 에 두 uri 존재
+const resUris = (resourcesResult?.resources || []).map((r) => r.uri);
+check("C: resources/list 에 dashboard.html·list.html", resUris.includes(DASHBOARD_URI) && resUris.includes(LIST_URI), resUris.join(",") || "(none)");
+
+// C3. resources/read → HTML 실측 (mime · doctype · 통계 카드 · <svg)
+const dashHtml = dashReadRes?.contents?.[0];
+check("C: resources/read(dashboard) mime text/html;profile=mcp-app", dashHtml?.mimeType === APP_MIME, dashHtml?.mimeType || "(none)");
+check(
+  "C: resources/read(dashboard) HTML(doctype·통계카드·<svg)",
+  !!dashHtml?.text && dashHtml.text.startsWith("<!doctype html") && dashHtml.text.includes(`<div class="n">${freshStats.sprints}</div>`) && dashHtml.text.includes("<svg"),
+  dashHtml ? `len=${dashHtml.text.length} sprints=${freshStats.sprints}` : "(none)"
+);
+const listHtml = listReadRes?.contents?.[0];
+check("C: resources/read(list) HTML(op 표)", !!listHtml?.text && listHtml.text.includes("activities — op"), listHtml ? `len=${listHtml.text.length}` : "(none)");
 
 try { await client.close(); } catch { /* 종료 정리 실패는 판정 무관 */ }
 
