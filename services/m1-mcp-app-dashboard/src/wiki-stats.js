@@ -2,7 +2,7 @@
 // 불변식: LLM 호출 0 · 네트워크 0 · 쓰기 0 (순수 read-only). spec §3 계약을 구현.
 // (자기참조: 이 위키가 자기 상태를 노출 = m1 이 ponderloft 를 노출한 것의 미니어처.)
 
-import { readdirSync, existsSync, statSync } from "node:fs";
+import { readdirSync, existsSync, statSync, readFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -75,5 +75,94 @@ export function computeWikiStats(repoRoot = defaultRepoRoot()) {
     sources,
     projects: projects.length,
     generatedFrom: "wiki/",
+  };
+}
+
+// --- activity 열거 + op 파생 (spec §3b/§3c) ---
+// op 어휘집 (§8). 결정론 파생 — activity 에 YAML frontmatter 가 없으므로.
+const OPS = [
+  "bootstrap", "ingest", "query", "lint", "refactor", "build", "sprint", "task", "retro", "skill",
+];
+const ACT_ID_RE = /^\d{4}-\d{2}-\d{2}-\d{6}-[a-z0-9-]+$/; // 안전 패턴(path traversal 차단)
+
+function activitiesDir(repoRoot) {
+  return join(repoRoot, "wiki", "activities");
+}
+
+// 파일명 stem → "YYYY-MM-DD-HHMMSS" (앞 4 토큰)
+function timestampOf(id) {
+  const m = id.match(/^(\d{4}-\d{2}-\d{2}-\d{6})/);
+  return m ? m[1] : "";
+}
+
+// 제목 = 첫 '# ' 헤더 (없으면 id)
+function titleOf(content, id) {
+  const m = content.match(/^#\s+(.+?)\s*$/m);
+  return m ? m[1].trim() : id;
+}
+
+// op 결정론 파생: (1) op = **X** 라인 → (2) title 내 op 키워드 → (3) slug 첫 토큰 → (4) "other"
+function deriveOp(id, content) {
+  const explicit = content.match(/op\s*=\s*\*\*([a-zA-Z]+)\*\*/);
+  if (explicit && OPS.includes(explicit[1].toLowerCase())) return explicit[1].toLowerCase();
+  const title = titleOf(content, id);
+  for (const op of OPS) {
+    if (new RegExp(`\\b${op}\\b`, "i").test(title)) return op;
+  }
+  const slug = id.replace(/^\d{4}-\d{2}-\d{2}-\d{6}-/, "");
+  const first = slug.split("-")[0];
+  if (OPS.includes(first)) return first;
+  return "other";
+}
+
+// [[wiki/ 경로]] 위키링크 추출 (stem 들)
+function relatedLinks(content) {
+  const out = [];
+  const re = /\[\[([^\]]+)\]\]/g;
+  let m;
+  while ((m = re.exec(content)) !== null) out.push(m[1].trim());
+  return [...new Set(out)];
+}
+
+// status_list: activities 를 op별로 그룹/정렬
+export function listActivities(repoRoot = defaultRepoRoot()) {
+  const dir = activitiesDir(repoRoot);
+  const files = listMd(dir); // *.md, README 제외
+  const byOp = new Map();
+  for (const f of files) {
+    const id = f.replace(/\.md$/, "");
+    const content = readFileSync(join(dir, f), "utf8");
+    const op = deriveOp(id, content);
+    const item = { id, timestamp: timestampOf(id), title: titleOf(content, id) };
+    if (!byOp.has(op)) byOp.set(op, []);
+    byOp.get(op).push(item);
+  }
+  const groups = [...byOp.keys()].sort().map((op) => {
+    const items = byOp.get(op).sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    return { op, count: items.length, items };
+  });
+  return {
+    entity: "activities",
+    groupedBy: "op",
+    generatedFrom: "wiki/activities/",
+    total: files.length,
+    groups,
+  };
+}
+
+// status_item: activity 1개 drill-down (없거나 패턴 불일치 → null)
+export function getActivity(repoRoot = defaultRepoRoot(), id = "") {
+  if (typeof id !== "string" || !ACT_ID_RE.test(id)) return null;
+  const file = join(activitiesDir(repoRoot), `${id}.md`);
+  if (!existsSync(file) || !statSync(file).isFile()) return null;
+  const body = readFileSync(file, "utf8");
+  return {
+    id,
+    timestamp: timestampOf(id),
+    op: deriveOp(id, body),
+    title: titleOf(body, id),
+    related: relatedLinks(body),
+    bytes: Buffer.byteLength(body, "utf8"),
+    body,
   };
 }
