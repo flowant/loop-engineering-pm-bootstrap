@@ -1,6 +1,7 @@
 // 뷰 렌더 — 데이터레이어 결과를 "보이는" plain HTML 대시보드로 렌더한다(spec §1·§2).
-// 불변식: 인라인 CSS/SVG only · 외부 CDN/원격 스크립트 0 · 인라인 JS 0(CSP-safe 지향). 순수 함수.
-// (--http 모드의 GET / 가 renderDashboard, GET /item/<id> 가 renderItem 를 쓴다 — server.js.)
+// 불변식: 인라인 CSS/SVG only · 외부 CDN/원격 스크립트 0 · 인라인 JS 0(CSP-safe). 순수 함수.
+// 두 소비처(같은 함수 공유 — 동치): (1) --http 뷰 모드(GET / = renderDashboard, /item/<id> = renderItem) ·
+// (2) ext-apps MCP App UI 리소스(server.js registerAppResource → renderDashboard·renderList, itemLinks=false 정적).
 
 import { computeWikiStats, listActivities, getActivity } from "./wiki-stats.js";
 
@@ -69,8 +70,28 @@ function svgBars(data) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="wiki counts">${rows}</svg>`;
 }
 
-// GET / — 대시보드(카운트 카드 + SVG + op별 activity 표). 게이트 통과 가정(server 가 검사).
-export function renderDashboard(repoRoot, { buildArtifactPresent = true } = {}) {
+// op별 activity 표 (renderDashboard·renderList 공유 — DRY). itemLinks=true 면 /item/ 링크(--http
+// 라우팅 존재), false 면 정적 텍스트(MCP App iframe — navigation 없음). 인라인 JS 0(CSP-safe).
+function renderOpTable(list, { itemLinks = true } = {}) {
+  const rows = list.groups
+    .map((g) =>
+      g.items
+        .map((it, idx) => {
+          const opCell = idx === 0 ? `<td rowspan="${g.items.length}"><span class="op">${esc(g.op)}</span> <span class="ts">×${g.count}</span></td>` : "";
+          const titleCell = itemLinks ? `<a href="/item/${esc(it.id)}">${esc(it.title)}</a>` : esc(it.title);
+          return `<tr>${opCell}<td class="ts">${esc(it.timestamp)}</td><td>${titleCell}</td></tr>`;
+        })
+        .join("")
+    )
+    .join("");
+  const head = itemLinks ? "title (drill-down →)" : "title";
+  return `<table><thead><tr><th>op</th><th>timestamp</th><th>${head}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// 대시보드(카운트 카드 + SVG + op별 activity 표). 게이트 통과 가정(server 가 검사).
+// 두 호출처: (1) --http GET /(itemLinks 기본 true) · (2) ext-apps UI 리소스 ui://m1-dashboard/dashboard.html
+// (itemLinks=false, 정적 렌더 — 호스트 iframe 이 그대로 표시). viewLabel = footer 문맥 라벨.
+export function renderDashboard(repoRoot, { buildArtifactPresent = true, itemLinks = true, viewLabel = "로컬 HTTP 뷰(--http)" } = {}) {
   const stats = computeWikiStats(repoRoot);
   const list = listActivities(repoRoot);
   const KEYS = ["sprints", "activities", "skills", "concepts", "sources", "projects"];
@@ -80,17 +101,7 @@ export function renderDashboard(repoRoot, { buildArtifactPresent = true } = {}) 
   ).join("");
 
   const chart = svgBars(KEYS.map((k) => ({ k, n: stats[k] })));
-
-  const rows = list.groups
-    .map((g) =>
-      g.items
-        .map((it, idx) => {
-          const opCell = idx === 0 ? `<td rowspan="${g.items.length}"><span class="op">${esc(g.op)}</span> <span class="ts">×${g.count}</span></td>` : "";
-          return `<tr>${opCell}<td class="ts">${esc(it.timestamp)}</td><td><a href="/item/${esc(it.id)}">${esc(it.title)}</a></td></tr>`;
-        })
-        .join("")
-    )
-    .join("");
+  const table = renderOpTable(list, { itemLinks });
 
   const badge = buildArtifactPresent
     ? `<span class="badge ok">build artifact ✓</span>`
@@ -104,9 +115,22 @@ export function renderDashboard(repoRoot, { buildArtifactPresent = true } = {}) 
     <h2>counts (chart)</h2>
     ${chart}
     <h2>activities — op(event) 별 (${list.total})</h2>
-    <table><thead><tr><th>op</th><th>timestamp</th><th>title (drill-down →)</th></tr></thead><tbody>${rows}</tbody></table>
-    <footer>m1-mcp-app-dashboard · 로컬 HTTP 뷰(--http) · 외부 CDN/원격 0 · 도구 status_dashboard·status_list·status_item</footer>`;
+    ${table}
+    <footer>m1-mcp-app-dashboard · ${esc(viewLabel)} · 외부 CDN/원격 0 · 도구 status_dashboard·status_list·status_item</footer>`;
   return layout("Wiki Status Dashboard", body);
+}
+
+// status_list 의 ext-apps UI 리소스 ui://m1-dashboard/list.html — op 그룹 activity 표 standalone.
+// 같은 renderOpTable 공유(itemLinks 기본 false = 정적). CSP-safe(인라인 SVG/CSS, 외부/JS 0).
+export function renderList(repoRoot, { itemLinks = false, viewLabel = "MCP App (ext-apps)" } = {}) {
+  const list = listActivities(repoRoot);
+  const body = `
+    <h1>Loop Engineering — Activities by op</h1>
+    <p class="sub">live from <code>${esc(list.generatedFrom)}</code> · ${list.total} activities · LLM 0 · network 0</p>
+    <h2>activities — op(event) 별 (${list.total})</h2>
+    ${renderOpTable(list, { itemLinks })}
+    <footer>status_list · ${esc(viewLabel)} · 외부 CDN/원격 0</footer>`;
+  return layout("Activities by op", body);
 }
 
 // GET /item/<id> — drill-down. 없으면 null(server 가 404).
