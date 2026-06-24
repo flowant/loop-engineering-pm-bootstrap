@@ -64,15 +64,17 @@ services/m1-mcp-app-dashboard/
   `listSprints/listSkills/listConcepts/listProjects`·`listCategory`. **무변경**(`computeWikiStats` 는 charts 를 안 넣는다 —
   6키 동치 불변 보존; charts 는 `computeDashboard` 조합에서만).
 - **#14 추가(집계 — read-only·결정론)**:
-  - `sprintStatusCounts(repoRoot)` → `{entity:"sprint-status", generatedFrom:"wiki/", total, counts:[{status,n,color}]}`.
+  - `sprintStatusCounts(repoRoot)` → `{entity:"sprint-status", generatedFrom:"wiki/", total, counts:[{status,n}]}`.
     `listSprints(repoRoot)` items 의 status 를 **재사용**해 집계(status 로직 단일 출처 — 드리프트 0). counts 는
     표시 순서 고정(완료·진행·그 외 알파벳). **Σ counts.n == total == computeWikiStats().sprints == listSprints().total**.
   - `activitiesByDay(repoRoot)` → `{entity:"activities-by-day", generatedFrom:"wiki/activities/", total, days:[{day,n}]}`.
     activity 파일명 stem 앞 10자(YYYY-MM-DD)로 버킷. days 는 **일자 오름차순**(시간축). **Σ days.n == total ==
     computeWikiStats().activities**. day 는 `/^\d{4}-\d{2}-\d{2}$/`.
-  - `opCounts(repoRoot)` → `{entity:"op-counts", generatedFrom:"wiki/activities/", total, ops:[{op,n,color}]}`.
-    `listActivities(repoRoot)` groups 를 **재사용**해 op 별 카운트. ops 는 **n 내림차순(타이=op 알파벳)**. color=`OP_COLORS[op]`.
+  - `opCounts(repoRoot)` → `{entity:"op-counts", generatedFrom:"wiki/activities/", total, ops:[{op,n}]}`.
+    `listActivities(repoRoot)` groups 를 **재사용**해 op 별 카운트. ops 는 **n 내림차순(타이=op 알파벳)**.
     **Σ ops.n == total == computeWikiStats().activities == listActivities().total**.
+  - **색은 데이터에 안 넣는다**(presentation 분리·정직): 팔레트(`OP_COLORS`·status 색)는 **render-html 단일 출처**,
+    차트 렌더가 부여(데이터레이어=순수 통계, 팔레트 중복=드리프트 방지). 데이터레이어는 색 무관·LLM 0·네트워크 0.
   - `computeDashboard(repoRoot)` = `{...computeWikiStats(repoRoot), charts:{sprintStatus, byDay, ops}}`. 6 카운트 키 그대로 +
     `charts` 키. status_dashboard·--http GET / 가 이걸 쓴다. **LLM 0·네트워크 0·쓰기 0**.
 

@@ -320,6 +320,66 @@ export function listCategory(repoRoot = defaultRepoRoot(), category = "") {
   }
 }
 
+// ── #14: 집계(차트용) — read-only·결정론·LLM 0·네트워크 0·쓰기 0. 기존 함수 불변(추가만). ──
+// 차트 3종(donut·sparkline·hbars)의 데이터. **색은 안 넣는다**(presentation 분리 — 팔레트는 render-html 단일 출처,
+// 차트 렌더가 부여). 모든 집계는 기존 함수(listSprints·listActivities) 위에 얹어 status/op 로직을 재사용 →
+// **카운트==집계 동치**(Σn == computeWikiStats 해당 키)가 드리프트 게이트(spec §5-E, §10 정직).
+
+// sprintStatusCounts — listSprints status 를 재사용해 status 별 카운트. 표시 순서 고정(완료→진행→그 외 알파벳).
+//   Σ counts.n == total == computeWikiStats().sprints == listSprints().total (단일 status 출처 — 드리프트 0).
+const STATUS_ORDER = ["완료", "진행"]; // 알려진 status 우선 순서; 그 외는 알파벳으로 뒤에.
+export function sprintStatusCounts(repoRoot = defaultRepoRoot()) {
+  const sprints = listSprints(repoRoot);
+  const byStatus = new Map();
+  for (const it of sprints.items) byStatus.set(it.status, (byStatus.get(it.status) || 0) + 1);
+  const keys = [...byStatus.keys()].sort((a, b) => {
+    const ia = STATUS_ORDER.indexOf(a), ib = STATUS_ORDER.indexOf(b);
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    return a.localeCompare(b);
+  });
+  const counts = keys.map((status) => ({ status, n: byStatus.get(status) }));
+  return { entity: "sprint-status", generatedFrom: "wiki/", total: sprints.total, counts };
+}
+
+// activitiesByDay — activity 파일명 stem 앞 10자(YYYY-MM-DD)로 버킷. days = 일자 오름차순(시간축).
+//   Σ days.n == total == computeWikiStats().activities (listMd 와 같은 폴더 규칙으로 셈 — 드리프트 0).
+export function activitiesByDay(repoRoot = defaultRepoRoot()) {
+  const files = listMd(activitiesDir(repoRoot)); // *.md, README 제외 (activities 카운트와 같은 규칙)
+  const byDay = new Map();
+  for (const f of files) {
+    const id = f.replace(/\.md$/, "");
+    const day = (id.match(/^(\d{4}-\d{2}-\d{2})/) || [])[1];
+    if (!day) continue; // 패턴 불일치 파일은 버킷에서 제외(있다면; activities 는 모두 타임스탬프 prefix)
+    byDay.set(day, (byDay.get(day) || 0) + 1);
+  }
+  const days = [...byDay.keys()].sort().map((day) => ({ day, n: byDay.get(day) }));
+  const total = days.reduce((s, d) => s + d.n, 0);
+  return { entity: "activities-by-day", generatedFrom: "wiki/activities/", total, days };
+}
+
+// opCounts — listActivities groups 를 재사용해 op 별 카운트. ops = n 내림차순(타이=op 알파벳).
+//   Σ ops.n == total == computeWikiStats().activities == listActivities().total (단일 op 출처 — 드리프트 0).
+export function opCounts(repoRoot = defaultRepoRoot()) {
+  const list = listActivities(repoRoot);
+  const ops = list.groups
+    .map((g) => ({ op: g.op, n: g.count }))
+    .sort((a, b) => (b.n - a.n) || a.op.localeCompare(b.op));
+  return { entity: "op-counts", generatedFrom: "wiki/activities/", total: list.total, ops };
+}
+
+// computeDashboard — status_dashboard 도구·--http GET / 가 쓰는 대시보드 payload. 6 카운트 키(computeWikiStats)
+//   그대로 + charts 키(차트 3종). computeWikiStats 는 불변(6키 동치 보존) — charts 는 여기 조합에서만 붙는다.
+export function computeDashboard(repoRoot = defaultRepoRoot()) {
+  return {
+    ...computeWikiStats(repoRoot),
+    charts: {
+      sprintStatus: sprintStatusCounts(repoRoot),
+      byDay: activitiesByDay(repoRoot),
+      ops: opCounts(repoRoot),
+    },
+  };
+}
+
 // getDoc: ref(activity stem 또는 wiki ref) → 문서 1개. 없으면 null. (LLM 0·네트워크 0·읽기만 — 불변 유지.)
 export function getDoc(repoRoot = defaultRepoRoot(), ref = "") {
   const r0 = typeof ref === "string" ? ref.trim().replace(/^\[\[/, "").replace(/\]\]$/, "").replace(/\.md$/i, "").replace(/^\/+|\/+$/g, "") : "";
