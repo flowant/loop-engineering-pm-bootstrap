@@ -11,9 +11,10 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { computeWikiStats, listActivities, getActivity, getDoc, listSprints, listSkills, listConcepts, listProjects, listCategory, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
+import { computeWikiStats, computeDashboard, listActivities, getActivity, getDoc, listSprints, listSkills, listConcepts, listProjects, listCategory, sprintStatusCounts, activitiesByDay, opCounts, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
 import { renderMarkdown } from "../src/md-render.js";
 import { mermaidToSvg } from "../src/mermaid-svg.js";
+import { svgDonut, svgSparkline, svgHBars } from "../src/render-html.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const serverPath = resolve(here, "..", "src", "server.js");
@@ -90,6 +91,14 @@ check("A: status_dashboard 6 키 정수 ≥ 0", dash && KEYS.every((k) => Number
 check("A: sprints ≥ 1 (sanity)", dash && dash.sprints >= 1, dash ? `sprints=${dash.sprints}` : "");
 const freshStats = computeWikiStats(repoRoot);
 check("A: 동치 dashboard == computeWikiStats", dash && KEYS.every((k) => dash[k] === freshStats[k]), `tool=${dash ? JSON.stringify(pick(dash, KEYS)) : "?"} fresh=${JSON.stringify(pick(freshStats, KEYS))}`);
+
+// A-charts(#14). status_dashboard payload 가 charts(차트 데이터) 를 싣는다 + 차트 동치(Σn==카운트, 드리프트 0).
+const ch = dash?.charts;
+const sumN = (arr) => (arr || []).reduce((s, x) => s + x.n, 0);
+check("A: status_dashboard.charts 3 섹션(sprintStatus·byDay·ops)", !!(ch && ch.sprintStatus && ch.byDay && ch.ops), ch ? Object.keys(ch).join(",") : "(none)");
+check("A: charts.sprintStatus Σcounts.n == dash.sprints(동치)", !!ch && sumN(ch.sprintStatus.counts) === dash.sprints && ch.sprintStatus.total === dash.sprints, ch ? `Σ=${sumN(ch.sprintStatus.counts)} sprints=${dash?.sprints}` : "");
+check("A: charts.byDay Σdays.n == dash.activities(동치)", !!ch && sumN(ch.byDay.days) === dash.activities && ch.byDay.total === dash.activities, ch ? `Σ=${sumN(ch.byDay.days)} activities=${dash?.activities}` : "");
+check("A: charts.ops Σops.n == dash.activities(동치)", !!ch && sumN(ch.ops.ops) === dash.activities && ch.ops.total === dash.activities, ch ? `Σ=${sumN(ch.ops.ops)} activities=${dash?.activities}` : "");
 
 // A4. status_list — total≥1, Σcount==total, 동치
 let list = null;
@@ -197,6 +206,18 @@ check(
   dashHtml?.text ? `cat=${dashHtml.text.includes("data-category")} sort=${dashHtml.text.includes("data-sort")} tool=${dashHtml.text.includes("status_category")} refresh=${dashHtml.text.includes("data-nav-refresh")} doc=${dashHtml.text.includes("data-doc-ref")}` : "(none)"
 );
 
+// C6(#14). 번들(dashboard)에 차트 흔적 — chart-donut·chart-spark·chart-hbars(차트 마크업 클래스) + sprintStatus(payload 키).
+//   list 번들은 charts 미사용(dashboardBody tree-shake) → dashboard 만 검사(정직). svgDonut 등 함수명은 minify
+//   리네임되므로 grep 안 함 — 실제 번들에 남는 클래스/키 문자열만 판정.
+function has14Traces(html) {
+  return !!html && html.includes("chart-donut") && html.includes("chart-spark") && html.includes("chart-hbars") && html.includes("sprintStatus");
+}
+check(
+  "C: 번들(dashboard)에 #14 차트 흔적(chart-donut·chart-spark·chart-hbars·sprintStatus)",
+  has14Traces(dashHtml?.text),
+  dashHtml?.text ? `donut=${dashHtml.text.includes("chart-donut")} spark=${dashHtml.text.includes("chart-spark")} hbars=${dashHtml.text.includes("chart-hbars")} ss=${dashHtml.text.includes("sprintStatus")}` : "(none)"
+);
+
 try { await client.close(); } catch { /* 종료 정리 실패는 판정 무관 */ }
 
 // ====================== B. 로컬 HTTP 뷰 ======================
@@ -237,6 +258,13 @@ try {
     const allCards = ["sprints", "activities", "skills", "concepts", "projects"].every((k) => body.includes(`data-category="${k}"`));
     check("B: GET / 카드 5키 모두 data-category(클릭 가능)", allCards, `allCards=${allCards}`);
     check("B: GET / 새로고침 버튼(navbtn)", body.includes('class="navbtn"') && body.includes("새로고침"), `navbtn=${body.includes('class="navbtn"')}`);
+
+    // #14 차트 3종 인라인 SVG — donut(<circle)·sparkline(<polyline)·hbars(<rect) 각 존재 + 외부 리소스 참조 0.
+    check("B: GET / 차트 donut(chart-donut + <circle)", body.includes("chart-donut") && body.includes("<circle"), `donut=${body.includes("chart-donut")} circle=${body.includes("<circle")}`);
+    check("B: GET / 차트 sparkline(chart-spark + <polyline)", body.includes("chart-spark") && body.includes("<polyline"), `spark=${body.includes("chart-spark")} polyline=${body.includes("<polyline")}`);
+    check("B: GET / 차트 hbars(chart-hbars + <rect)", body.includes("chart-hbars") && body.includes("<rect"), `hbars=${body.includes("chart-hbars")} rect=${body.includes("<rect")}`);
+    check("B: GET / 차트 범례(legend)", body.includes('class="legend"'), `legend=${body.includes('class="legend"')}`);
+    check("B: GET / 외부 리소스 참조 0(차트 포함)", !(/(?:src|href)\s*=\s*["']https?:\/\//i.test(body)), "ext-ref");
 
     // GET /item/<유효 id>
     if (firstId) {
@@ -364,6 +392,44 @@ try {
   const badRefs = [];
   for (const { fn } of enums) for (const it of fn(repoRoot).items) if (!getDoc(repoRoot, it.ref)) badRefs.push(it.ref);
   check("E: 모든 enumerate ref → getDoc non-null(라운드트립)", badRefs.length === 0, badRefs.length ? badRefs.join("; ") : "ALL OK");
+}
+
+// ====================== E-charts. 집계 단위(#14) — 동치·형태 불변·순수 차트 렌더 ======================
+// 차트 수치 날조 0 게이트: 집계 Σn == computeWikiStats 해당 키(드리프트 0) + 단일 status/op 출처 일치 +
+// 형태 불변(일자 오름차순·op 내림차순) + 순수 렌더(빈/단일점 graceful). 데이터레이어 결정론 실측(spec §5-E18~20).
+{
+  const fresh = computeWikiStats(repoRoot);
+  const ssc = sprintStatusCounts(repoRoot);
+  const abd = activitiesByDay(repoRoot);
+  const opc = opCounts(repoRoot);
+  const sN = (arr) => arr.reduce((s, x) => s + x.n, 0);
+  // E18. 집계 3종 동치 (Σn == computeWikiStats 해당 키 == 집계 total, 드리프트 0).
+  check("E: sprintStatusCounts Σn == computeWikiStats.sprints(동치)", sN(ssc.counts) === fresh.sprints && ssc.total === fresh.sprints, `Σ=${sN(ssc.counts)} sprints=${fresh.sprints}`);
+  check("E: activitiesByDay Σn == computeWikiStats.activities(동치)", sN(abd.days) === fresh.activities && abd.total === fresh.activities, `Σ=${sN(abd.days)} activities=${fresh.activities}`);
+  check("E: opCounts Σn == computeWikiStats.activities(동치)", sN(opc.ops) === fresh.activities && opc.total === fresh.activities, `Σ=${sN(opc.ops)} activities=${fresh.activities}`);
+  // E18b. opCounts 분포 == listActivities 분포 · sprintStatusCounts 분포 == listSprints status 분포 (단일 출처 — 드리프트 0).
+  const la = listActivities(repoRoot);
+  const laMap = JSON.stringify(la.groups.map((g) => [g.op, g.count]).sort());
+  const ocMap = JSON.stringify(opc.ops.map((o) => [o.op, o.n]).sort());
+  check("E: opCounts 분포 == listActivities op 분포(단일 출처)", laMap === ocMap, ocMap);
+  const sp = listSprints(repoRoot);
+  const spDist = {}; for (const it of sp.items) spDist[it.status] = (spDist[it.status] || 0) + 1;
+  const sscDist = Object.fromEntries(ssc.counts.map((c) => [c.status, c.n]));
+  check("E: sprintStatusCounts 분포 == listSprints status 분포(단일 출처)", JSON.stringify(spDist) === JSON.stringify(sscDist), `${JSON.stringify(sscDist)} vs ${JSON.stringify(spDist)}`);
+  // E19. 형태 불변: byDay 일자 오름차순 + 각 YYYY-MM-DD · opCounts n 내림차순.
+  const daysAsc = JSON.stringify(abd.days.map((d) => d.day)) === JSON.stringify([...abd.days.map((d) => d.day)].sort());
+  const dayFmt = abd.days.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.day));
+  check("E: activitiesByDay 일자 오름차순 + YYYY-MM-DD 형식", daysAsc && dayFmt, `asc=${daysAsc} fmt=${dayFmt}`);
+  const opsDesc = opc.ops.every((o, i) => i === 0 || opc.ops[i - 1].n >= o.n);
+  check("E: opCounts n 내림차순", opsDesc, opc.ops.map((o) => `${o.op}:${o.n}`).join(","));
+  // E20. 순수 차트 렌더 단위 — 비어있지 않은 <svg> 산출 + 빈/단일점 입력 graceful(throw 0).
+  const donut = svgDonut(ssc.counts.map((c) => ({ label: c.status, n: c.n })), { total: ssc.total });
+  const spark = svgSparkline(abd.days.map((d) => ({ label: d.day, n: d.n })));
+  const hbars = svgHBars(opc.ops.map((o) => ({ label: o.op, n: o.n })));
+  check("E: svgDonut/Sparkline/HBars → 비어있지 않은 <svg>", donut.includes("<svg") && spark.includes("<svg") && hbars.includes("<svg"), `donut=${donut.includes("<svg")} spark=${spark.includes("<svg")} hbars=${hbars.includes("<svg")}`);
+  let graceful = true;
+  try { svgDonut([]); svgSparkline([]); svgHBars([]); svgSparkline([{ label: "2026-06-24", n: 3 }]); } catch { graceful = false; }
+  check("E: 빈/단일점 차트 입력 graceful(throw 0)", graceful, graceful ? "ok" : "threw");
 }
 
 // ====================== 판정 ======================

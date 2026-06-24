@@ -32,7 +32,7 @@
 - [x] C3 차트 SVG 렌더(svgDonut·svgSparkline·svgHBars + dashboardBody charts 섹션)
 - [x] C4 status_dashboard payload 확장(server + render.js)
 - [x] C5 클라 App 렌더 확인 + 빌드(vite)
-- [ ] C6 smoke 갱신·검증(집계 동치 + 차트 SVG 흔적)
+- [x] C6 smoke 갱신·검증(집계 동치 + 차트 SVG 흔적)
 - [ ] C7 activity + retro + 진화(skill)
 
 ## task 인덱스
@@ -44,6 +44,11 @@
 - 2026-06-24 `task` T2 데이터레이어 — sprintStatusCounts·activitiesByDay·opCounts·computeDashboard 추가(기존 함수 불변). node 실측: 상태합14==sprints·일자합14==activities·op합14==activities·정렬 불변·6키 불변 전부 PASS.
 - 2026-06-24 `task` T3 차트 SVG 렌더 — svgDonut(stroke-dasharray 링+범례)·svgSparkline(polyline+area+dots)·svgHBars(opColor); 단일 svgBars→charts 섹션 교체+차트 CSS. 순수(node:fs 0)·외부ref 0·빈/단일점 graceful 실측 PASS.
 - 2026-06-24 `task` T4 payload 확장 — status_dashboard·--http GET / 가 computeDashboard(6키+charts) 반환/렌더. 도구 4개 불변·6키+charts3 동치 stdio 실측 PASS. 클라 App 무변경(charts 가 stats 안에 옴).
+- 2026-06-24 `task` T5 빌드 — vite singlefile 재빌드(dist/dashboard.html·list.html)·버전 0.7.0·lock 동기. 번들 흔적 chart-donut/spark/hbars/sprintStatus YES·외부참조 0 실측.
+- 2026-06-24 `task` T6 smoke — A-charts(payload 동치)·B(차트 3 SVG)·C(#14 흔적)·E18~20(집계 동치/형태/순수렌더) 추가. **smoke 104/104 PASS** · spec §6 verify_command 전수 PASS(grep 18+build+smoke, FAIL 0).
 
 ## 결과 (완료 시 채움 — 진행 중엔 placeholder)
-- (진행 중)
+- 추가 차트 3종: **donut**(sprint status 완료13/진행1)·**sparkline**(일자별 06-23:4·06-24:10)·**hbars**(op 분포 build6·ingest3·query2·…) + charts 그리드 레이아웃. 카드 5(클릭 drill-down #13 유지).
+- 동치 실측(드리프트 0): 상태합14==sprints · 일자합14==activities · op합14==activities. 단일 status/op 출처(listSprints·listActivities) 분포 일치.
+- **smoke 104/104** · **verify_command 전수 PASS**. 데이터레이어 LLM/네트워크/쓰기 0·인라인 SVG only(외부 CDN 0·CSP-safe).
+- 정직 경계(#11~#13 계승): 서버/순수모듈 node 결정론 실측까지. 호스트 iframe 실렌더(차트가 화면에 보임)는 사용자 Claude Desktop 확인 영역.
