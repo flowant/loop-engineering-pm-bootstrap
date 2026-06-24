@@ -67,12 +67,12 @@ T1 에 매핑표, T5(dogfood)에서 grep 으로 실측.
   포인터는 **제거**("의미 없으면 제거").
 
 ## checkpoint
-- [x] C0: sprint 생성 + recall + 설계 결정(D1~D6) 명시 — **이 커밋**.
-- [ ] C1: schema 갱신(CLAUDE.md §0/1/2/7/8/9 + wiki-operations concept) — log 제거·activities 단일 타임라인·활동 경계·query op 정합(F1).
-- [ ] C2: 역참조 마이그레이션(LIVE repoint + 역사 de-link) — `⟦log⟧` 90 처리.
-- [ ] C3: `git rm wiki/log.md` — 파일 제거.
-- [ ] C4: lint dogfood(검증절 실행: dangling 0·무손실 실측·빠른 스캔 작동) + activity 5W1H.
-- [ ] C5: retro + 진화 판정 + index 최종.
+- [x] C0: sprint 생성 + recall + 설계 결정(D1~D6) 명시.
+- [x] C1: schema 갱신(CLAUDE.md §1/2/7/8/9 + wiki-operations) — log 제거·activities 시간축 spine·활동 경계 절 신설·op 집합 query(F1)·refactor.
+- [x] C2: 역참조 마이그레이션 — `⟦log⟧` 90 → LIVE 8 repoint + 역사 de-link. dangling 0 보장.
+- [x] C3: `git rm wiki/log.md` — 파일 제거. 삭제 직후 dangling 0·UNRESOLVED 0 실측.
+- [x] C4: lint dogfood(7 차원 + 무손실 26 op + stale 1 정정) + activity 5W1H.
+- [x] C5: retro + 진화 판정(skill 미생성, 정직) + index(sprint·activity) 등록.
 
 ## task 인덱스
 - [[sprints/2026-06-24-151449-remove-log-absorb-timeline/tasks/T1-design-noloss-map]] — 설계 확정 + 26 op→anchor 무손실 매핑표.
@@ -84,9 +84,50 @@ T1 에 매핑표, T5(dogfood)에서 grep 으로 실측.
 
 ## 로그 (sprint 내부)
 - C0: sprint 생성. recall = #6 retro 1순위(이중 타임라인)·#6 발견③·carry F1. 설계 D1~D6 확정(사용자=제거판).
+- C1: schema 갱신(CLAUDE.md §1/2/7/8/9 + wiki-operations). §8 에 **활동 경계 절** 신설(헤드라인→activity/프로세스→sprint.md). op 집합에 query(F1)·refactor.
+- C2: ⟦log⟧ 90 마이그레이션. LIVE 8(index·README·sources×3·skills×3) repoint + 역사 33 de-link(perl, 역사 위조 금지). dangling 0.
+- C3: `git rm wiki/log.md`. 삭제 직후 실측 — log.md 부재·dangling 0·UNRESOLVED 0·빠른 스캔(ls 13 anchor) 작동.
+- C4: [[skills/lint]] dogfood(2번째 사용). 7 차원: 끊긴링크 0·orphan 0·모순 0 / stale 진짜 1(source 매핑 표) 그 자리 정정 / index 누락 1=WIP. 무손실 26 op 추적 실측. dogfood 메타=검증절 #8(grep log.md) 결합 발견·교체. + activity 5W1H.
+- C5: retro·진화 판정·index(sprint #7·activity #7) 등록.
 
 ## 결과 (종료)
-_(C5 에서 채움)_
+**목표 4/4 달성(전부 실측 입증)**:
+1. **log.md 제거 + 시간축 흡수** ✓ — `wiki/log.md`(182줄·26 op) 삭제. 시간 축 = activities 파일명 + sprint 폴더명(파생, 손-유지 0).
+   프로세스 op(sprint·task·retro·skill)은 **활동 경계 규칙**(§8 신설)대로 sprint.md `## 로그` 절에 — 시간축에서 안 사라짐.
+2. **`⟦log⟧` 역참조 90 무-깨짐** ✓ — LIVE 8 repoint + 역사 de-link → `grep -rn '\[\[log\]\]'`·빠른 lint UNRESOLVED **둘 다 0**(리터럴 토큰까지).
+3. **무손실(추적성)** ✓ — 옛 26 op → 7 activity + 6 sprint 폴더 + 3 SKILL.md 추적 가능(T1 매핑표 실측).
+4. **빠른 스캔 대체 + schema 정합** ✓ — `ls -1d wiki/activities/*.md wiki/sprints/*/ | sort`(13 anchor). schema(CLAUDE.md·wiki-operations) 새 모델로 갱신, F1(query op) 닫음.
+
+**됐다**: 위 4개 모두. **안 된 것/정직**: 단일-명령 26-op 스캔 **상실**(굵은 ls + sprint.md drill-in 2단계로 열화 = 동등 아님).
+intra-sprint op 분-timestamp 단일질의 **손실**(순서·sprint시각은 sprint.md 에 보존). 무손실은 **추적성** 기준이지 분-정밀 기준 아님.
 
 ## 회고
-_(C5 에서 채움)_
+**교훈 1 — refactor = 첫 목적적 schema 수정**: #1~#6 은 schema 갭을 *보고만* 했다(매뉴얼 정본은 못 고치니
+schema 에 명문화). #7 은 사용자가 **schema 변경 자체를 목표로** 줬다 → CLAUDE.md §1/2/7/8/9 + wiki-operations 를
+*목적적으로* 고친 첫 사례. 새 op `refactor`(구조 변경)도 이때 op 어휘집에 추가. 위키가 자기 구조를 수술할 수 있음을 시연.
+
+**교훈 2 — 활동 경계 규칙이 빠진 조각이었다**: #6 은 "이중 타임라인"을 봤지만 *왜* 중복인지의 근본은
+"**어느 op 가 activity 를 받나**"가 §8 에 미정의였던 것. #7 이 그 규칙(헤드라인→activity / 프로세스→sprint.md 로그)을
+신설해 log.md 의 **존재 이유 자체를 없앴다** — log 가 하던 일(프로세스 op 시간축)을 sprint.md 가, 헤드라인 시간축을
+activities 파일명이 떠맡으니 별도 파일이 불필요. 삭제는 결과일 뿐, 진짜 작업은 경계 규칙 정의.
+
+**교훈 3 — 정직한 trade-off(강등 대비)**: 강등판은 단일-명령 26-op 스캔을 살리지만 **손-유지 파일이 잔존**(병의
+경증화). 제거판은 병을 뿌리뽑되 **단일-명령 스캔을 잃음**(굵은 ls + drill-in 2단계로 열화). 사용자가 "뿌리뽑기"를
+택했고, 나는 **동등하다고 주장하지 않고** 무엇을 잃었는지(스캔 열화·분-timestamp 단일질의 손실) 명시했다. 무손실은
+**추적성** 기준임을 못박음 — 분-정밀까지 무손실이라 하면 거짓.
+
+**교훈 4 — dogfood 가 스킬 자기-갭을 또 드러냄**: [[skills/lint]] 검증절 #8 이 `grep log.md` 에 하드코딩 = 스킬이
+제 검증을 폐지 대상에 결합. 마이그레이션이 이걸 강제로 노출 → 교체. #6(placeholder 필터 갭)에 이어 **"만든 즉시
+실전 투입이 갭을 표면화"** 패턴 2회째. 또 빠른-lint 한 줄이 내 eyeball 이 놓친 한 줄-동거 ⟦log⟧ 1건을 잡음 = 결정론 점검의 값.
+
+**진화 판정(§6-5)**: refactor **1회차** → 자율(2회+) 미충족. 사람도 "스킬로 만들라" 지시 없음 → **skill 미생성**(정직,
+#4 query 1회차·#1 ingest 1회차와 동형 규율 — 없는 진화 날조 안 함). refactor 절차(구조 발견→설계→마이그레이션→삭제→
+dogfood)는 2회차 skill 화 씨앗으로 박제.
+
+**매뉴얼 갭(보고)**: 정본 `MANUAL.ko.md` 는 `refactor` op·활동 경계 규칙·시간축 spine=activities 를 모름(여전히
+log.md 전제 가능성). schema(`CLAUDE.md`)에만 반영 — 정본 수정 권한 밖, 보고만(§6 두 경로 갭 G10 과 같은 처리).
+
+**다음 후보**: (1) 2번째 refactor 발생 시 refactor-skill §6-5 판정 · (2) 매뉴얼 정본 동기화(시간축 모델·refactor·경계 규칙) ·
+(3) 첫 프로젝트 namespace 시연(공통 자산만 6 sprint — projects/ 아직 빈 채) · (4) 정기 lint.
+
+**sprint #7 종료.**

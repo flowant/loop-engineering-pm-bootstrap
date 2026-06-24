@@ -20,7 +20,8 @@
 - [[activities/2026-06-23-230026-ingest-autonomous-agents]] — 3번째 소스(Lilian Weng "LLM Powered Autonomous Agents") ingest, **ingest-source skill 첫 dogfood**(검증절 8/8 PASS) + touch 7 + 스킬 2곳 fix.
 - [[activities/2026-06-24-104200-query-self-application]] — **query 연산 첫 시연**: 위키 방법론↔Weng 3컴포넌트 자기적용 질문에 §7 query 로 답해 새 합성 페이지 되먹임(외부 소스 0 = compounding 실증). 성립 4/어긋남 5.
 - [[activities/2026-06-24-110200-query-honesty-invariant]] — **2번째 query**: §10 정직 불변식↔에이전트 설계 인식론(#4 와 다른 축)에 §7 query 로 답해 [[concepts/honesty-invariant]] 되먹임(외부 소스 0). 세 후보 채점 + ground-truth 발굴 + 고유 조항 1. 이 query 가 §6-5 트리거를 채워 query 스킬 탄생 촉발(메타-루프).
-- [[activities/2026-06-24-145909-lint-skill]] — **lint 첫 standalone 시연 + lint 스킬 생성**(sprint #6 헤드라인): §7 7 차원 결정론 점검(기존 위키 5 차원 깨끗·진짜 발견 3) → [[skills/lint]] 정형화(사람-지시 경로 2). 3 연산 삼각 완성 + 구조 발견(log↔activities 이중 타임라인, #7 입력).
+- [[activities/2026-06-24-145909-lint-skill]] — **lint 첫 standalone 시연 + lint 스킬 생성**(sprint #6 헤드라인): §7 7 차원 결정론 점검(기존 위키 5 차원 깨끗·진짜 발견 3) → [[skills/lint]] 정형화(사람-지시 경로 2). 3 연산 삼각 완성 + 구조 발견(log↔activities 이중 타임라인, #7 에서 해소).
+- [[activities/2026-06-24-153746-remove-log-absorb-timeline]] — **log.md 완전 제거 + 시간순 기능 activities 흡수**(refactor, sprint #7): #6 이중 타임라인 병을 파일 삭제로 해소. 옛 log 위키링크(⟦log⟧) 90 무-깨짐 마이그레이션(dangling 0)·무손실(26 op 추적)·[[skills/lint]] dogfood(2번째 사용, stale 1 정정)·schema 갱신. 시간 축 spine = 이제 이 activities/ 타임라인 자체.
 
 ## Skills (공통) — `skills/`
 프로젝트 무관 공통 skill. `.claude/skills` 가 이 폴더를 가리킨다(심볼릭 링크).
@@ -56,6 +57,7 @@
 - [[sprints/2026-06-24-102247-query-self-application/sprint]] — #4 **query 연산 첫 시연**(위키 방법론↔Weng 3컴포넌트 자기적용 → 새 합성 페이지 되먹임, 성립 4/어긋남 5) (완료, range=공통).
 - [[sprints/2026-06-24-104711-query-honesty-invariant/sprint]] — #5 **2번째 query**(§10 정직 불변식↔에이전트 설계 인식론 → [[concepts/honesty-invariant]] 되먹임) + **query 스킬 탄생 §6-5 판정**(아크 캡스톤) (완료, range=공통).
 - [[sprints/2026-06-24-144822-lint-skill/sprint]] — #6 **lint 첫 standalone 시연 + lint 스킬 생성**(헤드라인): §7 7 차원 점검(기존 위키 5 차원 깨끗·발견 3) → [[skills/lint]](사람-지시 경로 2) + 구조 발견(이중 타임라인 #7 입력) (완료, range=공통).
+- [[sprints/2026-06-24-151449-remove-log-absorb-timeline/sprint]] — #7 **log.md 완전 제거 + 시간순 기능 activities 흡수**(refactor, 첫 목적적 schema 수정): 이중 타임라인 병을 파일 삭제로 해소. 역참조 90 무-깨짐·무손실 26 op·[[skills/lint]] dogfood·op 집합 query(F1)·refactor 추가 (완료, range=공통).
 
 ## Projects — `projects/<project-id>/`
 프로젝트별 격리 namespace.
