@@ -126,18 +126,22 @@ spine(index 내용축 · activities 시간축)·skills/·projects/·raw/ 뿐. (`
       sprint 생성·task·retro·skill 생성. sprint.md 자체가 sprint 폴더명 타임스탬프로 시간축에 위치.
   - **op 어휘집** = {bootstrap, ingest, query, lint, refactor, build, sprint, task, retro, skill}
     (헤드라인 = ingest/query/lint/refactor/build/bootstrap · 프로세스 = sprint/task/retro/skill). sprint.md 로그 절·retro 가 이 어휘로 op 태그. (`build` = sprint #8 신설, 코드 제품 산출.)
-  - **전체 시간축 스캔** = `ls -1d wiki/activities/*.md wiki/sprints/*/ wiki/projects/*/sprints/*/ | sort`
-    (굵은 눈금: 헤드라인+공통/프로젝트 sprint 경계) + 특정 `sprint.md` 의 `## 로그` 절 drill-in(잔 눈금).
-    **별도 시간순 로그 파일을 손으로 유지하지 않는다**(이중 기록 금지, sprint #7).
+  - **전체 시간축 스캔**(굵은 눈금: 헤드라인+공통/프로젝트 sprint 경계) — 파일명 타임스탬프로 **전역 시간순** 정렬
+    (단순 `| sort` 는 폴더 prefix 로 그룹핑돼 공통/프로젝트가 섞이므로 타임스탬프 추출 정렬을 쓴다, sprint #8):
+    ```
+    ls -1d wiki/activities/*.md wiki/sprints/*/ wiki/projects/*/sprints/*/ 2>/dev/null \
+      | sed -E 's#.*/([0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6})[^/]*/?$#\1\t&#' | grep '^[0-9]' | sort | cut -f2-
+    ```
+    + 특정 `sprint.md` 의 `## 로그` 절 drill-in(잔 눈금). **별도 시간순 로그 파일을 손으로 유지하지 않는다**(이중 기록 금지, sprint #7).
 - **sprint**: `sprint.md` + `tasks/T<N>-*.md`. sprint.md = 목표·맥락·checkpoint·task 인덱스·**로그(프로세스 op 시간축)**·결과.
 - **skill**: `<...>/skills/<name>/SKILL.md`. 필수 절 = **언제 쓰나 · 입출력 · 절차 ·
   검증절(PASS/FAIL 판정법)**. 검증절 없으면 미완성.
 - **project README**: 목표·범위·상태.
 
 ## 9. recall
-`activities/` 파일명 시각순 훑기 + [[index]]/카탈로그 훑기 또는 grep. 빠른 시간축 스캔(최근 N) =
-`ls -1d wiki/activities/*.md wiki/sprints/*/ wiki/projects/*/sprints/*/ | sort | tail`(헤드라인+공통/프로젝트
-sprint 경계) → 필요시 특정 `sprint.md` 의 `## 로그` 절 drill-in(intra-sprint 프로세스 op). 규모 커지면 검색 도구 연동.
+`activities/` 파일명 시각순 훑기 + [[index]]/카탈로그 훑기 또는 grep. 빠른 시간축 스캔(최근 N, 전역 시간순) =
+§8 의 타임스탬프-정렬 스캔에 ` | tail`(헤드라인+공통/프로젝트 sprint 경계) → 필요시 특정 `sprint.md` 의
+`## 로그` 절 drill-in(intra-sprint 프로세스 op). 규모 커지면 검색 도구 연동.
 
 ## 10. invariant & 정직 (모든 루프 공통)
 - 종료조건·예산 상한·**"무엇이든 기록(no-op·실패 포함)"**·재실행 안전(checkpoint).

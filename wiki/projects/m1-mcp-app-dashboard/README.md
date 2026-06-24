@@ -40,8 +40,8 @@ services/m1-mcp-app-dashboard/        # 코드 (repo 루트 — 위키 밖)
 - **smoke**: `npm run smoke`(stdio JSON-RPC `tools/list`+`tools/call`) = 코드 결정론 검증 게이트.
 
 ## 상태
-- **sprint #8 (진행/이번)**: namespace 생성 + spec-first + MCP scaffold + status_dashboard + smoke. **상태는 sprint.md 결과 절 참조.**
-- **다음(sprint #9 후보)**: 대시보드 뷰 + 도구 2개(list·item).
+- **sprint #8 (완료)**: namespace 생성 + spec-first + MCP scaffold + status_dashboard + smoke. **smoke PASS 8/8 · verify_command 4/4**(실측). 도구 1개·stdio only·뷰 없음(MVP). 상세 = sprint.md 결과/회고 절.
+- **다음(sprint #9 후보)**: 대시보드 뷰 + 도구 2개(`list_<entity>`·`item_<entity>`) · live vs 빌드-스냅샷 drift 노출.
 
 ## 관련
 - 첫 sprint = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-170740-bootstrap-mcp-dashboard/sprint]]
