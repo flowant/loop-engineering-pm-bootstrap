@@ -1,7 +1,8 @@
 // smoke — 코드의 결정론 검증 게이트(위키 lint 에 해당). spec §5.
 // A. stdio MCP: JSON-RPC tools/list(3) + tools/call(status_dashboard·status_list·status_item) + 동치 + 게이트.
 // B. 로컬 HTTP 뷰: --http spawn → 실제 URL 파싱 → GET / · GET /item/<id> · 404.
-// C. ext-apps MCP App: tools/list 의 _meta.ui.resourceUri + resources/list(2 uri) + resources/read(HTML 실측).
+// C. ext-apps MCP App: tools/list 의 _meta.ui.resourceUri + resources/list(2 uri) + resources/read 가
+//    **번들된 ext-apps 클라이언트 App HTML**(<script type=module·App 흔적·인라인 CSS/SVG·외부 ref 0) 실측 (#11).
 // 하나라도 FAIL 이면 exit 1 (가짜 PASS 금지, §10 정직).
 
 import { existsSync } from "node:fs";
@@ -100,7 +101,7 @@ check("A: status_item(없는 id) → isError(negative)", badItemRes && badItemRe
 // A6. 빌드 게이트 — 산출물 존재
 check("A: 빌드 산출물 dist/wiki-stats.json 존재", existsSync(distFile), distFile);
 
-// ====================== C. ext-apps MCP App (UI 리소스) ======================
+// ====================== C. ext-apps MCP App (번들 클라이언트 App UI 리소스) ======================
 const DASHBOARD_URI = "ui://m1-dashboard/dashboard.html";
 const LIST_URI = "ui://m1-dashboard/list.html";
 const APP_MIME = "text/html;profile=mcp-app";
@@ -118,16 +119,33 @@ check("C: status_item UI 리소스 없음(JSON 전용)", uiUri(itemTool) === nul
 const resUris = (resourcesResult?.resources || []).map((r) => r.uri);
 check("C: resources/list 에 dashboard.html·list.html", resUris.includes(DASHBOARD_URI) && resUris.includes(LIST_URI), resUris.join(",") || "(none)");
 
-// C3. resources/read → HTML 실측 (mime · doctype · 통계 카드 · <svg)
+// C3. resources/read → **번들된 ext-apps 클라이언트 App HTML** 실측 (#11 핵심 — #10 "정적 구워넣기" 대비 차이).
+//   CSP 의 실제 관심 = 외부 "리소스 참조"(src=/href=/url(=http) 0. 번들 lib 코드의 https 문자열
+//   (json-schema $id·UA "Cloudflare" 감지 등)은 리소스 로드가 아니므로 무관 — 단순 substring 스캔 금지(false positive).
+const hasExternalRef = (html) => /(?:src|href)\s*=\s*["']https?:\/\//i.test(html) || /url\(\s*["']?https?:\/\//i.test(html);
+// 번들 클라이언트 App 판정: doctype + 번들 script(module) + ext-apps 클라이언트 흔적 + 인라인 CSS + 외부 ref 0 + 도구별 흔적.
+function isClientAppBundle(html, ...traces) {
+  if (!html || !html.startsWith("<!doctype html")) return false;
+  if (!html.includes('<script type="module"')) return false; // 번들된 클라이언트 App (정적 #10 엔 없던 핵심 차이)
+  if (!html.includes("callServerTool")) return false;          // ext-apps 클라이언트 흔적(번들 JS 안)
+  if (!html.includes("--accent")) return false;                // 인라인 CSS(STYLE)
+  if (hasExternalRef(html)) return false;                      // 외부 리소스 로드 0
+  return traces.every((t) => html.includes(t));
+}
 const dashHtml = dashReadRes?.contents?.[0];
+const listHtml = listReadRes?.contents?.[0];
 check("C: resources/read(dashboard) mime text/html;profile=mcp-app", dashHtml?.mimeType === APP_MIME, dashHtml?.mimeType || "(none)");
 check(
-  "C: resources/read(dashboard) HTML(doctype·통계카드·<svg)",
-  !!dashHtml?.text && dashHtml.text.startsWith("<!doctype html") && dashHtml.text.includes(`<div class="n">${freshStats.sprints}</div>`) && dashHtml.text.includes("<svg"),
-  dashHtml ? `len=${dashHtml.text.length} sprints=${freshStats.sprints}` : "(none)"
+  "C: read(dashboard) = 번들 클라이언트 App(<script module·App흔적·인라인CSS·<svg·외부ref 0)",
+  isClientAppBundle(dashHtml?.text, "status_dashboard") && dashHtml.text.includes("<svg"), // dashboard 만 svgBars(차트)
+  dashHtml?.text ? `len=${dashHtml.text.length} script=${dashHtml.text.includes('<script type="module"')} svg=${dashHtml.text.includes("<svg")} extRef=${hasExternalRef(dashHtml.text)}` : "(none)"
 );
-const listHtml = listReadRes?.contents?.[0];
-check("C: resources/read(list) HTML(op 표)", !!listHtml?.text && listHtml.text.includes("activities — op"), listHtml ? `len=${listHtml.text.length}` : "(none)");
+check("C: resources/read(list) mime text/html;profile=mcp-app", listHtml?.mimeType === APP_MIME, listHtml?.mimeType || "(none)");
+check(
+  "C: read(list) = 번들 클라이언트 App(<script module·App흔적·인라인CSS·외부ref 0)",
+  isClientAppBundle(listHtml?.text, "status_list"), // list 는 svgBars 미사용(tree-shake) → <svg 미요구
+  listHtml?.text ? `len=${listHtml.text.length} script=${listHtml.text.includes('<script type="module"')} extRef=${hasExternalRef(listHtml.text)}` : "(none)"
+);
 
 try { await client.close(); } catch { /* 종료 정리 실패는 판정 무관 */ }
 
