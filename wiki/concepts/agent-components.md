@@ -56,6 +56,11 @@ call/retrieve/plan 3레벨 벤치마크).
 > 분할)을 하나의 렌즈로 통합하고 **어긋나는 곳**(1:N 경계·RAG↔사전합성·brain 휘발·실행모드)을 발굴한
 > 결과 → [[concepts/loop-engineering-as-autonomous-agent]]. (이 페이지가 그 자기적용의 정본 출처.)
 
+> **→ 자기적용 합성(query #5)**: 위 self-reflection 의 **Reflexion**(reward·휴리스틱으로 환각 trajectory
+> 감지·교정)을 §10 정직 불변식과 대조 → §10 "실패도 기록"이 Reflexion 감지·교정의 *전제*이나 매핑은 **부분**
+> (Reflexion=reward 결합/도구적이고 null trajectory 를 버리는 반면 §10=규칙/구성적이고 "'없음'도 유효한
+> 결과"로 남김 = §10 고유 조항) → [[concepts/honesty-invariant]].
+
 ## 관련
 [[sources/llm-powered-autonomous-agents]] · [[concepts/effective-agents]] · [[concepts/llm-maintained-wiki]] ·
-[[concepts/wiki-operations]] · [[concepts/loop-engineering-as-autonomous-agent]]
+[[concepts/wiki-operations]] · [[concepts/loop-engineering-as-autonomous-agent]] · [[concepts/honesty-invariant]]

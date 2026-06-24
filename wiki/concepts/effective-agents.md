@@ -83,7 +83,15 @@ truth' 획득**(툴 결과·코드 실행)으로 진척 평가 → **체크포�
   **모순 아님** — Weng 의 *Challenges* 절(유한 컨텍스트·장기계획 취약·NL 신뢰성)이 바로 그 경계를 2023 년에
   이미 예고했다. 두 소스는 같은 한계 인식을 1년 간격으로 공유.
 
+## 교차참조 — [[concepts/honesty-invariant]] (query #5, 자기적용)
+query #5 가 이 페이지의 **세 자산**을 §10 정직 불변식에 매핑했다: ① **3원칙 ② Transparency**("계획 단계를
+명시")가 §10 "무엇이든 기록"의 가장 강한 일치(단 §10 은 청중이 사람+미래 에이전트 둘), ② **3원칙 ①
+Simplicity** 는 §10 과 ✗ 약함(인식적 겸손 ≠ 복잡도 최소화 — 억지로 안 이음), ③ **자율 루프 "환경 ground
+truth·피드백 없으면 진척 모름"**(raw §6)이 질문이 안 댄 **가장 강한 짝** = §10 "날조 금지" = 기억을
+ground truth 로 유지. 상세 → [[concepts/honesty-invariant]].
+
 ## 관련
 [[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]] ·
 [[concepts/agent-components]] · [[concepts/llm-maintained-wiki]] ·
-[[concepts/wiki-operations]] · [[concepts/wiki-three-layers]] · [[concepts/loop-engineering-as-autonomous-agent]]
+[[concepts/wiki-operations]] · [[concepts/wiki-three-layers]] · [[concepts/loop-engineering-as-autonomous-agent]] ·
+[[concepts/honesty-invariant]]

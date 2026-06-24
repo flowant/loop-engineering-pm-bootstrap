@@ -55,12 +55,16 @@
 - 단, 현재 이 위키(소스 3·페이지 ~10)는 [[index]] 카탈로그로 충분 — vector 검색은 **아직 불필요**(정직 메모,
   gist·Weng 둘 다 "소규모는 단순 검색으로 족하다"). 상세는 [[concepts/agent-components]] memory 절.
 
-## 교차참조 — [[concepts/loop-engineering-as-autonomous-agent]] (query #4, 자기적용)
-**query 연산이 이번에 처음 시연**됐다(이 페이지가 정의한 ingest/query/lint 3 연산 중 query). 그 산출물
-[[concepts/loop-engineering-as-autonomous-agent]] 자체가 "좋은 답을 채팅에 버리지 말고 위키에 되먹인다"
-(이 페이지 query 절)를 실천한 첫 사례 — query 도 ingest 처럼 compounding 함을 위키 안에서 입증.
+## 교차참조 — query 산출물 ([[concepts/loop-engineering-as-autonomous-agent]] #4 · [[concepts/honesty-invariant]] #5)
+**query 연산**(이 페이지가 정의한 ingest/query/lint 3 연산 중 하나)이 두 번 시연됐다 — 둘 다 "좋은 답을
+채팅에 버리지 말고 위키에 되먹인다"(이 페이지 query 절)를 실천:
+- **query #4** → [[concepts/loop-engineering-as-autonomous-agent]] (방법론 구조 ↔ Weng 3컴포넌트, 첫 시연).
+- **query #5** → [[concepts/honesty-invariant]] (§10 정직 불변식 ↔ 에이전트 설계 인식론, 다른 축). **2회차이므로
+  §6-5 트리거 판정 대상** → query 절차를 skill 로 정형화할지 sprint #5 T4 에서 판정(ingest 가 2회차에
+  [[skills/ingest-source]] 로 태어난 것과 대칭). query 도 ingest 처럼 compounding 함을 위키 안에서 두 번 입증.
 
 ## 관련
 [[concepts/llm-maintained-wiki]] · [[concepts/wiki-three-layers]] · [[concepts/effective-agents]] ·
-[[concepts/agent-components]] · [[concepts/loop-engineering-as-autonomous-agent]] · [[sources/llm-wiki-karpathy]] ·
+[[concepts/agent-components]] · [[concepts/loop-engineering-as-autonomous-agent]] · [[concepts/honesty-invariant]] ·
+[[sources/llm-wiki-karpathy]] ·
 [[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]]

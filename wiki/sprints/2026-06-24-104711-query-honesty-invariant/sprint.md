@@ -56,8 +56,8 @@
 
 ## checkpoint (재개 지점)
 - [x] 계획 — sprint 생성·목표 합의·recall(4축) 완료.
-- [ ] T1 query+되먹임 — 새 페이지(일치/어긋남/고유).
-- [ ] T2 배선+spine — 역링크 + index·log + lint.
+- [x] T1 query+되먹임 — 새 페이지 [[concepts/honesty-invariant]](세 후보 채점+ground-truth 발굴+고유 조항 1). 외부 사실 0.
+- [x] T2 배선+spine — 역링크 5 + index·log(query op) + lint(UNRESOLVED 0·inbound 10·오탐 1 정직 제외).
 - [ ] T3 activity — 5W1H + 프롬프트 verbatim + compounding.
 - [ ] T4 query-skill — §6-5 판정 + (충족 시) 스킬 생성·배선 검증.
 - [ ] T5 retro — 이번 종합검증 + 아크 캡스톤 → 종료.
@@ -66,6 +66,14 @@
 - [2026-06-24 10:47 KST] sprint 생성. 목표 합의(**2번째 query** — §10 정직 불변식↔에이전트 설계 + **query
   스킬 탄생 §6-5 판정**, 아크 캡스톤) + recall(4축: #4 박제 후보#1·query 절차 씨앗·ingest-source 형식·근거
   페이지). 연산=query(2회차, ingest 아님). task 5분할. 범위=공통.
+- [2026-06-24 10:55 KST] **T1 완료(§7 query 합성)**. [[index]]→근거 페이지 정독 → 인용 합성 → 새 페이지
+  [[concepts/honesty-invariant]] 되먹임(외부 사실 0). 세 후보 채점: Reflexion △부분 / Transparency ✅강함(이중
+  청중) / Simplicity ✗약함. 질문이 안 댄 더 강한 짝 발굴=자율루프 **ground-truth**. **고유 조항**="'없음'도
+  유효한 결과"(양쪽 문헌 선례 없음). 결론: 정직=영속-기억 아키텍처의 인식론적 load-bearing 기반. #4 와 다른 축.
+- [2026-06-24 10:58 KST] **T2 완료(되먹임 배선+spine+lint)**. 출처 5 concept 역링크(교차참조 노트+관련
+  링크 양방향) + [[index]](축 A×B 교차 카테고리에 #5·Sprints 등록) + [[log]](sprint+query op append).
+  **lint**: 실 위키링크 UNRESOLVED **0** / 새 페이지 inbound **10**(orphan 아님). 오탐 1건 `[[concepts/...]]`
+  (#4 retro 표 산문 placeholder, 내 변경 아님) §10 대로 근거 남겨 제외. 스킬 링크는 T4(탄생 시) 배선.
 
 ## 결과
 _(T5 에서 채움)_

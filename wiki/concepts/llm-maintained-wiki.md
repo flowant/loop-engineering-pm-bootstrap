@@ -65,7 +65,14 @@ Engineering 은 이 위에 **운영 루프(sprint) + 폴더 델타**만 더한 �
 그걸 뒤집은 "**휘발 brain + 영속 memory**"(brain=세션 LLM 은 매번 새로, 연속성은 위키가 보유) — 그 영속
 memory 의 메커니즘이 곧 이 페이지가 말하는 RAG 아닌 사전합성이다. 상세 → [[concepts/loop-engineering-as-autonomous-agent]].
 
+## 교차참조 — [[concepts/honesty-invariant]] (query #5, 자기적용)
+query #5 가 이 페이지의 "**영속·누적(compounding) 아티팩트**" 를 §10 정직 불변식의 *필요 이유* 로 쓴다:
+좋은 지식이 compounding 하듯 **거짓·누락도 compounding** 하므로, null(후보 없음·교훈 없음)을 누락/날조하면
+영속 아티팩트를 조용히 오염시켜 미래 recall 이 맹신한다 → §10 "'없음'도 유효한 결과로 그대로 기록"이 이
+아티팩트의 무결성 조항. → [[concepts/honesty-invariant]].
+
 ## 관련
 [[concepts/wiki-three-layers]] · [[concepts/wiki-operations]] · [[concepts/effective-agents]] ·
-[[concepts/agent-components]] · [[concepts/loop-engineering-as-autonomous-agent]] · [[sources/llm-wiki-karpathy]] ·
+[[concepts/agent-components]] · [[concepts/loop-engineering-as-autonomous-agent]] · [[concepts/honesty-invariant]] ·
+[[sources/llm-wiki-karpathy]] ·
 [[sources/building-effective-agents-anthropic]] · [[sources/llm-powered-autonomous-agents]]

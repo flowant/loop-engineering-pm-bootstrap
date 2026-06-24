@@ -17,4 +17,8 @@
 - index/log 에서 새 페이지 도달 가능.
 
 ## 상태
-- [ ] 진행 전
+- [x] 완료 — 역링크 5(agent-components·effective-agents·wiki-operations·loop-engineering-as-autonomous-agent·
+  llm-maintained-wiki, 모두 교차참조 노트+관련 링크 양방향) + [[index]](교차 카테고리에 #5 페이지·Sprints
+  등록) + [[log]](sprint+query op append, op 파싱 PASS). **lint**: 실 위키링크 UNRESOLVED **0** / 새 페이지
+  inbound **10**(orphan 아님). 오탐 1건 `[[concepts/...]]`(#4 retro 표의 산문 placeholder, 내 변경 아님)
+  은 §10 대로 근거 남겨 정직 제외. 스킬 링크는 아직 미배선(T4 에서 스킬 탄생 시 배선 — 없는 페이지 hard-link 회피).

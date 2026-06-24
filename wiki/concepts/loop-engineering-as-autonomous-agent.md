@@ -104,7 +104,14 @@ planning" 도 이래서 부분만 맞다: sprint 는 decomposition 만 담고, �
   사람 복귀)에 가깝다 — **자율 에이전트의 부품을 빌려 사람-감독 워크플로로 조립**한 셈(축 B 두 소스의
   "Weng 열거 vs Anthropic 경계" 온도차를 실행모드 차원에서 재확인, 모순 아님).
 
+## 후속 — [[concepts/honesty-invariant]] (query #5, 이 페이지를 확장)
+query #5 가 이 페이지의 **어긋남 (c) "휘발 brain + 영속 memory"** 를 §10 정직 불변식의 *존재 이유* 로
+끌어 쓴다: memory 가 유일한 연속성이므로 그 ground-truth 무결성이 깨지면 루프가 맹목 → 정직은 위생이
+아니라 **영속-기억 아키텍처의 인식론적 load-bearing 기반**. 또 어긋남 (e) "self-reflection 2단(retro=
+Reflexion/진화=AD)"을 *언제 반성하나* 가 아니라 *무엇을 참되게 남기나* 의 인식론 차원으로 확장. →
+[[concepts/honesty-invariant]].
+
 ## 관련
 [[concepts/agent-components]] · [[concepts/effective-agents]] · [[concepts/llm-maintained-wiki]] ·
-[[concepts/wiki-three-layers]] · [[concepts/wiki-operations]] · [[skills/ingest-source]] ·
+[[concepts/wiki-three-layers]] · [[concepts/wiki-operations]] · [[concepts/honesty-invariant]] · [[skills/ingest-source]] ·
 [[sprints/2026-06-24-102247-query-self-application/sprint]]

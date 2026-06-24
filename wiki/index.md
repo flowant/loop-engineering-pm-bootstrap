@@ -34,6 +34,7 @@
 
 **축 A × 축 B 교차 — 자기적용 합성(query 산출물)**:
 - [[concepts/loop-engineering-as-autonomous-agent]] — **query #4 산출**(외부 소스 아님, 위키 자기참조). 이 위키 방법론을 Weng 3컴포넌트로 자기적용: 성립 4(brain·planning·memory·tool-use) + **어긋남 5**(1:N 경계·memory RAG↔사전합성·**brain 휘발 vs 영속=정체성**·스킬/ACI≠tool-use·self-reflection 2단). 세 등식 채점(위키=memory ✅거침/sprint=planning △부분/스킬·ACI=tool-use ✗약함).
+- [[concepts/honesty-invariant]] — **query #5 산출**(위키 자기참조, #4 와 다른 축=정직/인식론). §10 정직 불변식(no-op·실패도 기록·날조 금지·'없음도 유효한 결과')을 에이전트 설계에 매핑: 세 후보 채점(Reflexion △부분/Transparency ✅강하나 이중 청중/Simplicity ✗약함) + 질문이 안 댄 더 강한 짝=**자율루프 ground-truth** + **고유 조항 1='없음도 유효한 결과'**(양쪽 문헌 선례 없음). 결론: 정직=영속-기억 아키텍처의 인식론적 load-bearing 기반.
 
 ## Sources (공통) — `sources/`
 외부 자료 정리 페이지(원본은 루트 `../raw/`, 불변).
@@ -47,6 +48,7 @@
 - [[sprints/2026-06-23-222447-ingest-building-effective-agents/sprint]] — #2 2번째 소스 ingest + cross-source 강화 + ingest skill 화 (완료, range=공통).
 - [[sprints/2026-06-23-224945-ingest-autonomous-agents/sprint]] — #3 3번째 소스 ingest + **ingest-source skill dogfood**(검증절 8/8 PASS) + touch 7 + 스킬 v2 fix (완료, range=공통).
 - [[sprints/2026-06-24-102247-query-self-application/sprint]] — #4 **query 연산 첫 시연**(위키 방법론↔Weng 3컴포넌트 자기적용 → 새 합성 페이지 되먹임, 성립 4/어긋남 5) (완료, range=공통).
+- [[sprints/2026-06-24-104711-query-honesty-invariant/sprint]] — #5 **2번째 query**(§10 정직 불변식↔에이전트 설계 인식론 → [[concepts/honesty-invariant]] 되먹임) + **query 스킬 탄생 §6-5 판정**(아크 캡스톤) (진행 중→T5 종료, range=공통).
 
 ## Projects — `projects/<project-id>/`
 프로젝트별 격리 namespace.

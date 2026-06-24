@@ -118,3 +118,16 @@ compounding 추세 데이터를 자동 기록 ② cross-update **"주제 무관 
 2회차 skill 화 씨앗으로 박제. **갭 발견**: schema(`../CLAUDE.md` §8)·log op 집합에 `query` 누락([[concepts/wiki-operations]]
 엔 연산으로 정의됐는데 어휘집엔 없음) → log 헤더만 보강, CLAUDE.md 는 정직 보고만. 다음 후보: **2번째 query→
 query-skill(최우선)** · lint 정식 시연(3 연산 완주) · schema §8 query 보강 · ingest 재dogfood · 첫 프로젝트.
+
+## [2026-06-24 10:47 KST] sprint | #5 2번째 query + query 스킬 탄생 판정 시작 (공통, 아크 캡스톤)
+데모 아크(5-sprint) 마지막. 목표 = (a) 2번째 cross-axis query: §10 정직 불변식↔에이전트 설계 인식론
+(#4 와 다른 축), (b) query 2회차 → query 스킬 §6-5 탄생 정직 판정. recall 4축(#4 박제 후보#1·query
+절차 씨앗·[[skills/ingest-source]] 형식·근거 페이지). task 5분할.
+[[sprints/2026-06-24-104711-query-honesty-invariant/sprint]]
+
+## [2026-06-24 10:55 KST] query | "§10 정직 불변식 ↔ 에이전트 설계" → 새 합성 페이지 1
+[[index]]→근거 페이지 정독 → 인용 합성 → 새 페이지 [[concepts/honesty-invariant]] 되먹임(외부 사실 0).
+세 후보 채점: Reflexion △부분(reward 결합 vs 규칙·null 처리 갈림) / Transparency ✅강함(이중 청중) /
+Simplicity ✗약함. 질문이 안 댄 더 강한 짝 발굴=자율루프 **ground-truth**. **고유 조항**="'없음'도 유효한
+결과"(양쪽 문헌 선례 없음). 결론: 정직=영속-기억 아키텍처의 인식론적 load-bearing 기반. 되먹임 배선:
+출처 5 concept 역링크 + [[index]](교차 카테고리·Sprints) 갱신. #4 와 다른 축(구조→인식론).
