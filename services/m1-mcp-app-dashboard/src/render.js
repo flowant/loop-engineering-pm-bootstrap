@@ -3,12 +3,13 @@
 // full-document layout** 만 담당(--http full-page 전송용). 클라이언트 App(ui/<app>.js)은 render-html 의
 // fragment 엔트리(renderDashboardHTML·renderListHTML)를 직접 쓴다 = 같은 순수 함수 공유(동치·DRY).
 
-import { computeWikiStats, listActivities, getActivity, getDoc, listCategory } from "./wiki-stats.js";
+import { computeDashboard, listActivities, getActivity, getDoc, listCategory } from "./wiki-stats.js";
 import { layout, dashboardBody, listBody, itemBody, notFoundBody, gateBody, categoryBody, activitiesViewBody } from "./render-html.js";
 
-// --http GET / : full-page 대시보드(카운트+차트+op 표). itemLinks=true(라우팅 존재).
+// --http GET / : full-page 대시보드(카운트 카드 + 차트 3종 + op 표). itemLinks=true(라우팅 존재).
+//   #14: computeDashboard(6 카운트 키 + charts) → dashboardBody 가 차트 렌더. 클라 App 과 같은 payload·렌더(동치).
 export function renderDashboard(repoRoot, { buildArtifactPresent = true, itemLinks = true, viewLabel = "로컬 HTTP 뷰(--http)" } = {}) {
-  const stats = computeWikiStats(repoRoot);
+  const stats = computeDashboard(repoRoot);
   const list = listActivities(repoRoot);
   return layout("Wiki Status Dashboard", dashboardBody({ stats, list }, { buildArtifactPresent, itemLinks, viewLabel }));
 }

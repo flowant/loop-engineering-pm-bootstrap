@@ -30,7 +30,7 @@
 - [x] C1 spec 갱신(#14 차트 3종 계약 + verify_command)
 - [x] C2 데이터레이어 집계 3함수 + computeDashboard (read-only·동치)
 - [x] C3 차트 SVG 렌더(svgDonut·svgSparkline·svgHBars + dashboardBody charts 섹션)
-- [ ] C4 status_dashboard payload 확장(server + render.js)
+- [x] C4 status_dashboard payload 확장(server + render.js)
 - [ ] C5 클라 App 렌더 확인 + 빌드(vite)
 - [ ] C6 smoke 갱신·검증(집계 동치 + 차트 SVG 흔적)
 - [ ] C7 activity + retro + 진화(skill)
@@ -43,6 +43,7 @@
 - 2026-06-24 `task` T1 spec 갱신 — #14 차트 3종 계약(donut·sparkline·hbars)·집계 동치(Σn==카운트)·verify_command 확장(c2 차트 grep).
 - 2026-06-24 `task` T2 데이터레이어 — sprintStatusCounts·activitiesByDay·opCounts·computeDashboard 추가(기존 함수 불변). node 실측: 상태합14==sprints·일자합14==activities·op합14==activities·정렬 불변·6키 불변 전부 PASS.
 - 2026-06-24 `task` T3 차트 SVG 렌더 — svgDonut(stroke-dasharray 링+범례)·svgSparkline(polyline+area+dots)·svgHBars(opColor); 단일 svgBars→charts 섹션 교체+차트 CSS. 순수(node:fs 0)·외부ref 0·빈/단일점 graceful 실측 PASS.
+- 2026-06-24 `task` T4 payload 확장 — status_dashboard·--http GET / 가 computeDashboard(6키+charts) 반환/렌더. 도구 4개 불변·6키+charts3 동치 stdio 실측 PASS. 클라 App 무변경(charts 가 stats 안에 옴).
 
 ## 결과 (완료 시 채움 — 진행 중엔 placeholder)
 - (진행 중)

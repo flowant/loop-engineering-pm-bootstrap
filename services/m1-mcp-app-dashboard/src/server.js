@@ -11,7 +11,7 @@ import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
-import { computeWikiStats, listActivities, getDoc, listCategory, CATEGORIES, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
+import { computeDashboard, listActivities, getDoc, listCategory, CATEGORIES, defaultRepoRoot, pkgRoot } from "./wiki-stats.js";
 import { renderDashboard, renderItem, renderDoc, renderCategory, render404, renderGate } from "./render.js";
 
 const repoRoot = defaultRepoRoot();
@@ -46,11 +46,11 @@ registerAppTool(
   {
     title: "Wiki Status Dashboard",
     description:
-      "이 Loop Engineering 위키의 자기 상태 통계(sprint·activity·skill·concept·source·project 카운트)를 반환한다. 결정론·LLM 0·네트워크 0. 호스트는 _meta.ui 의 UI 리소스(시각 대시보드)를 iframe 으로 렌더한다.",
+      "이 Loop Engineering 위키의 자기 상태 통계(sprint·activity·skill·concept·source·project 카운트)와 차트 데이터(charts: sprint status 분포·일자별 activity·op 분포)를 반환한다. 결정론·LLM 0·네트워크 0. 호스트는 _meta.ui 의 UI 리소스(시각 대시보드·인라인 SVG 차트)를 iframe 으로 렌더한다.",
     inputSchema: {},
     _meta: { ui: { resourceUri: DASHBOARD_URI } },
   },
-  async () => (gateOpen() ? jsonResult(computeWikiStats(repoRoot)) : gateError())
+  async () => (gateOpen() ? jsonResult(computeDashboard(repoRoot)) : gateError())
 );
 
 // 도구 2: status_list — ext-apps **App 도구**. activities op별 그룹 JSON + _meta.ui →
