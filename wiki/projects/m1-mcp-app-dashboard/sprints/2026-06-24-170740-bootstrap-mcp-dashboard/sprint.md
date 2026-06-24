@@ -64,7 +64,7 @@ Run 직행하면 SSoT 드리프트(실제 m1 s9 교훈).
 - [x] C0: sprint #8 생성(프로젝트 sprint) + recall + G1 판정 + 설계 결정 명시. (이 파일)
 - [x] C1: 프로젝트 namespace 정식 생성 — `projects/m1-mcp-app-dashboard/README.md` + 폴더 골격 + [[index]] Projects 절 등록.
 - [x] C2: schema 갱신(CLAUDE.md §0/§0.1/§1/§8/§9) + repo 루트 `.gitignore`(node_modules·dist·.obsidian).
-- [ ] C3: spec-first — `projects/m1-mcp-app-dashboard/spec.md`(verify_command 포함). Run 전.
+- [x] C3: spec-first — `projects/m1-mcp-app-dashboard/spec.md`(verify_command 포함). Run 전.
 - [ ] C4: 빌드 scaffold — `services/m1-mcp-app-dashboard/`(package.json·데이터레이어·build·MCP 서버·status_dashboard·smoke). npm install + npm run build.
 - [ ] C5: smoke 실행(PASS/FAIL **실측**) + verify_command 전체 실행 + activity(5W1H).
 - [ ] C6: retro(G1·코드위치·methodology-first·매뉴얼 갭) + 진화 판정(build 1회차) + [[index]] 갱신.
@@ -79,7 +79,8 @@ Run 직행하면 SSoT 드리프트(실제 m1 s9 교훈).
 ## 로그 (sprint 내부 — 프로세스 op 시간축, §8)
 - C0: sprint #8 생성(첫 **프로젝트 sprint** — projects/m1-mcp-app-dashboard/sprints/ 아래). recall = #7 retro 후보③(첫 namespace)·projects/ 빈 상태. G1 판정(제품-specific·격리 가치 → 프로젝트, 매뉴얼 갭 G11). 설계 결정(코드 services/·spec-first·MVP 빌드 대상·build 게이트) 명시.
 - C1: namespace 정식화 — projects/m1-mcp-app-dashboard/README.md(목표·코드/위키 분리·구조·MVP 대상·상태) 작성 + [[index]] Projects 절 등록(첫 프로젝트 등장, "아직 없음" placeholder 대체).
-- C2: schema(CLAUDE.md) 갱신 — §0 에 services/ 계층 + **§0.1 코드↔위키 분리 절 신설**(코드=services/<id>/·위키=wiki/projects/<id>/·검증 게이트 이원화 lint↔smoke·매뉴얼 갭 보고). §1 디렉터리 맵에 services/·.gitignore 추가. §8 op 어휘집에 **build**(헤드라인) 추가 + 시간축 스캔 glob 에 projects/*/sprints/*/ 포함(§8·§9 정합 — 첫 프로젝트 sprint 가 스캔에 잡히게). + repo 루트 .gitignore(node_modules·dist·.obsidian) 생성 → .obsidian 오커밋 구조적 차단.
+- C2: schema(CLAUDE.md) 갱신 — §0 에 services/ 계층 + **§0.1 코드↔위키 분리 절 신설**(코드=services/<id>/·위키=wiki/projects/<id>/·검증 게이트 이원화 lint↔smoke·매뉴얼 갭 보고). §1 디렉터리 맵에 services/·.gitignore 추가. §8 op 어휘집에 **build**(헤드라인) 추가 + 시간축 스캔 glob 에 projects/*/sprints/*/ 포함(§8·§9 정합 — 첫 프로젝트 sprint 가 스캔에 잡히게). + repo 루트 .gitignore(node_modules·dist·.obsidian) 생성 → .obsidian 오커밋 구조적 차단(status `!!`).
+- C3: **spec-first**(Run 전) — projects/m1-mcp-app-dashboard/spec.md 작성. 데이터레이어 계약(6 키 glob 정의·현재 스냅샷 8/8/3/7/3/1)·빌드 게이트(dist/wiki-stats.json existsSync)·smoke 게이트 5 점검(특히 #4 동치 검증=드리프트 차단)·**verify_command 4개**(도구 수 grep·LLM-0 grep·빌드 산출물·smoke). methodology-first 규율(spec 없이 Run 직행 금지) 준수.
 
 ## 결과 (종료 시 작성)
 _(C6 에서 채움)_
