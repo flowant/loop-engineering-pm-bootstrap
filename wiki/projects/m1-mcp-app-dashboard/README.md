@@ -27,9 +27,11 @@ wiki/projects/m1-mcp-app-dashboard/   # 위키 아티팩트 (이 폴더)
 └── skills/    (lazy)  # 프로젝트 전용 skill
 
 services/m1-mcp-app-dashboard/        # 코드 (repo 루트 — 위키 밖)
-├── package.json                      # deps: @modelcontextprotocol/sdk ^1.29 + ext-apps
-├── src/{wiki-stats.js,render.js,build.js,server.js}
-└── scripts/smoke.js
+├── package.json                      # deps: sdk ^1.29 + ext-apps; devDeps: vite + vite-plugin-singlefile
+├── vite.config.js                    # #11: viteSingleFile(ui/<app>.html → dist/<app>.html 인라인 번들)
+├── ui/{dashboard,list}.{html,js}     # #11: ext-apps 클라이언트 App 소스(번들 전)
+├── src/{wiki-stats.js,render-html.js,render.js,build.js,server.js}  # render-html.js=순수(node:fs 0, 브라우저 번들 가능)
+└── scripts/{build-ui.mjs,smoke.js}
 ```
 
 ## 빌드 대상 (MVP — sprint #8)
@@ -42,8 +44,9 @@ services/m1-mcp-app-dashboard/        # 코드 (repo 루트 — 위키 밖)
 ## 상태
 - **sprint #8 (완료)**: namespace 생성 + spec-first + MCP scaffold + status_dashboard + smoke. **smoke PASS 8/8 · verify_command 4/4**(실측). 도구 1개·stdio only·뷰 없음(MVP). 상세 = sprint.md 결과/회고 절.
 - **sprint #9 (완료)**: 도구 2개 추가(`status_list`=activities op별 그룹·`status_item({id})`=drill-down) + **로컬 `--http` plain-HTML 대시보드 뷰**(카운트 카드 + 인라인 SVG + op별 표, 외부 CDN 0). 총 **3 도구** + 보이는 뷰 = 최소 대시보드 완성. **smoke PASS 22/22 · verify_command 5/5 · curl GET / 200**(실측). 코드 추가 = `src/render.js` 신규 + `wiki-stats.js`·`server.js`·`smoke.js` 확장. 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-173259-dashboard-view-3-tools/sprint]].
-- **sprint #10 (완료)**: #9 뷰가 (B) 로컬 HTTP 라 **Claude Desktop 에서 안 열림** → `status_dashboard`·`status_list` 를 **ext-apps MCP App 도구**(`registerAppTool`, `_meta.ui.resourceUri = ui://m1-dashboard/{dashboard,list}.html`) + **`registerAppResource` ×2**(위키 live 읽어 render.js 로 HTML 구워넣기, 정적·CSP-safe)로 전환 → 호스트 iframe 렌더 = **시각 대시보드 열림**. status_item 은 JSON 유지. **smoke PASS 29/29**(+7 ext-apps)·resources/read HTML(mime `text/html;profile=mcp-app`·통계·`<svg`) 실측·게이트 negative. 정직: 서버측 UI 노출까지 확증, **호스트 실렌더는 사용자 확인 영역**. 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-184019-ext-apps-mcp-app/sprint]].
-- **다음(sprint #11 후보)**: App↔서버 **상호작용**(postMessage/app-bridge — item drill-down 을 iframe 안 클릭) · live vs 빌드-스냅샷 drift 노출 · 필터/검색 · 다른 entity(sprints) App 뷰.
+- **sprint #10 (완료)**: #9 뷰가 (B) 로컬 HTTP 라 **Claude Desktop 에서 안 열림** → `status_dashboard`·`status_list` 를 **ext-apps MCP App 도구**(`registerAppTool`, `_meta.ui.resourceUri = ui://m1-dashboard/{dashboard,list}.html`) + **`registerAppResource` ×2**(위키 live 읽어 render.js 로 HTML 구워넣기, **정적**·CSP-safe)로 전환. **smoke PASS 29/29**. 단 — UI 리소스가 **정적 HTML** 이라 호스트가 App 세션을 못 만들어 **여전히 미렌더**(#11 이 진짜 원인 규명·교정). 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-184019-ext-apps-mcp-app/sprint]].
+- **sprint #11 (완료)**: #10 정적 HTML 이 안 열린 **진짜 원인 = ext-apps App 의 UI 리소스는 정적이 아니라 ext-apps 클라이언트 App**(import App→`connect`→`ontoolresult`/`callServerTool`→render→DOM)이어야 호스트가 App 세션을 만들어 렌더. UI 리소스를 **번들된 클라이언트 App**(`ui/{dashboard,list}.{html,js}` → `vite-plugin-singlefile` → `dist/<app>.html`)으로 교체 + 순수 `render-html.js` 분리(node:fs 0=브라우저 번들 가능, 서버·클라이언트 App 공유) + server 가 `dist/<app>.html` `readFileSync` 반환. **smoke PASS 30/30**·게이트 negative·verify FAILED=0·번들 실측(`<script type=module`·ext-apps 흔적·인라인 CSS/SVG·외부 ref 0). 정직: 서버측 "번들 클라이언트 App HTML 노출"까지 확증, **호스트 실렌더는 사용자 확인 영역**(rebuild·재시작). 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-194145-ext-apps-client-app/sprint]].
+- **다음(sprint #12 후보)**: App↔서버 **상호작용**(`app-bridge`·`callServerTool` — item drill-down·필터를 iframe 안 클릭/입력) · 다른 entity(sprints) App 뷰 · live vs 빌드-스냅샷 drift 노출.
 
 ## 관련
 - 첫 sprint = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-170740-bootstrap-mcp-dashboard/sprint]]

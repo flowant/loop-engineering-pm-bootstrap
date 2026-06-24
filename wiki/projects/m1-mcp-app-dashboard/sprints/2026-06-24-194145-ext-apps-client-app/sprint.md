@@ -24,13 +24,13 @@
 
 ## checkpoint (재개점)
 - [x] C1 sprint #11 생성 + spec #11 갱신(spec-first)
-- [ ] C2 dev dep(vite·vite-plugin-singlefile) + vite.config.js
-- [ ] C3 src/render-html.js(순수 render 분리) + render.js 리팩터(FS 래퍼만)
-- [ ] C4 ui/ 클라이언트 App ×2 (dashboard·list: html+js)
-- [ ] C5 scripts/build-ui.mjs + package.json build(데이터레이어+UI 둘 다)
-- [ ] C6 server.js — registerAppResource 가 dist/<app>.html(번들 App) 읽어 반환
-- [ ] C7 smoke C 부 갱신(번들 클라이언트 App 실측: `<script type=module`·App 흔적·인라인 CSS/SVG·외부링크 0)
-- [ ] C8 build+smoke 검증 → activity + sprint 로그/결과 + README/spec/index
+- [x] C2 dev dep(vite·vite-plugin-singlefile) + vite.config.js
+- [x] C3 src/render-html.js(순수 render 분리, node:fs 0) + render.js 리팩터(FS 래퍼만) — 동작 보존 29/29
+- [x] C4 ui/ 클라이언트 App ×2 (dashboard·list: html+js) — 검증된 m1 패턴
+- [x] C5 scripts/build-ui.mjs + package.json build(데이터레이어+UI 둘 다) — dist/{dashboard,list}.html 생성
+- [x] C6 server.js — registerAppResource 가 dist/<app>.html(번들 App) readFileSync
+- [x] C7 smoke C 부 갱신(번들 클라이언트 App 실측: `<script type=module`·App 흔적·인라인 CSS/SVG·외부 ref 0)
+- [x] C8 build+smoke 검증(30/30·게이트 negative·verify FAILED=0) → activity + sprint 로그/결과 + README/spec/index
 - [ ] C9 retro + skill build-mcp-tool v3("ext-apps App=정적 아닌 클라이언트 번들")
 
 ## task 인덱스
@@ -38,6 +38,18 @@
 
 ## 로그 (프로세스 op 시간축 — §8)
 - `2026-06-24-194145` **sprint** 생성(#11). 목표=UI 리소스를 번들 ext-apps 클라이언트 App 으로(정적→클라이언트). recall=#8~#10·ext-apps App API 실측. spec #11 갱신(spec-first, C1).
+- `2026-06-24-195617` **build** 헤드라인(activity=[[activities/2026-06-24-195617-build-ext-apps-client-app]]). C2~C8 완주: vite dep + 순수 render-html.js 추출 + ui/ 클라이언트 App ×2 + build-ui.mjs(vite-singlefile) + server 가 dist/<app>.html 읽음 + smoke C 부. **smoke 30/30**·게이트 negative·verify FAILED=0 실측.
+- (다음) **retro** + **skill** build-mcp-tool v3 = C9.
 
-## 결과
-(완료 시 기록 — smoke 실측 수치·verify_command·게이트 negative·정직 경계.)
+## 결과 (실측 — 정직)
+- **smoke PASS 30/30**(#10 29 → +1 list mime 별도 check). C 부: read(dashboard) `mime=text/html;profile=mcp-app`·
+  `<script type=module`=true·`<svg`=true·외부 ref=false·len 325828 · read(list) script=true·외부 ref=false·len 324600.
+- **번들 실측**(dist/dashboard.html 337KB): `<script type="module"` ×1 · ext-apps 흔적(callServerTool·connect·
+  status_dashboard·ontoolresult) · 인라인 CSS(`--accent`) · 인라인 `<svg` · **외부 리소스 참조(src/href/url=http) 0**.
+- **verify_command (a)~(e) 전부 PASS(FAILED=0)** — (a4) 리소스 dist readFileSync + 클라이언트 App import + connect ·
+  (b2) render-html node:fs 0(브라우저 번들 가능) · (d) 빌드 게이트(wiki-stats.json + dashboard.html + list.html).
+- **게이트 negative**: 산출물 숨기면 status_dashboard isError=true + 리소스 read = 503 게이트 HTML(번들 script 없음) → 복원.
+- **★ 정직 경계 ★**: 서버 = "리소스가 번들된 ext-apps 클라이언트 App HTML 노출"까지 실측. 호스트 iframe 실렌더
+  ="열림"은 서버서 확인 불가 → 사용자 Claude Desktop 확인(rebuild·재시작). #10 정적이 안 열린 진짜 원인(클라이언트
+  부트스트랩 부재)을 #11 이 교정.
+- **갭/skill**: G15 닫힘 후보(ext-apps App=정적 아닌 **번들 클라이언트 App**) → build-mcp-tool **v3** dogfood-fix(C9, retro).
