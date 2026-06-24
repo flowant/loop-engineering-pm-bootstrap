@@ -57,4 +57,61 @@ iframe 으로 **렌더=열림**)이라 Claude Desktop 에서 시각 대시보드
 - `2026-06-24-184928` **build**(헤드라인) — [[activities/2026-06-24-184928-build-ext-apps-mcp-app]] (op=build 3회차).
 
 ## 결과
-(C7 회고에서 채움)
+- **목표 달성**: status_dashboard·status_list 를 **ext-apps App 도구**로 전환 — `_meta.ui.resourceUri =
+  ui://m1-dashboard/{dashboard,list}.html` + `registerAppResource` ×2(위키 live 읽어 render.js 로 HTML
+  구워넣기). status_item 은 JSON 유지. **smoke PASS 29/29**(#9 22/22 → +7 ext-apps C)·verify 전부·게이트
+  negative 실측. 종료조건(UI 리소스 노출 PASS) 충족.
+- **서버측 UI 노출(실측)**: tools/list 에 `_meta.ui.resourceUri`(dashboard/list, item 은 null) · resources/list
+  에 두 uri · resources/read(dashboard) **mime `text/html;profile=mcp-app`·doctype·통계카드·`<svg`·len 6296**.
+- **★ 정직 경계 ★**: "서버는 UI 리소스를 올바르게 노출"까지 실측 확증. **호스트(Claude Desktop) iframe 실렌더
+  = "열림" 자체는 서버에서 확인 불가** → 사용자 확인 영역(서버 재시작·도구 호출 후 대시보드 표시 확인).
+- **build-skill 판정**: build 3회차 — skill 은 #9 에 이미 생성. 이번은 **dogfood + 갱신**(skill v2,
+  ext-apps App 뷰 모드 추가). 상세 = 회고. (ingest-source 가 #3 dogfood 서 v2 fix 된 선례와 동형.)
+- **매뉴얼 갭**: G15(뷰/전송 모드 선택 기준) **진전** — #9→#10 교정 아크가 "렌더 타깃이 모드를 정한다"
+  선택 기준을 실증, skill 에 명문화. 상세 = 회고.
+
+## 회고 (C7)
+**목표 달성 검증**: #9 의 (B) 로컬 HTTP plain-HTML 뷰는 별도 HTTP 서버라 호스트(Claude Desktop)가 모름 →
+**대시보드가 안 열렸다**. 이번에 `status_dashboard`·`status_list` 를 **ext-apps App 도구**(`registerAppTool`,
+`_meta.ui.resourceUri`) + **`registerAppResource` ×2**(UI HTML)로 전환 → 호스트가 UI 리소스를 iframe 으로
+렌더하는 표준 경로를 갖춤. 종료조건(서버측 UI 리소스 노출 smoke PASS) 충족 — **smoke 29/29 · verify 전부 ·
+게이트 negative(isError+게이트 HTML)** 전부 실측. 빠른 lint(끊긴 링크·index 정합·위키 안 코드 0) 통과.
+**정직(★)**: "Claude Desktop 에서 시각적으로 열린다"는 **호스트 iframe 실렌더**라 서버에서 확인 불가 — 서버측
+계약(tools `_meta.ui`·resources/read HTML)까지만 실측 주장. 실렌더는 사용자 영역(아래 "사용자 할 일").
+
+**build-skill dogfood (PASS) + 갱신(v2)**:
+- **dogfood = PASS**: build-mcp-tool skill 의 **핵심 절차가 ext-apps 케이스에서도 그대로 성립**했다 — ①
+  코드 위키 밖(`services/`) · ② **데이터레이어 무변경**(`wiki-stats.js` 한 줄도 안 고침 — App 전환은 server/
+  render 층만) · ③ 빌드 게이트(existsSync, App 도구+리소스 read 둘 다) · ④ 등록+게이트(registerAppTool 도
+  핸들러 게이트 동일) · ⑤ smoke=코드의 lint(**고정 숫자 아닌 동치** — A 부 그대로, C 부도 기대 uri 동치) ·
+  ⑥ spec-first(verify_command 가 카운트식 드리프트 선포착). → 핵심이 코드빌드 op 의 새 케이스(App)에도
+  **재발명 없이 적용**됨 = skill 의 일반성 실증(긍정 dogfood, 3회차).
+- **갱신(v2) — dogfood 가 드러낸 skill 결함 수정**: skill 절차 4 의 "(선택) 뷰"가 `--http` HTML **한 모드만**
+  제시했는데, 그 모드는 **MCP 호스트에서 안 열린다**(#9 가 이 가이드 따라 만든 게 정확히 안 열린 원인). →
+  skill 에 **뷰/전송 모드 선택 기준**("렌더 타깃으로 고른다: 호스트에서 UI 열림=ext-apps App / 로컬 dev·curl=
+  --http") + ext-apps App 절차(`_meta.ui.resourceUri`+registerAppResource, MIME) + 검증절(tools `_meta.ui`·
+  resources/read HTML) 추가. **선례 동형**: ingest-source 가 #3 dogfood 서 v2 로 fix 됐듯, dogfood 가 결함을
+  드러내면 고친다(새 skill 생성 아님 — 기존 skill 보강). 1회차라 미루지 않은 근거 = **결함 수정**(speculative
+  추가가 아니라 #9→#10 한 사이클이 증명한 잘못된 가이드의 교정).
+
+**매뉴얼 갭**:
+- **G15 (진전, 일부 닫힘) — 뷰/전송 모드 선택 기준**: #9 회고서 "정본·schema 가 전송/뷰 모드 선택 기준 미문서"
+  로 열렸음. 이번 #9→#10 교정 아크가 **명확한 기준을 실증**: *"코드 제품의 뷰가 어디서 렌더되어야 하는가"*
+  가 모드를 정한다 — **MCP 호스트(Claude Desktop)에서 열려야 하면 → ext-apps App**(도구 `_meta.ui.resourceUri`
+  + UI 리소스), 로컬 dev/curl 검증만이면 → `--http`. 이 기준을 **build-mcp-tool skill 절차 4 에 명문화**(skill
+  레벨서 닫음). **정본 `MANUAL.ko.md`·schema `CLAUDE.md` 는 여전히 코드 제품의 뷰/전송 모드를 모름** → 정본
+  수정 권한 밖이라 **보고만**(G10/G14 류와 동형 처리; skill 이 1차 포착·정본 갭은 잔존).
+- (신규 가설 G17 후보 — 미확정·정직): ext-apps App 은 sdk peer dep ≥1.29 를 강제(1.0→1.29 bump). 의존성
+  버전 게이트는 methodology 갭이라기보다 라이브러리 사실 → **갭으로 승격 안 함**(no-op 으로 기록).
+
+**진화**: [[skills/build-mcp-tool]] **v2 갱신**(ext-apps App 뷰 모드 + 선택 기준 + 검증절, 시연 = 이 sprint).
+새 skill 생성은 없음(build skill 1개로 충분 — 3회차 모두 같은 핵심). [[index]] 의 build-skill 한 줄에 #10
+dogfood/v2 반영.
+
+## 결과 요약 (실측)
+- status_dashboard·status_list = ext-apps App 도구(`_meta.ui.resourceUri` + registerAppResource ×2). status_item JSON.
+- **smoke 29/29 PASS** · resources/read(dashboard) HTML(mime `text/html;profile=mcp-app`·통계·`<svg`·6296B) · 게이트 negative 실측.
+- live 데이터: `{sprints:10, activities:10, skills:4, concepts:7, sources:3, projects:1}`(이 retro 기준; activity 추가로 재빌드 시 증가).
+- 진화: build-mcp-tool **v2**(dogfood-driven fix). 갭: G15 진전(skill 레벨 닫힘·정본 보고만).
+- **사용자 할 일(호스트 실렌더 확인)**: Claude Desktop 에서 이 서버(`npm start`, stdio)를 (재)등록·앱 **재시작**
+  → `status_dashboard` 호출 → 대시보드 UI 가 iframe 으로 열리는지 확인(서버측은 노출 확증, 표시는 호스트 몫).

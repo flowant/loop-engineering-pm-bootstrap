@@ -1,6 +1,6 @@
 ---
 name: build-mcp-tool
-description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌드한다(build op) — spec-first → 데이터레이어(LLM 0·read-only) → 빌드 게이트(existsSync) → registerTool(게이트) → smoke(stdio JSON-RPC tools/list+tools/call 동치+negative) → verify_command. 코드는 repo 루트 services/<id>/(위키 밖, §0.1). 코드 제품을 빌드/확장하라는 요청, 또는 sprint 의 build 작업에서 사용. ingest/query/lint(위키유지)와 달리 코드 산출.
+description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌드한다(build op) — spec-first → 데이터레이어(LLM 0·read-only) → 빌드 게이트(existsSync) → registerTool(게이트) → smoke(stdio JSON-RPC tools/list+tools/call 동치+negative) → verify_command. 선택 뷰는 렌더 타깃으로 고름: MCP 호스트(Claude Desktop)서 열려야 하면 ext-apps MCP App(_meta.ui.resourceUri+registerAppResource), 로컬 dev/curl 만이면 --http HTML. 코드는 repo 루트 services/<id>/(위키 밖, §0.1). 코드 제품을 빌드/확장하라는 요청, 또는 sprint 의 build 작업에서 사용. ingest/query/lint(위키유지)와 달리 코드 산출.
 ---
 
 # skill: build-mcp-tool
@@ -9,6 +9,11 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 > ([[projects/m1-mcp-app-dashboard/sprints/2026-06-24-170740-bootstrap-mcp-dashboard/sprint]] #8 MVP,
 > [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-173259-dashboard-view-3-tools/sprint]] #9 뷰+도구2)
 > 의 정형화. §6-5 **자율 트리거**(같은 성격 작업 2회+ skill 없이 수행)로 생성 — ingest(#2)·query(#5) 선례와 동형.
+> **v2(sprint #10 dogfood — [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-184019-ext-apps-mcp-app/sprint]])**:
+> build 3회차서 dogfood 했더니 핵심 절차(아래 ①~⑤)는 ext-apps **MCP App** 케이스에도 무변경 적용(데이터레이어
+> 한 줄도 안 고침) = 일반성 실증. 단 절차 4 의 "(선택) 뷰"가 `--http` HTML 한 모드만 제시 → MCP 호스트에서
+> 안 열리는 결함이 드러남(#9 가 정확히 안 열림) → **뷰/전송 모드 선택 기준 + ext-apps App 모드 보강**(ingest
+> #3 dogfood v2 fix 와 동형 — 새 skill 아닌 기존 보강).
 > 규약 정본 = 루트 `CLAUDE.md` §0.1(코드↔위키 분리)·§6(build)·§8(build op·activity)·§10(정직).
 >
 > **핵심 불변(두 Run 에서 동일 반복)**: ① **코드는 위키 밖** `services/<id>/`(§0.1) · ② **데이터레이어는
@@ -43,13 +48,26 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 4. **MCP 서버** `src/server.js`. `McpServer` + 각 도구 `server.registerTool(name, {title,description,inputSchema}, handler)`.
    **모든 도구 핸들러 = `existsSync(dist)` 게이트**(거짓이면 `isError`). 기본 전송 = **stdio**
    (`StdioServerTransport`). stdout 은 JSON-RPC 전용 — 사람 로그는 stderr. (입력 있는 도구는 `zod` shape.)
-   - **(선택) 뷰**: `--http 127.0.0.1:PORT` 모드(`node:http`) — `GET /` 가 같은 데이터레이어를 **인라인
-     HTML**(`render.js`)로 렌더. **외부 CDN/원격/인라인 JS 0**(CSP-safe 지향). 포트 0 → 실제 URL 을 stderr 로
-     출력(smoke 가 파싱). 게이트시 503.
+   - **(선택) 뷰 — 모드는 "렌더 타깃"으로 고른다**(v2, #10 교훈). 둘 다 같은 `render.js` 공유·CSP-safe
+     (외부 CDN/원격/인라인 JS 0)·게이트 적용:
+     - **(A) ext-apps MCP App** — 뷰가 **MCP 호스트(Claude Desktop 등)에서 시각적으로 열려야** 하면 **이걸 써라**.
+       `@modelcontextprotocol/ext-apps`(sdk peer dep ≥1.29). 도구를 `registerAppTool(server, name, {…,
+       _meta:{ui:{resourceUri:"ui://<ns>/<app>.html"}}}, cb)` 로 등록 + 그 uri 의 `registerAppResource(server,
+       title, uri, {mimeType:RESOURCE_MIME_TYPE}, readCb)` — readCb 가 데이터레이어 live 읽어 **HTML 구워넣기**
+       (정적, postMessage/client lib 없이). MIME `text/html;profile=mcp-app`. 호스트가 그 리소스를 iframe 으로
+       렌더 = "열림". (리소스 read 도 게이트.) **이게 ponderloft m1 정통.**
+     - **(B) 로컬 `--http 127.0.0.1:PORT`**(`node:http`) — **로컬 dev/curl 검증만** 필요할 때. `GET /` 가
+       인라인 HTML 렌더. 포트 0 → 실제 URL 을 stderr 로 출력(smoke 파싱). 게이트시 503. **(B)는 호스트에서
+       안 열린다**(별도 HTTP 서버) — 호스트 열림이 목표면 (A) 필수(#9→#10 교훈).
 5. **smoke** `scripts/smoke.js` (= 코드의 lint). SDK `Client` 로 서버 stdio spawn →
    `tools/list`(개수·이름 집합) + 각 도구 `tools/call` → **동치**(도구결과 == smoke 가 직접 호출한 데이터레이어
-   재계산 — **고정 숫자 금지**) + **negative**(잘못된 입력 → `isError`) + 게이트(산출물 존재). 뷰가 있으면 http
-   spawn → `GET /` 200·`text/html`·통계 포함·`GET /item/<bogus>` 404. 끝에 자식 프로세스 정리.
+   재계산 — **고정 숫자 금지**) + **negative**(잘못된 입력 → `isError`) + 게이트(산출물 존재).
+   - **(A) ext-apps App 모드면**: `tools/list` 의 App 도구에 **`_meta.ui.resourceUri == 기대 uri`**(비-App 도구는
+     null) + `resources/list` 에 그 uri + `client.readResource(uri)` 가 **HTML 실측**(mime `text/html;profile=
+     mcp-app` · `<!doctype html` · 데이터 흔적[통계 카드 등] · 차트 태그). 게이트 negative 는 산출물 숨겨 도구
+     `isError` + 리소스 read 가 게이트 HTML 확인 후 복원(별도 측정 — smoke 안서 dist 삭제 금지, 복구 가능해도).
+   - **(B) 로컬 HTTP 모드면**: http spawn → `GET /` 200·`text/html`·통계 포함·`GET /item/<bogus>` 404.
+   끝에 자식 프로세스 정리.
 6. **verify_command** (spec §). 정적 grep — 도구 수·**데이터레이어 순수성**(`! grep -Ei
    'anthropic|openai|fetch\(|https?://|api[_-]?key'`)·(뷰면) **외부 CDN 0**(`! grep 'src="https?://|cdn'`) —
    + `npm run build` + `npm run smoke`. 전부 통과 = spec 준수.
@@ -60,18 +78,21 @@ description: 로컬 MCP 서버/도구를 결정론 데이터레이어 위에 빌
 이 skill 로 만든 빌드가 완료(PASS)이려면 **전부** 충족(하나라도 실패 = FAIL → 고치고 재판정, 가짜 PASS 금지 §10):
 1. **빌드 게이트**: `( cd services/<id> && npm run build && test -f dist/<artifact>.json )` → 산출물 생성.
 2. **smoke**: `( cd services/<id> && npm run smoke )` → **전부 PASS**(tools/list 개수·이름 · 각 tools/call 동치 ·
-   negative isError · 게이트). 실측 PASS/총 수를 activity 에 기록(예: #8 8/8, #9 22/22).
+   negative isError · 게이트 · **App 모드면 `_meta.ui.resourceUri`·resources/list·resources/read HTML 실측**).
+   실측 PASS/총 수를 activity 에 기록(예: #8 8/8 · #9 22/22 · #10 29/29[+7 ext-apps]).
 3. **데이터레이어 순수성**: `! grep -rEi 'anthropic|openai|claude|fetch\(|https?://|api[_-]?key' services/<id>/src/<data>.js`
    → 매치 0(LLM/네트워크 0 증명). (뷰면 `render.js` 외부 CDN grep 도 매치 0.)
 4. **코드↔위키 분리(§0.1)**: 코드는 `services/<id>/` 에만 — `! find wiki -path '*/projects/*' -name '*.js' -o -name 'package.json'`
    류로 **위키 안 코드 0** 확인. `dist/`·`node_modules/` 미추적(`git status` 깨끗).
 5. **게이트 negative**(정직): 산출물 숨기면 도구 `isError`(+뷰 503) 확인 후 복원.
 6. **spec 정합**: spec 의 verify_command 전부 통과(도구 수·데이터 계약 == 코드).
-- **정직(§10)**: smoke FAIL 이면 **FAIL 로 기록**하고 수정. 안 보이는 뷰를 "보인다" 하지 말 것 — 뷰는 curl 200·
-  내용 포함으로 실측. 정량값(도구 수·카운트)은 실제와 일치(verify_command 가 잡게).
+- **정직(§10)**: smoke FAIL 이면 **FAIL 로 기록**하고 수정. 안 보이는 뷰를 "보인다" 하지 말 것 — (B) 로컬
+  HTTP 뷰는 curl 200·내용 포함으로 실측. **(A) ext-apps App 은 "서버는 UI 리소스를 올바르게 노출"(tools
+  `_meta.ui`·resources/read HTML)까지만 실측 주장 — 호스트(Claude Desktop) iframe 실렌더="열림" 자체는
+  서버서 확인 불가 → 사용자 확인 영역**(#10 정직 경계). 정량값(도구 수·카운트)은 실제와 일치(verify_command 가 잡게).
 
 ## 관련
 - 정본 = 루트 `CLAUDE.md` §0.1(코드/위키 분리)·§6(build)·§8(build op·activity 경계)·§10(정직).
-- 시연 = [[activities/2026-06-24-172006-build-m1-mcp-dashboard]](#8 MVP)·[[activities/2026-06-24-174048-build-dashboard-view-3-tools]](#9 뷰+도구2).
+- 시연 = [[activities/2026-06-24-172006-build-m1-mcp-dashboard]](#8 MVP)·[[activities/2026-06-24-174048-build-dashboard-view-3-tools]](#9 뷰+도구2[B 로컬HTTP])·[[activities/2026-06-24-184928-build-ext-apps-mcp-app]](#10 ext-apps App[A], v2 dogfood).
 - 짝 위키유지 skill = [[skills/ingest-source]]·[[skills/query-synthesize]]·[[skills/lint]] · 연산 개념 = [[concepts/wiki-operations]].
 - [[index]]
