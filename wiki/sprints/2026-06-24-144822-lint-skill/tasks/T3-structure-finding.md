@@ -37,7 +37,7 @@
 
 ## 권고 (#7 입력 — 구현은 다음 sprint)
 **log.md 를 "시간 축 포인터 인덱스"로 강등, activities/(+sprint·skill)를 내용 SSoT 로.**
-- log 한 줄 = `[시각] op | 한 줄 + [[대상 페이지]] 포인터` — **내용 서술은 빼고 가리키기만**. activity/sprint/skill 이 내용 단일 출처.
+- log 한 줄 = `[시각] op | 한 줄 + [[<대상 페이지>]] 포인터` — **내용 서술은 빼고 가리키기만**. activity/sprint/skill 이 내용 단일 출처.
 - 효과: 중복 제거(이벤트당 내용 1곳) · drift 제거 · log 은 "언제·무엇·어디" 의 얇은 시간 인덱스로 순수화.
 - **대안**(검토용): 완전 통합(activity 에 시간 인덱스 메타 부여, log 폐지) — 단 log 의 "전체 op stream(sprint/retro/skill 포함)" 조망을 잃음 → **포인터 강등이 손실 적음**(권장).
 - **이번 sprint 는 측정·권고까지만**(§10 scope 정직 — 구조 리팩터는 별도 sprint 의 일).

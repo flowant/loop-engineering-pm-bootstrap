@@ -172,3 +172,11 @@ lint 인라인 반복으로 사실상 충족)과 별개. **매뉴얼 §6-5 는 �
 [[activities/2026-06-24-145909-lint-skill]] 5W1H 기록(사람 프롬프트 verbatim). spine 갱신: [[index]] 에
 [[skills/lint]]·새 activity·sprint #6 등록 + #5 상태 정정. **skills/README 갱신 = lint 발견 #5(stale) 닫음** —
 query-synthesize 누락 보강 + lint 등재 + "생성 시점" 두 경로 명문화. T4 = [[sprints/2026-06-24-144822-lint-skill/tasks/T4-activity-spine]].
+
+## [2026-06-24 15:10 KST] retro | sprint #6 종료 — lint 스킬 탄생(사람-지시 경로 2)·3 연산 삼각 완성·dogfood 8/8 PASS
+[[sprints/2026-06-24-144822-lint-skill/tasks/T5-retro-dogfood]]. 종합검증 4/4 달성: lint §7 7 차원 standalone·
+**lint 스킬 4절+검증절 8행**·발견 실측·구조 발견. **스킬 생성 경로 정직 판정**: 이번 = **사람-지시(경로 2)** =
+이 레포 첫 — #2·#5 의 자율(경로 1)과 대비. **매뉴얼 갭**(§6-5 자율만 문서화) → schema §6 명문화·정본 보고만.
+**자기 dogfood 8/8 PASS** + 빈통과 아님 — placeholder 필터 갭 1 표면화·`<>` 규약 정정(만든 즉시 검증의 값).
+교훈: 3 연산(넓힘/깊게/검사) 삼각 완성·두 경로·정직 다층. 안한것(정직): schema §8 query(carry)·log→activities 통합(#7).
+**sprint #6 종료.** 다음 1순위 = #7 이중 타임라인 통합/포인터 강등.

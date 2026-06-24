@@ -43,7 +43,7 @@ description: Loop Engineering 위키 전체를 매뉴얼 §7 lint 7 차원(끊�
 ## 절차
 1. **(sprint 컨텍스트 확인)** sprint 밖이면 §6 대로 sprint 부터. **recall**: `[[index]]`·`[[log]]` 카탈로그 + 직전 lint(있으면).
 2. **결정론 7 차원 점검** — 매뉴얼 §7 정의를 **grep/스크립트로 전수**(추정만으로 단언 금지). 각 차원 = 재현 명령 + 결과:
-   - **끊긴 링크**: 모든 `[[..]]` 를 `wiki/X.md` 또는 skill 폴더 `wiki/X/SKILL.md`(§2)로 resolve. 아래 빠른 lint 한 줄.
+   - **끊긴 링크**: 모든 위키링크(`[[<page>]]`)를 `wiki/X.md` 또는 skill 폴더 `wiki/X/SKILL.md`(§2)로 resolve. 아래 빠른 lint 한 줄.
    - **orphan**: 각 content 페이지 inbound 링크 수 — 0 이면 orphan(spine index/log 는 루트라 제외).
    - **index 누락**: 모든 top-level 페이지(concept·source·skill·activity·sprint.md)가 `[[index]]` 에 등장하나.
    - **spine 일관성**: schema §8 op 집합 ↔ log.md 헤더 op 집합 일치? log prefix 규약 일관? index↔fs 양방향?

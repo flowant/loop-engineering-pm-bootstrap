@@ -40,6 +40,16 @@
 
 ## 로그 (sprint 내부)
 - C0: sprint 생성. recall = #5 retro 다음 후보 #1(lint), 두 기존 skill 의 인라인 lint 이력, 스킬 생성 두 경로.
+- C1: lint 7 차원 전수 → 기존 위키 5 차원 깨끗 + 발견 3(stale·spine·구조). 오탐 33 근거 제외, WIP 6 분리. 첫 `lint` op.
+- C2(헤드라인): [[skills/lint]] 생성(4절+검증절 8행) + schema §6 두 경로 명문화. 배선 PASS + in-session 등재.
+- C3: log↔activities 이중 타임라인 실측(24 vs 6) → #7 입력 권고.
+- C4: activity 5W1H + spine·README 갱신(lint 발견 #5 stale 닫음).
+- C5/C6: retro(목표 4/4 달성·경로 정직판정·교훈) + lint 스킬 dogfood **8/8 PASS** — dogfood 가 placeholder 필터 갭 1 표면화·정정.
 
-## 결과 (종료 시 채움)
-- _(retro 후 기록)_
+## 결과 (종료)
+- **달성**: (헤드라인) [[skills/lint]] 생성 = skill 2→3, 3 연산(ingest/query/lint) 삼각 완성. lint 첫 standalone 시연 + 첫 `lint` op.
+- **lint 발견 3**: ① stale(README, Low, **이번 sprint 닫음**) ② spine §8 op집합 query 누락(Low, carry G8) ③ 구조 이중 타임라인(Medium, **#7**).
+- **스킬 생성 경로**: 이번 = **사람-지시(경로 2)**, 이 레포 첫. 자율 §6-5(경로 1, 사실상 충족)과 구분. **매뉴얼 갭**(자율만 문서화) → schema §6 명문화 + retro 보고.
+- **dogfood**: 검증절 8/8 PASS + 실제 갭 1(placeholder 필터) 발견·정정 = 빈통과 아님.
+- **정직**: 깨끗 5 차원 기록 + 오탐 33 근거 제외 + WIP 6 분리 + dogfood 갭 은폐 0 + carry/＃7 scope 분리. 부풀림/날조 0.
+- **다음(#7 1순위)**: log→activities 이중 타임라인 통합/포인터 강등([[sprints/2026-06-24-144822-lint-skill/tasks/T3-structure-finding]]).
