@@ -1,9 +1,9 @@
 {
   "name": "m1-mcp-app-dashboard",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
-  "description": "로컬 stdio MCP 서버 — 이 Loop Engineering 위키 자기 상태를 도구 4개(status_dashboard·status_list·status_item·status_category)로 노출. ext-apps 번들 클라이언트 App(import App→connect→render). sprint #13: 카드 drill-down(카운트 카드→카테고리 목록→문서)·데이터레이어 enumerate(카운트==목록 동치)·새로고침·정렬 + 다단 뷰 라우터 (PoC)",
+  "description": "로컬 stdio MCP 서버 — 이 Loop Engineering 위키 자기 상태를 도구 4개(status_dashboard·status_list·status_item·status_category)로 노출. ext-apps 번들 클라이언트 App(import App→connect→render). sprint #14: 인라인 SVG 차트 3종(donut=sprint status·sparkline=일자별 activity·hbars=op 분포)·데이터레이어 집계(Σ==카운트 동치)·레이아웃 + 카드 drill-down·정렬·새로고침 (PoC)",
   "scripts": {
     "build": "node src/build.js && node scripts/build-ui.mjs",
     "build:data": "node src/build.js",

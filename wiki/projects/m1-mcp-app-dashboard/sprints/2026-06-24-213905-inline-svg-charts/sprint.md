@@ -31,7 +31,7 @@
 - [x] C2 데이터레이어 집계 3함수 + computeDashboard (read-only·동치)
 - [x] C3 차트 SVG 렌더(svgDonut·svgSparkline·svgHBars + dashboardBody charts 섹션)
 - [x] C4 status_dashboard payload 확장(server + render.js)
-- [ ] C5 클라 App 렌더 확인 + 빌드(vite)
+- [x] C5 클라 App 렌더 확인 + 빌드(vite)
 - [ ] C6 smoke 갱신·검증(집계 동치 + 차트 SVG 흔적)
 - [ ] C7 activity + retro + 진화(skill)
 
