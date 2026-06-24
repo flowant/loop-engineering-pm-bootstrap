@@ -160,3 +160,10 @@ dogfood/v2 fix(#3)→query 1회차 미생성(#4)→query-synthesize 탄생(#5) =
 **진짜 발견 3**: ① stale — `skills/README` 가 query-synthesize 누락+생성경로 자율만(Low, C4 에서 닫음) ② spine —
 schema §8 op집합에 `query` 누락(log 엔 있음, Low, 기추적 G8, carry) ③ 구조 — log 21 op vs activity 6 **이중
 타임라인 중복**(Medium, #7 입력). 정직: 오탐 31(sprint task)+2(시점한정 역사기록) 근거 제외, WIP 6(자기 forward-ref) 분리.
+
+## [2026-06-24 15:02 KST] skill | lint 생성 (3번째 skill, 헤드라인) — 사람-지시 경로(경로 2)
+[[skills/lint]] 생성(공통, `wiki/skills/lint/SKILL.md`). C1 의 standalone lint 절차를 정형화: 필수 4절 +
+검증절 8행(차원커버리지·결정론근거·**오탐근거제외**·깨끗정직·심각도+권고·**WIP분리**·날조0·log파싱). [[skills/ingest-source]]·
+[[skills/query-synthesize]] 와 형식 parity(3 연산 = 넓힘/깊게/검사·정정 삼각 완성). §2.4 배선 PASS(심볼릭 resolve +
+목록 `ingest-source·lint·query-synthesize` + in-session 등재). **생성 경로 = 사람-지시(경로 2)** — §6-5 자율(2회+,
+lint 인라인 반복으로 사실상 충족)과 별개. **매뉴얼 §6-5 는 자율만 문서화 = 갭** → schema `CLAUDE.md` §6 에 두 경로 명문화(정본은 보고만).

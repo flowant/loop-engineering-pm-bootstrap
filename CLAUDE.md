@@ -77,7 +77,12 @@ spine(index·log)·activities/·skills/·projects/·raw/ 뿐.
 3. **기록(activity)** — §8 activity 포맷으로 완료 시점에 기록.
 4. **회고(retro)** — sprint 종료 시 종합 검증·평가(목표 달성·산출물·됐/안됐) → activity 를
    훑어 교훈을 위키 지식 페이지(concepts 등)로 합성.
-5. **진화(skill)** — 회고에서 **같은 성격 작업을 2회+ skill 없이 했으면** skill 생성/수정(§8).
+5. **진화(skill)** — skill 생성/수정(§8)은 **두 경로**로 촉발된다(이 레포 구체화):
+   - **(1) 자율** — 회고에서 **같은 성격 작업을 2회+ skill 없이 했으면** 에이전트가 스스로 생성(정본
+     `MANUAL.ko.md` §2.5 가 문서화하는 경로). 시연: [[skills/ingest-source]](#2)·[[skills/query-synthesize]](#5).
+   - **(2) 사람-지시** — 사람이 "이 기능을 skill 로 만들어"라고 **명시 지시**하면 2회+ 자율 트리거를 기다리지
+     않고 생성. 시연: [[skills/lint]](#6, 사람-지시). **갭(정직)**: 정본 `MANUAL.ko.md` §2.5 는 현재 경로 (1)
+     자율만 문서화하고 (2) 사람-지시는 빠져 있다 → 매뉴얼 갭(정본 수정은 안 하고 보고만; 이 schema 에만 명문화).
 
 **루프가 도는 이유**: 다음 sprint 의 recall 이 이전 activity·회고·skill 을 끌어와 매 루프
 숙련도가 누적된다(compounding). 이것이 목적.
