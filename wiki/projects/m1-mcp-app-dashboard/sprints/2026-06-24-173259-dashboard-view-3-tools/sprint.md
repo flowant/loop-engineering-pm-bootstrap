@@ -40,6 +40,18 @@
 
 ## 로그 (프로세스 op 시간축 — checkpoint)
 - `2026-06-24-173259` **sprint** 생성(C0) — #9, 목표=뷰+도구2개, build 2회차. recall: #8 산출·op 파생 결정.
+- `~173300` **task** T1(C1) — spec-first 갱신(Run 전): 3 도구 계약 + 뷰 + verify_command 5개.
+- `~173500` **task** T2(C2~C4) — 데이터레이어(listActivities·getActivity) → render.js → server.js(3 도구+--http). 단계별 커밋.
+- `~174000` **task** T3(C5~C6) — smoke 2부 확장 → **SMOKE PASS 22/22**·verify 5/5·게이트 negative 실측 → activity 5W1H + index.
+- `~174100` **build**(헤드라인) — [[activities/2026-06-24-174048-build-dashboard-view-3-tools]] (op=build 2회차).
 
 ## 결과
-(C7 에서 종합 — smoke 3 도구 PASS 실측·대시보드 뷰 실측·build-skill 판정·매뉴얼 갭.)
+- **목표 달성**: 도구 3개(status_dashboard·status_list·status_item) + **로컬 HTTP plain-HTML 대시보드 뷰**
+  = 최소 대시보드 완성. **smoke PASS 22/22 · verify_command 5/5 · curl GET / 200**(실측). 종료조건 충족.
+- **대시보드 뷰(보이는 형태)**: `--http 127.0.0.1:PORT` GET / → 인라인 SVG 막대 + 카운트 카드 6 + activity
+  op별 표(/item drill-down 링크). 외부 CDN/네트워킹 0. curl 200·6986B 로 "보임" 실측(가짜 PASS 0).
+- **build-skill 판정**: (C7 retro 에서 — build 2회차 §6-5 자율 트리거 판정.)
+- **매뉴얼 갭**: G15(뷰 전송 모드 선택 기준 미문서) · G16(build 2회차→skill §6-5 판정). 상세 = 회고 절.
+
+## 회고 (C7)
+(retro 에서 종합 — 대시보드 완성 검증·build-skill 판정·갭.)

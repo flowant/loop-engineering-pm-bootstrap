@@ -41,7 +41,8 @@ services/m1-mcp-app-dashboard/        # 코드 (repo 루트 — 위키 밖)
 
 ## 상태
 - **sprint #8 (완료)**: namespace 생성 + spec-first + MCP scaffold + status_dashboard + smoke. **smoke PASS 8/8 · verify_command 4/4**(실측). 도구 1개·stdio only·뷰 없음(MVP). 상세 = sprint.md 결과/회고 절.
-- **다음(sprint #9 후보)**: 대시보드 뷰 + 도구 2개(`list_<entity>`·`item_<entity>`) · live vs 빌드-스냅샷 drift 노출.
+- **sprint #9 (완료)**: 도구 2개 추가(`status_list`=activities op별 그룹·`status_item({id})`=drill-down) + **로컬 `--http` plain-HTML 대시보드 뷰**(카운트 카드 + 인라인 SVG + op별 표, 외부 CDN 0). 총 **3 도구** + 보이는 뷰 = 최소 대시보드 완성. **smoke PASS 22/22 · verify_command 5/5 · curl GET / 200**(실측). 코드 추가 = `src/render.js` 신규 + `wiki-stats.js`·`server.js`·`smoke.js` 확장. 상세 = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-173259-dashboard-view-3-tools/sprint]].
+- **다음(sprint #10 후보)**: UI 리소스(옵션 A `ext-apps`, 호스트 iframe 렌더) · live vs 빌드-스냅샷 drift 노출 · 필터/검색 · 다른 entity(sprints) 리스트.
 
 ## 관련
 - 첫 sprint = [[projects/m1-mcp-app-dashboard/sprints/2026-06-24-170740-bootstrap-mcp-dashboard/sprint]]
