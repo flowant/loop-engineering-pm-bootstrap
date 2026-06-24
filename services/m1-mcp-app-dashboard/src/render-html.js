@@ -27,6 +27,11 @@ export const CARD_COLORS = {
 export function opColor(op) {
   return OP_COLORS[op] || OP_COLORS.other;
 }
+// #14 sprint status 색(donut 세그먼트) — 완료=green·진행=amber·그 외=grey. 팔레트 단일 출처(데이터레이어는 색 무관).
+export const STATUS_COLORS = { "완료": "#54d27e", "진행": "#f4b740", "pending": "#7c8aa0" };
+export function statusColor(status) {
+  return STATUS_COLORS[status] || OP_COLORS.other;
+}
 // 팔레트에서 CSS 를 생성(손-반복 없이): :root 변수 + .op-<op> 칩 + .card-<key> 톤.
 const opVars = Object.entries(OP_COLORS).map(([op, c]) => `--op-${op}:${c};`).join(" ");
 const opCss = Object.entries(OP_COLORS)
@@ -96,7 +101,17 @@ ${opCss}
   .sort-th a { color:var(--muted); }
   .sort-th:hover, .sort-th:hover a, .sort-th.sort-active, .sort-th.sort-active a { color:var(--accent); }
   .arrow { font-size:10px; opacity:.85; }
-  .scope { display:inline-block; margin-left:8px; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:0 5px; vertical-align:middle; }`;
+  .scope { display:inline-block; margin-left:8px; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:5px; padding:0 5px; vertical-align:middle; }
+  /* ── #14 인라인 SVG 차트(donut·sparkline·hbars) — 인라인 CSS only, 외부 폰트/CDN 0 ── */
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:0 0 6px; }
+  .chart { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 16px 14px; margin:0; min-width:0; }
+  .chart figcaption { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; margin:0 0 12px; font-weight:600; }
+  .chart svg { display:block; max-width:100%; }
+  .donut { display:flex; justify-content:center; }
+  .legend { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:7px 14px; font-size:12px; }
+  .legend li { display:flex; align-items:center; gap:6px; color:var(--muted); }
+  .legend .sw { width:10px; height:10px; border-radius:3px; display:inline-block; flex:none; }
+  .legend b { color:var(--ink); font-variant-numeric:tabular-nums; }`;
 
 // 전체 문서(서버측 --http 전용 — full document). 클라이언트 App 은 layout 대신 fragment(아래)를 쓴다.
 export function layout(title, bodyHtml) {
@@ -113,25 +128,79 @@ export function layout(title, bodyHtml) {
 </html>`;
 }
 
-// 인라인 SVG 막대 차트 (외부 CDN 0). data = [{k, n}]. 막대색 = 카드 팔레트(per-key, #12).
-function svgBars(data) {
-  const W = 880, rowH = 30, padL = 96, padR = 60, top = 8;
-  const H = top * 2 + data.length * rowH;
-  const max = Math.max(1, ...data.map((d) => d.n));
-  const barW = W - padL - padR;
-  const rows = data
+// ── #14 인라인 SVG 차트 3종 — 외부 CDN/라이브러리 0 · 인라인 SVG 문자열 only(CSP-safe) · 순수(부수효과 0). ──
+// 각 함수: 데이터(라벨·n) → SVG(+범례) 문자열. 색은 colorOf 콜백/팔레트로(데이터엔 색 없음 — presentation 분리).
+// 빈 입력도 graceful(빈 상태 SVG·throw 0) — spec §5-E20.
+
+// (1) donut — 분포(예: sprint status). segments=[{label,n}], colorOf(label)→색. 중앙=total + sub. 범례 = 라벨·n·%.
+//   stroke-dasharray 도넛 링: 배경 풀-링(faint) 위에 각 세그먼트를 누적 dashoffset 으로 얹는다. rotate(-90)=12시 시작.
+export function svgDonut(segments = [], { colorOf = () => "#4ea1ff", total = null, centerSub = "", size = 168 } = {}) {
+  const sum = total != null ? total : segments.reduce((s, x) => s + x.n, 0);
+  const thickness = 26, r = size / 2 - thickness / 2 - 2, cx = size / 2, cy = size / 2, C = 2 * Math.PI * r;
+  const bg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2a3445" stroke-width="${thickness}"></circle>`;
+  let offset = 0;
+  const arcs = sum
+    ? segments
+        .filter((s) => s.n > 0)
+        .map((s) => {
+          const len = (s.n / sum) * C;
+          const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${colorOf(s.label)}" stroke-width="${thickness}" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"></circle>`;
+          offset += len;
+          return seg;
+        })
+        .join("")
+    : "";
+  const center = `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="30" font-weight="700" fill="#e6edf3">${sum}</text>` +
+    (centerSub ? `<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="11" fill="#8b98a9">${esc(centerSub)}</text>` : "");
+  const svg = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="donut chart">${bg}${arcs}${center}</svg>`;
+  const legend = segments.length
+    ? `<ul class="legend">${segments
+        .map((s) => `<li><span class="sw" style="background:${colorOf(s.label)}"></span>${esc(s.label)} <b>${s.n}</b> <span class="ts">${sum ? Math.round((s.n / sum) * 100) : 0}%</span></li>`)
+        .join("")}</ul>`
+    : `<p class="sub">데이터 없음</p>`;
+  return `<div class="donut">${svg}</div>${legend}`;
+}
+
+// (2) sparkline — 추세(예: 일자별 activity). points=[{label,n}]. polyline(선)+polygon(area)+circle(dots)+x 라벨(처음/끝)+max.
+//   1점이면 점 하나, 0점이면 빈 상태. 인라인 SVG only.
+export function svgSparkline(points = [], { width = 300, height = 84, color = "#4ea1ff" } = {}) {
+  if (!points.length) return `<p class="sub">데이터 없음</p>`;
+  const padX = 10, padTop = 12, padBot = 22, max = Math.max(1, ...points.map((p) => p.n));
+  const innerW = width - padX * 2, innerH = height - padTop - padBot;
+  const n = points.length;
+  const xAt = (i) => padX + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
+  const yAt = (v) => padTop + innerH - (v / max) * innerH;
+  const pts = points.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.n).toFixed(1)}`);
+  const baseline = padTop + innerH;
+  const area = `<polygon points="${padX},${baseline} ${pts.join(" ")} ${(padX + innerW).toFixed(1)},${baseline}" fill="${color}" fill-opacity="0.16"></polygon>`;
+  const line = n > 1 ? `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>` : "";
+  const dots = points
+    .map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.n).toFixed(1)}" r="3" fill="${color}"><title>${esc(p.label)}: ${p.n}</title></circle>`)
+    .join("");
+  // x 라벨: 처음·끝(혼잡 방지). day(YYYY-MM-DD) → MM-DD 로 축약.
+  const shortL = (l) => String(l).replace(/^\d{4}-/, "");
+  const first = `<text x="${padX}" y="${height - 6}" font-size="10" fill="#8b98a9">${esc(shortL(points[0].label))}</text>`;
+  const last = n > 1 ? `<text x="${(padX + innerW).toFixed(1)}" y="${height - 6}" text-anchor="end" font-size="10" fill="#8b98a9">${esc(shortL(points[n - 1].label))}</text>` : "";
+  const maxLbl = `<text x="${padX}" y="${padTop - 2}" font-size="10" fill="#8b98a9">max ${max}</text>`;
+  return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="sparkline">${area}${line}${dots}${first}${last}${maxLbl}</svg>`;
+}
+
+// (3) hbars — 분포(예: op별). rows=[{label,n}], colorOf(label)→색. 라벨·바·값. (옛 svgBars 의 일반화 — colorOf 콜백.)
+export function svgHBars(rows = [], { colorOf = () => "#4ea1ff", rowH = 26, padL = 80, padR = 40, width = 300 } = {}) {
+  if (!rows.length) return `<p class="sub">데이터 없음</p>`;
+  const top = 6, H = top * 2 + rows.length * rowH, max = Math.max(1, ...rows.map((d) => d.n)), barW = width - padL - padR;
+  const body = rows
     .map((d, i) => {
       const y = top + i * rowH;
-      const w = Math.round((d.n / max) * barW);
-      const fill = CARD_COLORS[d.k] || "#4ea1ff";
+      const w = Math.max(1, Math.round((d.n / max) * barW));
       return (
-        `<text x="${padL - 10}" y="${y + 18}" text-anchor="end" font-size="12" fill="#8b98a9">${esc(d.k)}</text>` +
-        `<rect x="${padL}" y="${y + 6}" width="${w}" height="16" rx="3" fill="${fill}"></rect>` +
-        `<text x="${padL + w + 8}" y="${y + 18}" font-size="12" fill="#e6edf3">${d.n}</text>`
+        `<text x="${padL - 8}" y="${y + 17}" text-anchor="end" font-size="12" fill="#8b98a9">${esc(d.label)}</text>` +
+        `<rect x="${padL}" y="${y + 6}" width="${w}" height="14" rx="3" fill="${colorOf(d.label)}"></rect>` +
+        `<text x="${padL + w + 6}" y="${y + 17}" font-size="12" fill="#e6edf3">${d.n}</text>`
       );
     })
     .join("");
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="wiki counts">${rows}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${H}" width="100%" role="img" aria-label="horizontal bars">${body}</svg>`;
 }
 
 // op별 activity 표 (대시보드·리스트 공유 — DRY). #12: 모든 행이 **drill-down 클릭 대상**(data-item-id).
@@ -252,11 +321,26 @@ function cardEl(k, n, appNav) {
     : `<a class="card card-${k} card-link" data-category="${esc(k)}" href="/category/${encodeURIComponent(k)}">${inner}</a>`;
 }
 
-// 대시보드 body inner(카운트 카드 + SVG + (list 있으면) op 표). data = {stats, list}.
+// #14 차트 섹션 — stats.charts(computeDashboard) 의 집계 3종을 인라인 SVG 차트 3개로. 색은 여기(render)서 부여.
+//   charts 미수신(옛 payload·status_dashboard 가 computeWikiStats 만 준 경우) → 정직히 생략 note.
+function chartsSection(stats) {
+  const c = stats.charts;
+  if (!c) return `<h2>charts</h2>\n    <p class="sub">(차트 데이터 미수신 — status_dashboard payload 에 charts 없음)</p>`;
+  const donut = svgDonut((c.sprintStatus.counts || []).map((x) => ({ label: x.status, n: x.n })), { colorOf: statusColor, total: c.sprintStatus.total, centerSub: "sprints" });
+  const spark = svgSparkline((c.byDay.days || []).map((d) => ({ label: d.day, n: d.n })), { color: CARD_COLORS.activities });
+  const hbars = svgHBars((c.ops.ops || []).map((o) => ({ label: o.op, n: o.n })), { colorOf: opColor });
+  return `<h2>charts <span class="ts">(인라인 SVG · 외부 CDN 0)</span></h2>
+    <div class="charts">
+      <figure class="chart chart-donut"><figcaption>sprint 상태 분포</figcaption>${donut}</figure>
+      <figure class="chart chart-spark"><figcaption>일자별 활동 추세</figcaption>${spark}</figure>
+      <figure class="chart chart-hbars"><figcaption>op별 활동 분포</figcaption>${hbars}</figure>
+    </div>`;
+}
+
+// 대시보드 body inner(카운트 카드 + 차트 3종 + (list 있으면) op 표). data = {stats, list}.
 // list 없으면(클라이언트 App 이 status_list 미수신 등) 카운트·차트만 — 정직히 표 생략 note.
 export function dashboardBody({ stats, list = null }, { buildArtifactPresent = true, viewLabel = "MCP App (ext-apps)", appNav = false } = {}) {
   const cards = DISPLAY_KEYS.map((k) => cardEl(k, stats[k], appNav)).join("");
-  const chart = svgBars(DISPLAY_KEYS.map((k) => ({ k, n: stats[k] })));
   const badge = buildArtifactPresent
     ? `<span class="badge ok">build artifact ✓</span>`
     : `<span class="badge warn">build artifact 없음</span>`;
@@ -269,8 +353,7 @@ export function dashboardBody({ stats, list = null }, { buildArtifactPresent = t
     <p class="sub">자기참조 PoC · live from <code>${esc(stats.generatedFrom)}</code> · LLM 0 · network 0 · ${badge}</p>
     <h2>counts <span class="ts">(카드 클릭 → 카테고리 목록)</span></h2>
     <div class="cards">${cards}</div>
-    <h2>counts (chart)</h2>
-    ${chart}
+    ${chartsSection(stats)}
     ${tableSection}
     <footer>m1-mcp-app-dashboard · ${esc(viewLabel)} · 외부 CDN/원격 0 · 도구 status_dashboard·status_list·status_item·status_category</footer>`;
 }
