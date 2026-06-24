@@ -31,7 +31,7 @@
 - [x] C6 server.js — registerAppResource 가 dist/<app>.html(번들 App) readFileSync
 - [x] C7 smoke C 부 갱신(번들 클라이언트 App 실측: `<script type=module`·App 흔적·인라인 CSS/SVG·외부 ref 0)
 - [x] C8 build+smoke 검증(30/30·게이트 negative·verify FAILED=0) → activity + sprint 로그/결과 + README/spec/index
-- [ ] C9 retro + skill build-mcp-tool v3("ext-apps App=정적 아닌 클라이언트 번들")
+- [x] C9 retro + skill build-mcp-tool **v3**("ext-apps App=정적 아닌 번들 클라이언트 App") dogfood-fix
 
 ## task 인덱스
 - (단일 컨텍스트로 충분 — 별도 tasks/ 분할 없이 checkpoint 로 진행. 필요시 tasks/ lazy 추가.)
@@ -39,7 +39,13 @@
 ## 로그 (프로세스 op 시간축 — §8)
 - `2026-06-24-194145` **sprint** 생성(#11). 목표=UI 리소스를 번들 ext-apps 클라이언트 App 으로(정적→클라이언트). recall=#8~#10·ext-apps App API 실측. spec #11 갱신(spec-first, C1).
 - `2026-06-24-195617` **build** 헤드라인(activity=[[activities/2026-06-24-195617-build-ext-apps-client-app]]). C2~C8 완주: vite dep + 순수 render-html.js 추출 + ui/ 클라이언트 App ×2 + build-ui.mjs(vite-singlefile) + server 가 dist/<app>.html 읽음 + smoke C 부. **smoke 30/30**·게이트 negative·verify FAILED=0 실측.
-- (다음) **retro** + **skill** build-mcp-tool v3 = C9.
+- `2026-06-24-195617+` **retro**: 목표 달성 — UI 리소스가 번들 클라이언트 App(`<script module`·connect·외부 ref 0)
+  으로 교체됨(smoke 30/30·게이트 negative·verify FAILED=0). #10 이 안 열린 진짜 원인(정적 HTML=클라이언트 부트스트랩
+  부재→호스트 App 세션 못 만듦)을 규명·교정. 교훈: **"서버측 노출 O"가 "열림"은 아니다**(#10 반례) — App 모드는
+  번들 클라이언트 App 요건까지 충족해야. 새 발견: 순수 render(node:fs 0) 분리가 서버·브라우저 공유의 전제.
+- `2026-06-24-195617+` **skill**: build-mcp-tool **v3** dogfood-fix — v2 의 (A) 절차("정적 HTML 구워넣기")가 틀렸음
+  드러나 절차 4(A)·5(A)·검증절 교정(번들 클라이언트 App + 순수 render 분리 + 외부 리소스참조 판정). 핵심 불변 ①~⑤
+  무변경(데이터레이어·게이트·smoke·spec-first 그대로)=일반성 재실증. 새 skill 아닌 기존 보강(ingest #3·#10 v2 와 동형).
 
 ## 결과 (실측 — 정직)
 - **smoke PASS 30/30**(#10 29 → +1 list mime 별도 check). C 부: read(dashboard) `mime=text/html;profile=mcp-app`·
