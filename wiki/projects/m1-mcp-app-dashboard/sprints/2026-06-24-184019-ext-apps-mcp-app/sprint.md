@@ -51,6 +51,10 @@ iframe 으로 **렌더=열림**)이라 Claude Desktop 에서 시각 대시보드
 
 ## 로그 (프로세스 op 시간축 — checkpoint)
 - `2026-06-24-184019` **sprint** 생성(C0) — #10, 목표=대시보드 ext-apps MCP App 화(Claude Desktop 열림), build 3회차. recall: #8·#9 산출·ext-apps API 실측·SDK client resource API.
+- `~184100` **task** T1(C1) — spec-first 갱신(Run 전): ext-apps App 계약 + UI 리소스 2 + verify 카운트식(registerAppTool+registerTool=3) + smoke C 부.
+- `~184300` **task** T2(C2~C4) — C2 npm i ext-apps(+sdk 1.29 bump·v0.3.0) → C3 render.js(itemLinks·renderList DRY) → C4 server.js(registerAppTool ×2 + registerAppResource ×2, status_item JSON 유지). 단계별 커밋. in-proc probe 실측.
+- `~184900` **task** T3(C5~C6) — smoke C 부 확장 → **SMOKE PASS 29/29**·verify 전부·게이트 negative 실측 → activity 5W1H + index + README + spec 상태.
+- `2026-06-24-184928` **build**(헤드라인) — [[activities/2026-06-24-184928-build-ext-apps-mcp-app]] (op=build 3회차).
 
 ## 결과
-(C7 에서 채움)
+(C7 회고에서 채움)
