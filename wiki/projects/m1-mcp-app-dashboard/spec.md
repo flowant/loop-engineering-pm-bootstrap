@@ -57,7 +57,7 @@ groups = op 이름 오름차순, items = timestamp 오름차순. `Σ count == to
 `id` = activity 파일명 stem(확장자 없이). **안전 패턴 검증**(`^\d{4}-\d{2}-\d{2}-\d{6}-[a-z0-9-]+$`,
 path traversal 차단). 파일 있으면:
 ```
-{ id, timestamp:"YYYY-MM-DD-HHMMSS", op:<파생>, title:<str>, related:[<[[..]] 링크 stem들>], body:<raw md>, bytes:<int> }
+{ id, timestamp:"YYYY-MM-DD-HHMMSS", op:<파생>, title:<str>, related:[<본문 위키링크 stem들>], body:<raw md>, bytes:<int> }
 ```
 없거나 패턴 불일치 → `null`.
 
