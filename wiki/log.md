@@ -153,3 +153,10 @@ dogfood/v2 fix(#3)→query 1회차 미생성(#4)→query-synthesize 탄생(#5) =
 ([[skills/ingest-source]]·[[skills/query-synthesize]] 와 형식 parity). recall: lint 는 두 기존 skill 검증절
 **안에서 인라인**으로만 반복돼 옴(standalone·skill 화는 처음). **스킬 생성 경로 = 사람-지시(경로 2)** —
 §6-5 자율(2회+)과 별개 두 번째 경로(매뉴얼은 자율만 문서화 → 갭). task 5분할.
+
+## [2026-06-24 14:52 KST] lint | 위키 첫 standalone lint — 7 차원 전수, 기존 위키 5 차원 깨끗 + 발견 3
+**위키 사상 첫 `lint` op**(그동안 ingest/query skill 검증절 안 인라인만). [[sprints/2026-06-24-144822-lint-skill/tasks/T1-lint-run]].
+§7 7 차원 결정론 점검: **기존 위키 = 끊긴링크 0·orphan 0·top-level index 0·모순 0·핵심개념 미페이지 0**(깨끗).
+**진짜 발견 3**: ① stale — `skills/README` 가 query-synthesize 누락+생성경로 자율만(Low, C4 에서 닫음) ② spine —
+schema §8 op집합에 `query` 누락(log 엔 있음, Low, 기추적 G8, carry) ③ 구조 — log 21 op vs activity 6 **이중
+타임라인 중복**(Medium, #7 입력). 정직: 오탐 31(sprint task)+2(시점한정 역사기록) 근거 제외, WIP 6(자기 forward-ref) 분리.
