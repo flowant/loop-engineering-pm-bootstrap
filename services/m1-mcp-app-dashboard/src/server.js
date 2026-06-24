@@ -127,7 +127,7 @@ server.registerTool(
     title: "Wiki Category List",
     description:
       "한 카테고리(sprints·skills·concepts·projects)의 위키 항목 목록을 반환한다. 각 항목 = {id, title, status, lastUpdated, scope, ref}. total 은 status_dashboard 카운트와 동치(카운트==목록). 결정론·LLM 0·네트워크 0·read-only. activities 는 status_list 를 쓴다. 뷰어의 카드 클릭이 이 도구를 호출한다.",
-    inputSchema: { category: z.enum(["sprints", "skills", "concepts", "projects"]).describe("카테고리: sprints | skills | concepts | projects") },
+    inputSchema: { category: z.string().describe("카테고리: sprints | skills | concepts | projects (그 외 = isError; activities 는 status_list 사용)") },
   },
   async ({ category }) => {
     if (!gateOpen()) return gateError();

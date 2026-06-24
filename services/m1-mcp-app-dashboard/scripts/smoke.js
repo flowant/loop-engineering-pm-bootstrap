@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { computeWikiStats, listActivities, getActivity, getDoc, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
+import { computeWikiStats, listActivities, getActivity, getDoc, listSprints, listSkills, listConcepts, listProjects, listCategory, defaultRepoRoot, pkgRoot } from "../src/wiki-stats.js";
 import { renderMarkdown } from "../src/md-render.js";
 import { mermaidToSvg } from "../src/mermaid-svg.js";
 
@@ -43,6 +43,7 @@ const client = new Client({ name: "smoke", version: "0.2.0" });
 
 let toolsResult, dashRes, listRes, itemRes, badItemRes, docRes, badDocRes, connectErr;
 let resourcesResult, dashReadRes, listReadRes;
+let catRes, badCatRes;
 let firstId = null;
 const DOC_REF = "concepts/wiki-operations"; // #12: activity 아닌 wiki ref(mermaid 샘플 보유) — 일반화·네비 검증
 try {
@@ -61,6 +62,9 @@ try {
   // #12 A6: status_item 일반화 — wiki ref(activity 아님)도 해석
   docRes = await client.callTool({ name: "status_item", arguments: { id: DOC_REF } });
   badDocRes = await client.callTool({ name: "status_item", arguments: { id: "concepts/does-not-exist" } });
+  // #13 A8: status_category(sprints) + bogus
+  catRes = await client.callTool({ name: "status_category", arguments: { category: "sprints" } });
+  badCatRes = await client.callTool({ name: "status_category", arguments: { category: "nope-not-a-category" } });
   // C 부(ext-apps): UI 리소스 열거 + read
   resourcesResult = await client.listResources();
   dashReadRes = await client.readResource({ uri: "ui://m1-dashboard/dashboard.html" });
@@ -72,12 +76,12 @@ try {
 // A1. 핸드셰이크
 check("A: 핸드셰이크(stdio connect)", !connectErr, connectErr ? connectErr.message : "");
 
-// A2. tools/list — 정확히 3개, 이름 집합
+// A2. tools/list — 정확히 4개(#13: status_category 추가), 이름 집합
 const tools = (toolsResult && toolsResult.tools) || [];
 const names = tools.map((t) => t.name).sort();
-const EXPECT = ["status_dashboard", "status_item", "status_list"];
-check("A: tools/list 도구 3개", tools.length === 3, `len=${tools.length}`);
-check("A: 도구 이름 = {dashboard,list,item}", JSON.stringify(names) === JSON.stringify(EXPECT), names.join(","));
+const EXPECT = ["status_category", "status_dashboard", "status_item", "status_list"];
+check("A: tools/list 도구 4개", tools.length === 4, `len=${tools.length}`);
+check("A: 도구 이름 = {category,dashboard,item,list}", JSON.stringify(names) === JSON.stringify(EXPECT), names.join(","));
 
 // A3. status_dashboard — 6 키 정수 + 동치
 let dash = null;
@@ -112,6 +116,14 @@ check("A: status_item(wiki ref) body 반환 + kind", doc && doc.ref === DOC_REF 
 check("A: status_item(wiki ref) 동치(== getDoc)", doc && freshDoc && doc.bytes === freshDoc.bytes && doc.title === freshDoc.title, doc && freshDoc ? `bytes ${doc.bytes}==${freshDoc.bytes}` : "");
 check("A: status_item(없는 ref) → isError(negative)", badDocRes && badDocRes.isError === true, badDocRes ? `isError=${badDocRes.isError}` : "(none)");
 
+// A8. status_category(#13) — sprints 목록 반환 + 동치(==listSprints·==computeWikiStats.sprints) + bogus isError
+let cat = null;
+try { cat = JSON.parse(catRes?.content?.[0]?.text || ""); } catch { /* */ }
+const freshSprints = listSprints(repoRoot);
+check("A: status_category(sprints) total≥1·items 배열", cat && cat.entity === "sprints" && cat.total >= 1 && Array.isArray(cat.items) && cat.items.length === cat.total, cat ? `entity=${cat.entity} total=${cat.total} items=${cat.items?.length}` : "(none)");
+check("A: status_category 동치(== listSprints·count)", cat && cat.total === freshSprints.total && cat.total === freshStats.sprints && JSON.stringify(cat.items.map((i) => i.id)) === JSON.stringify(freshSprints.items.map((i) => i.id)), cat ? `tool=${cat.total} list=${freshSprints.total} count=${freshStats.sprints}` : "");
+check("A: status_category(없는 category) → isError(negative)", badCatRes && badCatRes.isError === true, badCatRes ? `isError=${badCatRes.isError}` : "(none)");
+
 // A7. 빌드 게이트 — 산출물 존재
 check("A: 빌드 산출물 dist/wiki-stats.json 존재", existsSync(distFile), distFile);
 
@@ -125,9 +137,11 @@ const uiUri = (t) => t?._meta?.ui?.resourceUri ?? t?._meta?.["ui/resourceUri"] ?
 const dashTool = tools.find((t) => t.name === "status_dashboard");
 const listTool = tools.find((t) => t.name === "status_list");
 const itemTool = tools.find((t) => t.name === "status_item");
+const catTool = tools.find((t) => t.name === "status_category");
 check("C: status_dashboard _meta.ui.resourceUri == dashboard.html", uiUri(dashTool) === DASHBOARD_URI, uiUri(dashTool) || "(none)");
 check("C: status_list _meta.ui.resourceUri == list.html", uiUri(listTool) === LIST_URI, uiUri(listTool) || "(none)");
 check("C: status_item UI 리소스 없음(JSON 전용)", uiUri(itemTool) === null, String(uiUri(itemTool)));
+check("C: status_category UI 리소스 없음(JSON 전용·#13)", uiUri(catTool) === null, String(uiUri(catTool)));
 
 // C2. resources/list 에 두 uri 존재
 const resUris = (resourcesResult?.resources || []).map((r) => r.uri);
@@ -172,6 +186,17 @@ check(
   dashHtml?.text ? `wl=${dashHtml.text.includes("data-wikilink")} op=${dashHtml.text.includes("--op-")} item=${dashHtml.text.includes("status_item")} back=${dashHtml.text.includes("data-nav-back")}` : "(none)"
 );
 
+// C5(#13). 번들에 카드 drill-down + 정렬 + 새로고침 흔적 — data-category(카드 클릭)·data-sort(정렬 th)·
+//   status_category(카드→도구 호출)·data-nav-refresh(새로고침)·data-doc-ref(목록 행→문서). (정적 번들 JS 소스 문자열.)
+function has13Traces(html) {
+  return !!html && html.includes("data-category") && html.includes("data-sort") && html.includes("status_category") && html.includes("data-nav-refresh") && html.includes("data-doc-ref");
+}
+check(
+  "C: 번들에 #13 흔적(data-category·data-sort·status_category·data-nav-refresh·data-doc-ref)",
+  has13Traces(dashHtml?.text) && has13Traces(listHtml?.text),
+  dashHtml?.text ? `cat=${dashHtml.text.includes("data-category")} sort=${dashHtml.text.includes("data-sort")} tool=${dashHtml.text.includes("status_category")} refresh=${dashHtml.text.includes("data-nav-refresh")} doc=${dashHtml.text.includes("data-doc-ref")}` : "(none)"
+);
+
 try { await client.close(); } catch { /* 종료 정리 실패는 판정 무관 */ }
 
 // ====================== B. 로컬 HTTP 뷰 ======================
@@ -208,6 +233,10 @@ try {
     check("B: GET / sources 카드 제거(5키 표시)", !body.includes('class="k">sources</div>'), body.includes('class="k">sources</div>') ? "sources 카드 잔존" : "제거됨");
     // #12 (1) 다색 팔레트 — op 색칩 클래스(op-build) + 카드 톤 클래스(card-sprints) 흔적.
     check("B: GET / 다색 팔레트(op-build·card-sprints)", body.includes("op-build") && body.includes("card-sprints"), `op-build=${body.includes("op-build")} card-sprints=${body.includes("card-sprints")}`);
+    // #13 (1) 카운트 카드 클릭 가능 — 5키 모두 data-category + 새로고침 버튼(navbtn data-nav-refresh 또는 href).
+    const allCards = ["sprints", "activities", "skills", "concepts", "projects"].every((k) => body.includes(`data-category="${k}"`));
+    check("B: GET / 카드 5키 모두 data-category(클릭 가능)", allCards, `allCards=${allCards}`);
+    check("B: GET / 새로고침 버튼(navbtn)", body.includes('class="navbtn"') && body.includes("새로고침"), `navbtn=${body.includes('class="navbtn"')}`);
 
     // GET /item/<유효 id>
     if (firstId) {
@@ -231,6 +260,22 @@ try {
     check("B: GET /doc 위키링크 네비(data-wikilink·href=/doc/)", db.includes("data-wikilink") && db.includes('href="/doc/'), `wl=${db.includes("data-wikilink")}`);
     const rdb = await fetch(`${base}doc/${encodeURIComponent("concepts/does-not-exist")}`);
     check("B: GET /doc/<bogus> → 404", rdb.status === 404, `status=${rdb.status}`);
+
+    // #13 (3) GET /category/sprints — 카테고리 목록(정렬 표) + 행=data-doc-ref + 정렬 th(?sort=).
+    const rc = await fetch(`${base}category/sprints?sort=title&dir=asc`);
+    const cb = await rc.text();
+    const refsOf = (html) => [...html.matchAll(/data-doc-ref="([^"]+)"/g)].map((m) => m[1]);
+    const ascRefs = refsOf(cb);
+    check("B: GET /category/sprints → 200", rc.status === 200, `status=${rc.status}`);
+    check("B: GET /category 본문에 정렬 th(?sort=) + 행(data-doc-ref)", cb.includes("?sort=title") && ascRefs.length >= 1, `sortTh=${cb.includes("?sort=title")} rows=${ascRefs.length}`);
+    check("B: GET /category 행 수 == computeWikiStats.sprints(카운트==목록)", ascRefs.length === freshStats.sprints, `rows=${ascRefs.length} count=${freshStats.sprints}`);
+    // #13 (6) 정렬 실측 — asc vs desc 가 행 순서를 정확히 역전(결정론).
+    const rd2 = await fetch(`${base}category/sprints?sort=title&dir=desc`);
+    const descRefs = refsOf(await rd2.text());
+    check("B: GET /category 정렬 역전(asc == desc.reverse)", ascRefs.length > 1 && JSON.stringify(ascRefs) === JSON.stringify([...descRefs].reverse()), `asc[0]=${ascRefs[0]?.slice(-20)} desc[0]=${descRefs[0]?.slice(-20)}`);
+    // bogus category → 404
+    const rcb = await fetch(`${base}category/nope-not-a-cat`);
+    check("B: GET /category/<bogus> → 404", rcb.status === 404, `status=${rcb.status}`);
   }
 } catch (e) {
   check("B: HTTP 뷰 검증", false, e.message);
@@ -284,6 +329,37 @@ try {
   check("D: md-render ```mermaid(flowchart) → <svg(div.mermaid)", mdFlow.includes('class="mermaid"') && mdFlow.includes("<svg"), `mermaidDiv=${mdFlow.includes('class="mermaid"')}`);
   const mdSeq = renderMarkdown("```mermaid\nsequenceDiagram\n A->>B: hi\n```");
   check("D: md-render ```mermaid(미지원) → fallback 코드블록(SVG 아님)", mdSeq.includes("mermaid-fallback") && !mdSeq.includes("<svg") && mdSeq.includes("SVG 미지원"), `fallback=${mdSeq.includes("mermaid-fallback")} svg=${mdSeq.includes("<svg")}`);
+}
+
+// ====================== E. enumerate 단위(node, 브라우저 없이) — #13 ======================
+// 카운트==목록 동치(드리프트 0)·status 집합·ref 라운드트립(목록↔문서 무결성). 데이터레이어 결정론 실측(spec §5-E).
+{
+  const fresh = computeWikiStats(repoRoot);
+  const enums = [
+    { key: "sprints", fn: listSprints },
+    { key: "skills", fn: listSkills },
+    { key: "concepts", fn: listConcepts },
+    { key: "projects", fn: listProjects },
+  ];
+  // E15. 각 enumerate total == computeWikiStats 해당 키 (카운트==목록 동치).
+  for (const { key, fn } of enums) {
+    const r = fn(repoRoot);
+    check(`E: ${key} 카운트==목록 동치 (total == computeWikiStats.${key})`, r.total === fresh[key] && r.items.length === r.total, `total=${r.total} items=${r.items.length} count=${fresh[key]}`);
+  }
+  // E15b. listCategory 디스패치 == 직접 호출 (도구 경로 동치).
+  check("E: listCategory(sprints) == listSprints", JSON.stringify(listCategory(repoRoot, "sprints")) === JSON.stringify(listSprints(repoRoot)), "");
+  check("E: listCategory(없는 category) == null", listCategory(repoRoot, "nope") === null, String(listCategory(repoRoot, "nope")));
+  // E16. sprint status ∈ {완료,진행} · 최소 1개 완료 · lastUpdated 가 타임스탬프(정렬 가능).
+  const sp = listSprints(repoRoot);
+  const statusOk = sp.items.every((i) => i.status === "완료" || i.status === "진행");
+  const someDone = sp.items.some((i) => i.status === "완료");
+  const tsOk = sp.items.every((i) => /^\d{4}-\d{2}-\d{2}-\d{6}$/.test(i.lastUpdated));
+  check("E: listSprints status ∈ {완료,진행} · 최소 1 완료", statusOk && someDone, `statusOk=${statusOk} someDone=${someDone}`);
+  check("E: listSprints lastUpdated 전부 타임스탬프(정렬 가능)", tsOk, tsOk ? "ok" : sp.items.map((i) => i.lastUpdated).join(","));
+  // E17. 모든 enumerate 의 모든 ref 가 getDoc 으로 열림 (목록↔문서 라운드트립 무결성).
+  const badRefs = [];
+  for (const { fn } of enums) for (const it of fn(repoRoot).items) if (!getDoc(repoRoot, it.ref)) badRefs.push(it.ref);
+  check("E: 모든 enumerate ref → getDoc non-null(라운드트립)", badRefs.length === 0, badRefs.length ? badRefs.join("; ") : "ALL OK");
 }
 
 // ====================== 판정 ======================
