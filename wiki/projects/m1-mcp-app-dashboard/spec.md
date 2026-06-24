@@ -25,7 +25,8 @@ category 뷰/정렬/새로고침(라우터·렌더).
    각 item = `{id, title, status, lastUpdated, scope, ref}`. **count 동치 필수**: 각 `total` ==
    `computeWikiStats()` 의 해당 키(공통+프로젝트 둘 다 열거). **현실 적응(정직)**: sprint.md 에 YAML
    frontmatter 가 없으므로 — frontmatter(`status:`/`last_updated:`) 가 있으면 우선, 없으면 **폴더명
-   타임스탬프**=lastUpdated·**`## 결과` 절 유무**=status(완료/진행)로 결정론 파생. skill/concept/project 는
+   타임스탬프**=lastUpdated·**미완료 체크박스(`- [ ]`) 유무**=status(잔존→진행·없음→완료)로 결정론 파생
+   (`## 결과` 헤더는 진행중 sprint 도 placeholder 로 미리 둬 부정확 → checkpoint 체크박스가 더 정확). skill/concept/project 는
    날짜·status 신호가 없음 → `status=""`·`lastUpdated=""`(날조 금지). `scope` = common|project.
 2. **새 도구 `status_category({category})`**(`server.js`, ext-apps App **아님** — JSON 도구, status_item 동형):
    category ∈ `{sprints, skills, concepts, projects}` → 위 enumerate 결과 JSON. 잘못된 category → `isError`.
@@ -69,7 +70,7 @@ services/m1-mcp-app-dashboard/
 - **#13 추가(read-only enumerate)** — 각 `{entity, generatedFrom:"wiki/", total, items:[{id,title,status,lastUpdated,scope,ref}]}`:
   - `listSprints(repoRoot)` — 공통 `wiki/sprints/*/` + 프로젝트 `wiki/projects/*/sprints/*/` 중 `sprint.md` 보유 폴더.
     `id`=폴더명, `title`=첫 `# ` 헤더, `lastUpdated`=fm.last_updated || 폴더명 타임스탬프, `status`=fm.status ||
-    (`## 결과` 절 존재→"완료" 아니면 "진행"), `scope`=common|project, `ref`=`sprints/<id>/sprint` 또는
+    (미완료 체크박스 `- [ ]` 잔존→"진행" 아니면 "완료"), `scope`=common|project, `ref`=`sprints/<id>/sprint` 또는
     `projects/<p>/sprints/<id>/sprint`. `total`==`computeWikiStats().sprints`.
   - `listSkills(repoRoot)` — 공통 `wiki/skills/*/SKILL.md` + 프로젝트 `wiki/projects/*/skills/*/SKILL.md`.
     `title`=첫 `# ` 헤더(또는 fm.name), `status`/`lastUpdated`=""(신호 없음·정직), `ref`=`skills/<name>` 또는
@@ -102,9 +103,9 @@ services/m1-mcp-app-dashboard/
 **D. 순수 모듈 단위(md/mermaid) — #12 유지**(md-render·mermaid SVG·fallback).
 **E. enumerate 단위(node, 브라우저 없이) — #13 신규**
 15. 4 enumerate 각 `total` == `computeWikiStats()` 해당 키(**카운트==목록 동치, 드리프트 0**).
-16. `listSprints` items 의 status ∈ {완료,진행}·lastUpdated 가 타임스탬프(정렬 가능)·진행중 sprint(#13, `## 결과` 본문
-   없음 또는 placeholder)는... **현 sprint 가 결과 절을 채우면 완료로 잡힘** — 단위 검증은 "전부 완료 또는 진행 ∈ 집합"·
-   "최소 1개 완료" 로(과대특정 회피·정직). 17. 모든 enumerate 의 모든 `ref` 가 `getDoc(repoRoot, ref)` non-null
+16. `listSprints` items 의 status ∈ {완료,진행}·lastUpdated 가 타임스탬프(정렬 가능). 진행중 sprint(#13, 미완료
+   체크박스 잔존)는 "진행"·과거 완주 sprint 는 "완료" — 단위 검증은 "전부 status ∈ {완료,진행}"·"최소 1개 완료"
+   로(과대특정 회피·정직). 17. 모든 enumerate 의 모든 `ref` 가 `getDoc(repoRoot, ref)` non-null
    (라운드트립 — 목록↔문서 링크 무결성).
 **smoke PASS = #13 종료조건.** (호스트 iframe 실렌더·클릭·정렬 = 서버서 확인 불가 → §10 정직: 순수 모듈·서버는 node
 결정론 실측까지, "열림/클릭/정렬 동작"은 사용자 Claude Desktop 확인 영역 — #11~#12 경계 계승.)

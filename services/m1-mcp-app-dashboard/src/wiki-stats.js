@@ -191,6 +191,134 @@ export function resolveDoc(repoRoot = defaultRepoRoot(), ref = "") {
   return null;
 }
 
+// ── #13: enumerate (카테고리별 목록) — read-only·결정론·LLM 0·네트워크 0·쓰기 0. 기존 함수는 불변(추가만). ──
+// 각 enumerate → {entity, generatedFrom, total, items:[{id,title,status,lastUpdated,scope,ref}]}.
+// total 은 computeWikiStats() 의 해당 키와 **동치**(같은 폴더 규칙으로 세고/열거 — 드리프트 0). 모든 ref 는
+// getDoc 로 열린다(목록↔문서 라운드트립). status/lastUpdated 는 **현실 신호로만** 채운다(없으면 ""·날조 금지, §10).
+
+// 문서 맨 앞 YAML frontmatter(--- ... ---)의 상위 key:value 만 파싱(중첩/리스트 무시). 없으면 {}.
+function parseFrontmatter(content) {
+  const lines = content.split(/\r?\n/);
+  if (lines[0] !== "---") return {};
+  const fm = {};
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i] === "---") break;
+    const m = lines[i].match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (m) fm[m[1]] = m[2].trim();
+  }
+  return fm;
+}
+
+// sprint 1개 → 목록 item. 현실 적응: frontmatter 없음(첫 줄 '# sprint') → frontmatter 우선·없으면
+//   lastUpdated=폴더명 타임스탬프(id), status=미완료 체크박스('- [ ]') 잔존→"진행" 아니면 "완료"(결정론).
+//   (`## 결과` 헤더는 진행중 sprint 도 placeholder 로 미리 둬 부정확 → checkpoint 체크박스가 더 정확.)
+function sprintItem(dir, id, ref, scope) {
+  const content = readFileSync(join(dir, "sprint.md"), "utf8");
+  const fm = parseFrontmatter(content);
+  const lastUpdated = fm.last_updated || timestampOf(id);
+  const status = fm.status || (/-\s\[\s\]/.test(content) ? "진행" : "완료");
+  return { id, title: titleOf(content, id), status, lastUpdated, scope, ref };
+}
+
+function enumResult(entity, items) {
+  return { entity, generatedFrom: "wiki/", total: items.length, items };
+}
+
+// listSprints — 공통 wiki/sprints/* + 프로젝트 wiki/projects/*/sprints/* 중 sprint.md 보유 폴더.
+//   countSprintDirs 와 같은 폴더 규칙 → total == computeWikiStats().sprints. id 순(타임스탬프=시간순) 정렬.
+export function listSprints(repoRoot = defaultRepoRoot()) {
+  const wiki = join(repoRoot, "wiki");
+  const projectsDir = join(wiki, "projects");
+  const items = [];
+  const common = join(wiki, "sprints");
+  for (const d of listDirs(common)) {
+    if (!existsSync(join(common, d, "sprint.md"))) continue;
+    items.push(sprintItem(join(common, d), d, `sprints/${d}/sprint`, "common"));
+  }
+  for (const p of listDirs(projectsDir)) {
+    const ps = join(projectsDir, p, "sprints");
+    for (const d of listDirs(ps)) {
+      if (!existsSync(join(ps, d, "sprint.md"))) continue;
+      items.push(sprintItem(join(ps, d), d, `projects/${p}/sprints/${d}/sprint`, "project"));
+    }
+  }
+  items.sort((a, b) => a.id.localeCompare(b.id));
+  return enumResult("sprints", items);
+}
+
+// listSkills — 공통 wiki/skills/* + 프로젝트 wiki/projects/*/skills/* 중 SKILL.md 보유 폴더.
+//   countSkillDirs 와 같은 규칙 → total == computeWikiStats().skills. 날짜·status 신호 없음 → ""(정직).
+function skillItem(dir, name, ref, scope) {
+  const content = readFileSync(join(dir, "SKILL.md"), "utf8");
+  return { id: name, title: titleOf(content, name), status: "", lastUpdated: "", scope, ref };
+}
+export function listSkills(repoRoot = defaultRepoRoot()) {
+  const wiki = join(repoRoot, "wiki");
+  const projectsDir = join(wiki, "projects");
+  const items = [];
+  const common = join(wiki, "skills");
+  for (const d of listDirs(common)) {
+    if (!existsSync(join(common, d, "SKILL.md"))) continue;
+    items.push(skillItem(join(common, d), d, `skills/${d}`, "common"));
+  }
+  for (const p of listDirs(projectsDir)) {
+    const ks = join(projectsDir, p, "skills");
+    for (const d of listDirs(ks)) {
+      if (!existsSync(join(ks, d, "SKILL.md"))) continue;
+      items.push(skillItem(join(ks, d), d, `projects/${p}/skills/${d}`, "project"));
+    }
+  }
+  items.sort((a, b) => a.id.localeCompare(b.id));
+  return enumResult("skills", items);
+}
+
+// listConcepts — 공통 wiki/concepts/*.md(README 제외) + 프로젝트 wiki/projects/*/concepts/*.md.
+//   listMd 와 같은 규칙 → total == computeWikiStats().concepts. id=stem, ref=concepts/<stem>.
+function conceptItem(dir, file, refPrefix, scope) {
+  const stem = file.replace(/\.md$/, "");
+  const content = readFileSync(join(dir, file), "utf8");
+  return { id: stem, title: titleOf(content, stem), status: "", lastUpdated: "", scope, ref: `${refPrefix}/${stem}` };
+}
+export function listConcepts(repoRoot = defaultRepoRoot()) {
+  const wiki = join(repoRoot, "wiki");
+  const projectsDir = join(wiki, "projects");
+  const items = [];
+  const common = join(wiki, "concepts");
+  for (const f of listMd(common)) items.push(conceptItem(common, f, "concepts", "common"));
+  for (const p of listDirs(projectsDir)) {
+    const cd = join(projectsDir, p, "concepts");
+    for (const f of listMd(cd)) items.push(conceptItem(cd, f, `projects/${p}/concepts`, "project"));
+  }
+  items.sort((a, b) => a.id.localeCompare(b.id));
+  return enumResult("concepts", items);
+}
+
+// listProjects — wiki/projects/*(디렉터리, README.md 파일은 listDirs 가 제외) → total == computeWikiStats().projects.
+//   title = 각 README 첫 '# ' 헤더, ref = projects/<id>/README.
+export function listProjects(repoRoot = defaultRepoRoot()) {
+  const projectsDir = join(repoRoot, "wiki", "projects");
+  const items = [];
+  for (const p of listDirs(projectsDir)) {
+    const readme = join(projectsDir, p, "README.md");
+    const title = existsSync(readme) ? titleOf(readFileSync(readme, "utf8"), p) : p;
+    items.push({ id: p, title, status: "", lastUpdated: "", scope: "project", ref: `projects/${p}/README` });
+  }
+  items.sort((a, b) => a.id.localeCompare(b.id));
+  return enumResult("projects", items);
+}
+
+// category 디스패치 — status_category 도구가 쓴다. 알 수 없는 category → null(서버가 isError).
+export const CATEGORIES = ["sprints", "skills", "concepts", "projects"];
+export function listCategory(repoRoot = defaultRepoRoot(), category = "") {
+  switch (category) {
+    case "sprints": return listSprints(repoRoot);
+    case "skills": return listSkills(repoRoot);
+    case "concepts": return listConcepts(repoRoot);
+    case "projects": return listProjects(repoRoot);
+    default: return null;
+  }
+}
+
 // getDoc: ref(activity stem 또는 wiki ref) → 문서 1개. 없으면 null. (LLM 0·네트워크 0·읽기만 — 불변 유지.)
 export function getDoc(repoRoot = defaultRepoRoot(), ref = "") {
   const r0 = typeof ref === "string" ? ref.trim().replace(/^\[\[/, "").replace(/\]\]$/, "").replace(/\.md$/i, "").replace(/^\/+|\/+$/g, "") : "";
