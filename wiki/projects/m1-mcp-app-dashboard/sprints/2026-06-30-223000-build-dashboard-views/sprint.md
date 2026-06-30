@@ -113,8 +113,8 @@ loops + the three skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing 
 - [x] T2 — `wiki-stats.js` gains `listActivities`/`readActivity` (pure, path-confined);
       `render.js` added (pure HTML, no fs/Date/external refs). [build: data+render]
 - [x] T3 — `server.js` registers `status_list`/`status_item` + adds `--http` mode. [build: server]
-- [ ] T4 — `smoke.mjs` extended (JSON-RPC equivalence for new tools + curl `--http`);
-      **smoke PASS N/N reported honestly**. [smoke]
+- [x] T4 — `smoke.mjs` extended (JSON-RPC equivalence for new tools + curl `--http`);
+      **smoke PASS 36/36, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #9 registered in [[index]].
 - [ ] Retro — loop #9 closed; **`build-mcp-tool` skill minted** (twice-rule) with a
       verification section, exposed under `wiki/skills/`.
@@ -179,6 +179,21 @@ _(filled as tasks complete; newest at the bottom)_
   self-contained (`http(s)://`/`<script src`/`<link ` all **0**), `<h2>Activity timeline
   (9, newest first)</h2>`; `/api/status` → 200 JSON; `/nope` → **404**; two `GET /`
   byte-identical.
+- T4 done [smoke] — extended `test/smoke.mjs` (loop-#8's 14 assertions kept as
+  regression) and ran the `verify_command`: **`smoke PASS 36/36`, exit 0** (literal
+  program output). New, **all by equivalence** (never a hard-coded number): `status_list`
+  count == shell re-count (9) == `status_dashboard.activities`, sorted ascending,
+  first/last id == `ls|sort|head/tail`, content-text parity; `status_item` `bytes` ==
+  `wc -c` (8142), content text == structured content, **traversal id → `isError`**,
+  unknown id → `isError`; the **`--http` view over real `curl`** — `GET /` → 200, body
+  carries the live timeline count + real ids + is **self-contained**, two `GET /`
+  byte-identical; `/api/status` → 200 with `stats`/`activities` **equal to the JSON-RPC
+  tool output**; `/nope` → 404. **Equivalence proved live:** creating this loop's sprint
+  folder raised `sprints` **8→9** and the smoke stayed green (`9 == 9`) — a hard-coded
+  count would have failed. Also updated the code `README.md` (three tools + the `--http`
+  view + `render.js` in the layout). Ground truth is computed a **different way** (shell
+  `find`/`ls`/`wc` + `curl`) than `wiki-stats.js`, so a data-layer bug is caught, not
+  mirrored.
 
 ## Result
 
