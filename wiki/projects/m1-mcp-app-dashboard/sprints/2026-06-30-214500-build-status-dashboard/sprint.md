@@ -105,8 +105,8 @@ prior loops + the three skills + the schema (`/CLAUDE.md`) + `MANUAL.md` §2.3/�
 - [x] T3 — `spec.md` written (data contract + `verify_command`) **before** any code. [spec]
 - [x] T4 — server built under `services/m1-mcp-app-dashboard/` (pure data layer +
       stdio JSON-RPC MCP server); dependency-free; hand-fed JSON-RPC round-trip OK. [build]
-- [ ] T5 — `test/smoke.mjs` runs over real JSON-RPC; **PASS count reported honestly**;
-      counts cross-checked vs independent re-count.
+- [x] T5 — `test/smoke.mjs` runs over real JSON-RPC; **smoke PASS 14/14, exit 0**;
+      all 5 counts cross-checked vs independent shell re-count. [build: smoke]
 - [ ] Record — 5W1H activity + loop #8 registered in [[index]].
 - [ ] Retro — loop #8 closed; **no build skill** (honest; first build).
 
@@ -171,6 +171,17 @@ _(filled as tasks complete; newest at the bottom)_
   counts `{activities:8, concepts:7, sources:3, skills:3, sprints:8}`, both negative cases
   fire. Formal smoke is T5. Task:
   [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T4-build-server]].
+- T5 done [build: smoke] — wrote `test/smoke.mjs` and ran the spec's `verify_command`:
+  **`smoke PASS 14/14`, exit 0** (real output, not fabricated). It spawns the actual
+  server and round-trips **real JSON-RPC over stdio**, and computes ground truth a
+  **different way** (shell `find`/`ls|grep|wc`) so a `wiki-stats.js` bug would be caught,
+  not mirrored. The 14 assertions: `initialize` protocolVersion · `tools/list` has the
+  tool · `inputSchema` object · non-error `tools/call` with `structuredContent` · **all 5
+  counts == the independent re-count** (8/7/3/3/8) · non-negative integers · `content`
+  text == `structuredContent` · **determinism** (two calls identical) · **negative**
+  unknown-tool → `isError` · **negative** unknown-method → `-32601`. No hard-coded count —
+  so it will still pass after the record step adds this loop's activity (activities 8→9).
+  Task: [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T5-smoke]].
 
 ## Result
 
