@@ -19,6 +19,7 @@ _Single timeline of all activity records — common + project — under
 - [[activities/2026-06-30-193059-ingest-building-effective-agents]] — loop #2: ingested "Building Effective Agents" (new source + 1 new concept + cross-source enrichment of 3 existing concepts); minted the first skill.
 - [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]] — loop #3: ingested "LLM Powered Autonomous Agents" (Weng) as the **first dogfood** of the `ingest-source` skill — new source + 1 new concept (`agent-components`) + cross-source enrichment of 3 existing concepts (1 candidate skipped honestly); evolve verdict in the retro.
 - [[activities/2026-06-30-200621-query-workspace-as-agent]] — loop #4: the **first `query`** operation — asked one cross-cutting question (self-apply Weng's components to this workspace), answered it from the wiki with citations, and filed the finding back as [[concepts/workspace-as-agent]], wired bidirectionally; no new source, no skill (first query).
+- [[activities/2026-06-30-201957-query-honesty-as-ground-truth]] — loop #5 (**capstone**): the **second `query`** — asked whether the **honesty invariant** maps to agent design, answered from the wiki with citations, filed back as [[concepts/honesty-as-ground-truth]] (bidirectional); then — query being the **twice-repeated** op — **minted the second skill** [[skills/query-synthesize]], and closed the five-sprint arc.
 
 ## Skills
 _Common, project-agnostic skills under `skills/` (each `<name>/SKILL.md`). This
@@ -33,6 +34,7 @@ _Common concept pages under `concepts/`. (Folder created in loop #1.)_
 - [[concepts/agentic-systems]] — workflows vs. agents, the augmented LLM, the five workflow patterns, and the three implementation principles (from "Building Effective Agents"). _(loop #3: cross-enriched — Weng's finer agent-components decomposition.)_
 - [[concepts/agent-components]] — the **Agent = LLM + Planning + Memory + Tool use** decomposition with concrete techniques per component (from Weng's "LLM Powered Autonomous Agents"); the inside view of the augmented LLM. _(loop #4: the lens the first query self-applies.)_
 - [[concepts/workspace-as-agent]] — **synthesized by the loop-#4 query** (not ingested): self-applies Weng's components to this workspace — wiki = long-term memory (strongest), plan/retro = planning/reflection — and stress-tests where the mapping **breaks** (skills ≠ tools; navigation ≠ MIPS; sprint ⊋ planning; no slot for the human curator).
+- [[concepts/honesty-as-ground-truth]] — **synthesized by the loop-#5 query** (not ingested): the methodology's honesty invariant **is** the agent-design principle of anchoring the loop in ground truth (Reflexion / observe-ground-truth / Transparency) — but because the agent **authors its own memory**, "never fabricate" becomes a self-imposed substitute for an external ground-truth **oracle**, broader than failure-recovery and load-bearing where the loop has no oracle.
 
 ## Sources
 _Organized external material derived from `raw/`, under `sources/`. (Folder
@@ -47,6 +49,7 @@ _Common sprint records under `sprints/<time-slug>/`. (Folder created in loop #1.
 - [[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]] — loop #2: ingest "Building Effective Agents" + cross-source enrichment + mint the first skill. **Result: goal met** (see sprint retro).
 - [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]] — loop #3: ingest "LLM Powered Autonomous Agents" (Weng) + dogfood the `ingest-source` skill + (evolve) decide skill v2 or "no change". **Result: see sprint retro.**
 - [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]] — loop #4: the first **query** — ask one cross-cutting question, answer from the wiki with citations, file the finding back as a new concept page wired bidirectionally, lint; honest evolve = no skill (first query). **Result: see sprint retro.**
+- [[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]] — loop #5 (**capstone**): the second **query** (honesty invariant → agent design) + the **twice→skill** evolve firing for query → mint [[skills/query-synthesize]] + a retro that closes the five-sprint arc. **Result: see sprint retro.**
 
 ## Projects
 _Per-project isolated namespaces under `projects/<project-id>/`. Each holds its

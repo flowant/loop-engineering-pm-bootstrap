@@ -214,3 +214,22 @@ back as a new concept page wired bidirectionally; (2) because query is now the
 deferral loop #4's retro made and gaps G5–G7); (3) a **capstone retro** closing the
 five-sprint arc. Deliberate symmetry: `ingest-source` was minted on the second
 ingest, this on the second query.
+
+## [2026-06-30] query | Honesty invariant → agent design → new concept honesty-as-ground-truth
+
+The **second `query`** in this run. Asked one cross-cutting question and answered it
+**from the wiki's own pages with citations** (no new external source): *does the
+honesty invariant — record no-ops/failures, never fabricate, "none" is valid — map to
+agent design, and where does it break?* Filed the finding back as
+[[concepts/honesty-as-ground-truth]] — a 6-row cited mapping table (**yes**: honesty =
+anchor the loop in ground truth, not the model's claims — [[concepts/agentic-systems]]
+ground-truth feedback + Transparency; [[concepts/agent-components]] Reflexion +
+ChemCrow; [[concepts/wiki-operations]] retro/lint = self-reflection;
+[[concepts/llm-wiki]] trustworthy-not-rotting) + a labeled four-part **"where it
+breaks"** (the agent **authors its own memory**, so honesty is a self-imposed
+substitute for an external ground-truth oracle; broader than failure-recovery; "none"
+has no clean agent-design name; ChemCrow → honesty must sit outside self-assessment,
+serving the human curator [[concepts/workspace-as-agent]] §2.4 named). Wired
+**bidirectionally** to the six pages it drew on; registered in [[index]]; 5W1H at
+[[activities/2026-06-30-201957-query-honesty-as-ground-truth]]. Lint + evolve + retro
+entries deferred until each step actually runs.
