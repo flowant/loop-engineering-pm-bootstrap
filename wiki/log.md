@@ -20,3 +20,10 @@ Created the wiki spine ([[index]], [[log]]) and the bootstrap-mandatory folders
 `activities/`, `skills/`, `projects/` (the lazy folders `concepts/`, `sources/`,
 `sprints/` are deferred until first needed). Source layer `raw/` was archived in
 the previous step.
+
+## [2026-06-30] bootstrap | Setup complete (steps 1–3) — awaiting first user goal
+
+Schema `/CLAUDE.md` written and skill discovery wired
+(`.claude/skills → ../wiki/skills`). Bootstrap recorded in 5W1H at
+[[activities/2026-06-30-190842-bootstrap-setup-complete]]. Setup ends here; the
+first loop (sprint) starts only once a user goal is given.

@@ -14,7 +14,7 @@ use `[[page]]` (paths are relative to `wiki/`, the `.md` extension omitted).
 ## Activities
 _Single timeline of all activity records — common + project — under
 `activities/`, named `YYYY-MM-DD-HHMMSS-<slug>.md`._
-- _(none yet — the first activity is recorded at the end of bootstrap.)_
+- [[activities/2026-06-30-190842-bootstrap-setup-complete]] — bootstrap setup (steps 1–3) complete; awaiting first user goal.
 
 ## Skills
 _Common, project-agnostic skills under `skills/` (each `<name>/SKILL.md`). This

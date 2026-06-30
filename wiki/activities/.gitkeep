@@ -1,4 +1,0 @@
-# Placeholder so git tracks this bootstrap-mandatory folder while it is empty.
-# `activities/` holds the single activity timeline (common + project),
-# one file per activity named YYYY-MM-DD-HHMMSS-<slug>.md.
-# Removed once the first activity record lands here.
