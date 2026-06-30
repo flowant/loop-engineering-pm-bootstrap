@@ -110,7 +110,7 @@ loops + the three skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing 
 - [x] Plan — sprint scaffold created (this file + 4 task files).
 - [x] T1 — `spec.md` extended (two tools + `--http` view + extended `verify_command`)
       **before** any code. [spec]
-- [ ] T2 — `wiki-stats.js` gains `listActivities`/`readActivity` (pure, path-confined);
+- [x] T2 — `wiki-stats.js` gains `listActivities`/`readActivity` (pure, path-confined);
       `render.js` added (pure HTML, no fs/Date/external refs). [build: data+render]
 - [ ] T3 — `server.js` registers `status_list`/`status_item` + adds `--http` mode. [build: server]
 - [ ] T4 — `smoke.mjs` extended (JSON-RPC equivalence for new tools + curl `--http`);
@@ -150,6 +150,19 @@ _(filled as tasks complete; newest at the bottom)_
   determinism guarantee — pure function of the files, no clock/random in output;
   escaping); **§10** the extended `verify_command` (all three tools over JSON-RPC +
   **curl** the view, all by equivalence). §1–§6 (the m1 counts contract) left intact.
+- T2 done [build: data+render] — extended the **pure read-only** data layer
+  `src/wiki-stats.js`: `listActivities()` (the §7.1 timeline, sorted ascending; members
+  are exactly what `countActivities()` counts → `length === activities` by construction),
+  `readActivity()` (the §8 open-one, **path-confined** — `ACTIVITY_ID_RE` rejects
+  `/`,`\`,`..` before any FS access, plus a resolved-dir containment backstop), and
+  `buildModel()` (`{ stats, activities }` for the view); shared `headingOf`/`firstHeading`
+  helpers (first `# ` heading). Added `src/render.js` — `renderDashboardHTML(model)`, a
+  **pure** function (no `fs`, no `Date`, no random) returning **fully self-contained**
+  HTML (inline CSS only; HTML-escapes all injected wiki text). **Verified by `node -e`
+  before commit:** `listActivities().length` (9) == shell re-count (9); `readActivity`
+  `bytes` == `wc -c`; **traversal/absolute/unknown ids all → `null`**; the HTML has **no**
+  `http(s)://` / `<script src` / `<link `, includes a real activity id, and is
+  byte-identical across two renders (deterministic).
 
 ## Result
 

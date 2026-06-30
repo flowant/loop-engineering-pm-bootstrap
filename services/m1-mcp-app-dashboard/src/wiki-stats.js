@@ -14,11 +14,36 @@ import path from 'node:path';
 // An activity file is named YYYY-MM-DD-HHMMSS-<slug>.md (schema §3).
 const ACTIVITY_RE = /^\d{4}-\d{2}-\d{2}-\d{6}-.+\.md$/;
 
+// The activity *id* is the filename without ".md". For UNTRUSTED input (status_item,
+// spec §8) we require a stricter kebab id than the on-disk filter: it forbids '/', '\',
+// and '..', so a traversal id is rejected before any filesystem access. The slug part
+// of every real activity filename is lowercase kebab-case, so this never excludes a
+// genuine activity.
+const ACTIVITY_ID_RE = /^\d{4}-\d{2}-\d{2}-\d{6}-[a-z0-9-]+$/;
+
 function safeReaddir(dir) {
   try {
     return fs.readdirSync(dir, { withFileTypes: true });
   } catch {
     return []; // missing folder -> count 0, never throw
+  }
+}
+
+// The first Markdown H1 ("# ...") in `text`, trimmed; '' if there is none. Pure.
+function headingOf(text) {
+  for (const line of text.split('\n')) {
+    const m = /^#\s+(.+?)\s*$/.exec(line);
+    if (m) return m[1];
+  }
+  return '';
+}
+
+// Same, read from a file path; '' if the file is unreadable. Pure read-only.
+function firstHeading(file) {
+  try {
+    return headingOf(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return '';
   }
 }
 
@@ -84,5 +109,62 @@ export function computeStats(wikiRoot) {
     sources: countSources(wikiRoot),
     skills: countSkills(wikiRoot),
     sprints: countSprints(wikiRoot),
+  };
+}
+
+// listActivities = the activity timeline as structured entries (spec.md §7.1), sorted
+// by `id` ASCENDING. Because the filename is zero-padded YYYY-MM-DD-HHMMSS, lexical sort
+// IS chronological order (newest entry last). The members are exactly the files
+// countActivities() counts, so `listActivities(r).length === countActivities(r)`. Pure.
+export function listActivities(wikiRoot) {
+  const dir = path.join(wikiRoot, 'activities');
+  return safeReaddir(dir)
+    .filter((e) => e.isFile() && ACTIVITY_RE.test(e.name))
+    .map((e) => e.name)
+    .sort()
+    .map((name) => {
+      const id = name.slice(0, -3); // drop ".md"
+      const m = /^(\d{4}-\d{2}-\d{2})-(\d{6})-(.+)$/.exec(id);
+      return {
+        id,
+        date: m ? m[1] : '',
+        time: m ? m[2] : '',
+        slug: m ? m[3] : '',
+        title: firstHeading(path.join(dir, name)),
+      };
+    });
+}
+
+// readActivity = open ONE activity by id (spec.md §8). Returns
+// { id, title, bytes, lines, content } or null. PATH-CONFINED: a non-kebab / traversal
+// id is rejected before touching the filesystem (ACTIVITY_ID_RE), and the resolved
+// path's directory must be exactly wiki/activities/ (the belt-and-suspenders backstop).
+// Read-only.
+export function readActivity(wikiRoot, id) {
+  if (typeof id !== 'string' || !ACTIVITY_ID_RE.test(id)) return null;
+  const dir = path.resolve(wikiRoot, 'activities');
+  const file = path.resolve(dir, `${id}.md`);
+  if (path.dirname(file) !== dir) return null; // containment backstop
+  let content;
+  try {
+    content = fs.readFileSync(file, 'utf8');
+  } catch {
+    return null; // no such activity
+  }
+  return {
+    id,
+    title: headingOf(content),
+    bytes: Buffer.byteLength(content, 'utf8'),
+    lines: content.split('\n').length,
+    content,
+  };
+}
+
+// The model the --http view and /api/status render from (spec.md §9): counts +
+// timeline. A pure function of the wiki files — no clock, no random.
+export function buildModel(wikiRoot) {
+  return {
+    stats: computeStats(wikiRoot),
+    activities: listActivities(wikiRoot),
   };
 }
