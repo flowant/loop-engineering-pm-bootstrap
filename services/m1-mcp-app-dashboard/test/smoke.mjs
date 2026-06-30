@@ -22,6 +22,8 @@
 // paints (no host/browser in the loop — that is user-verified).
 
 import { spawn, execSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildModel, getDoc, resolveDoc, listCategory } from '../src/wiki-stats.js';
@@ -31,6 +33,9 @@ import {
 } from '../src/render-html.js';
 import { renderMarkdown } from '../src/md-render.js';
 import { mermaidToSvg } from '../src/mermaid-svg.js';
+// loop #15 — the gated WRITER's pure helpers, for the unit tests (the dangerous git args +
+// the audit format), and sha256 for the concurrency tokens the JSON-RPC saves need.
+import { sha256, buildGitAddArgs, buildGitCommitArgs, buildAuditEntry } from '../src/save.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serviceDir = path.resolve(here, '..');         // services/m1-mcp-app-dashboard
@@ -166,8 +171,45 @@ function startServer() {
   return { child, request, notify };
 }
 
+// loop #15: spawn a stdio server with a CUSTOM env (a temp fixture WIKI_ROOT, ALLOW_WRITE,
+// AUDIT_LOG) — same JSON-RPC client interface as startServer(), but parameterized so the
+// write tests run entirely against a temp fixture, never the real wiki. Initializes the
+// session before returning, so the caller can tools/list or tools/call straight away.
+async function startServerWith(env) {
+  const child = spawn('node', ['src/server.js'], { cwd: serviceDir, env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'inherit'] });
+  const pending = new Map();
+  let buf = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk) => {
+    buf += chunk;
+    let nl;
+    while ((nl = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      let m; try { m = JSON.parse(line); } catch { continue; }
+      if (m.id != null && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    }
+  });
+  let nextId = 1;
+  const request = (method, params) => {
+    const id = nextId++;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`timeout: ${method}`)), 5000);
+      pending.set(id, (m) => { clearTimeout(timer); resolve(m); });
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    });
+  };
+  await request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke-w', version: '0' } });
+  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} }) + '\n');
+  return { child, request };
+}
+
 const srv = startServer();
 let httpChild = null;
+let writeOff = null; // loop #15 write-smoke servers (temp fixture) + the temp dir
+let writeOn = null;
+let tmpRoot = null;
 try {
   // 1. initialize
   const init = await srv.request('initialize', {
@@ -649,12 +691,121 @@ try {
   check(`GET /category/<unknown> -> 404 (got ${catUnknown.status})`, catUnknown.status === 404);
   const catResp2 = curl(`'${base}/category/concepts'`);
   check('GET /category is deterministic (two requests byte-identical)', catResp2.body === catResp.body);
+
+  // ---- loop #15: the GATED WRITE — gate negatives + lossless round-trip (spec §22) ----
+  // A write has no equivalence twin, so the discipline is a DENY-BY-DEFAULT gate whose
+  // NEGATIVES are measured, plus a lossless round-trip. EVERYTHING here runs against a TEMP
+  // FIXTURE wiki (mkdtempSync) with its own AUDIT_LOG — the real wiki and this repo are NEVER
+  // mutated (no live commit:true). We snapshot a real-wiki sentinel to prove that isolation.
+  const realSentinelBefore = sha256(fs.readFileSync(path.join(wikiRoot, 'index.md'), 'utf8'));
+
+  tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'm1smoke-'));
+  const fxWiki = path.join(tmpRoot, 'wiki');
+  fs.mkdirSync(path.join(fxWiki, 'concepts'), { recursive: true });
+  fs.mkdirSync(path.join(fxWiki, 'skills', 'demo'), { recursive: true });
+  const FX_NOFM = '# Fixture\n\nA plain concept page (no frontmatter).\n';
+  const FX_WITHFM = '---\nname: demo\ndescription: a demo skill\n---\n# Skill demo\n\nbody.\n';
+  fs.writeFileSync(path.join(fxWiki, 'concepts', 'fixture.md'), FX_NOFM);
+  fs.writeFileSync(path.join(fxWiki, 'skills', 'demo', 'SKILL.md'), FX_WITHFM);
+  // A file OUTSIDE the wiki + a symlink inside the wiki that points at it (the G2 realpath case).
+  const outsideFile = path.join(tmpRoot, 'OUTSIDE.md');
+  const OUTSIDE = '# secret outside the wiki\n';
+  fs.writeFileSync(outsideFile, OUTSIDE);
+  fs.symlinkSync(outsideFile, path.join(fxWiki, 'concepts', 'escape.md'));
+  const fxAudit = path.join(tmpRoot, 'audit.log');
+  const fxPath = path.join(fxWiki, 'concepts', 'fixture.md');
+  const skPath = path.join(fxWiki, 'skills', 'demo', 'SKILL.md');
+  const readFx = () => fs.readFileSync(fxPath, 'utf8');
+
+  // (a) G1 OFF — no ALLOW_WRITE ⇒ the 4 read tools, NO status_page_save (read-only default).
+  writeOff = await startServerWith({ WIKI_ROOT: fxWiki });
+  const offList = ((await writeOff.request('tools/list', {})).result || {}).tools || [];
+  const offNames = offList.map((t) => t.name).sort();
+  check(`G1 OFF: tools/list has the 4 read tools, NO status_page_save (${offNames.join(',')})`,
+    offNames.length === 4 && !offNames.includes('status_page_save')
+      && ['status_category', 'status_dashboard', 'status_item', 'status_list'].every((t) => offNames.includes(t)));
+
+  // (b) G1 ON — ALLOW_WRITE=1 ⇒ 5 tools incl. status_page_save (plain, no _meta.ui).
+  writeOn = await startServerWith({ WIKI_ROOT: fxWiki, ALLOW_WRITE: '1', AUDIT_LOG: fxAudit });
+  const onList = ((await writeOn.request('tools/list', {})).result || {}).tools || [];
+  const saveTool = onList.find((t) => t.name === 'status_page_save');
+  check(`G1 ON: tools/list has 5 tools incl. status_page_save (${onList.length})`,
+    onList.length === 5 && !!saveTool);
+  check('G1 ON: status_page_save is a plain tool (no _meta.ui)',
+    !!saveTool && (!saveTool._meta || !saveTool._meta.ui));
+  const callSave = (args) => writeOn.request('tools/call', { name: 'status_page_save', arguments: args });
+
+  // (c) G4 conflict — wrong baseSha256 ⇒ isError; the file is UNCHANGED.
+  const fxBefore = readFx();
+  const conflict = await callSave({ ref: 'concepts/fixture', body: '# hijacked\n', baseSha256: 'deadbeef' });
+  check('G4: wrong baseSha256 ⇒ isError (conflict)', !!(conflict.result && conflict.result.isError === true));
+  check('G4: the rejected save left the file byte-identical', readFx() === fxBefore);
+
+  // (d) G2 path — unknown / traversal / symlink-escape ⇒ each isError; the escape target untouched.
+  const sha = (s) => sha256(s);
+  const pUnknown = await callSave({ ref: 'concepts/__nope__', body: 'x', baseSha256: 'x' });
+  const pTrav = await callSave({ ref: 'a/../../CLAUDE', body: 'x', baseSha256: 'x' });
+  const pEsc = await callSave({ ref: 'concepts/escape', body: '# pwned\n', baseSha256: sha(OUTSIDE) });
+  check('G2: unknown ref ⇒ isError', !!(pUnknown.result && pUnknown.result.isError === true));
+  check('G2: traversal ref ⇒ isError', !!(pTrav.result && pTrav.result.isError === true));
+  check('G2: symlink-escape ref ⇒ isError (realpath confine)', !!(pEsc.result && pEsc.result.isError === true));
+  check('G2: the symlink target OUTSIDE the wiki is untouched', fs.readFileSync(outsideFile, 'utf8') === OUTSIDE);
+
+  // (e) G3 authority — a forged-frontmatter body ⇒ success, but the on-disk frontmatter is
+  // re-attached and the forgery is gone.
+  const g3 = await callSave({ ref: 'skills/demo', body: '---\nname: HACKED\n---\n# New skill body\n', baseSha256: sha(FX_WITHFM) });
+  const skAfter = fs.readFileSync(skPath, 'utf8');
+  check('G3: forged-frontmatter save succeeds (not isError)', !!(g3.result && !g3.result.isError && g3.result.structuredContent));
+  check('G3: the ON-DISK frontmatter is re-attached (name: demo), forgery absent',
+    skAfter.startsWith('---\nname: demo\ndescription: a demo skill\n---\n') && !skAfter.includes('HACKED') && skAfter.includes('# New skill body'));
+
+  // (f) lossless round-trip — save the page's OWN body back ⇒ byte-identical, sha matches.
+  const rtrip = await callSave({ ref: 'concepts/fixture', body: FX_NOFM, baseSha256: sha(fxBefore) });
+  const rtripSc = (rtrip.result && rtrip.result.structuredContent) || {};
+  check('round-trip: save succeeds', !!(rtrip.result && !rtrip.result.isError));
+  check('round-trip: file byte-identical after re-saving its own body', readFx() === fxBefore);
+  check(`round-trip: returned sha256 == a re-hash (${(rtripSc.sha256 || '').slice(0, 12)}…)`,
+    rtripSc.sha256 === sha(FX_NOFM) && rtripSc.path === 'concepts/fixture.md' && rtripSc.committed === false);
+
+  // (g) concurrency follow-through — a real edit ⇒ new sha; the OLD sha now conflicts; the NEW sha works.
+  const edited = await callSave({ ref: 'concepts/fixture', body: '# Edited\n\nnew text.\n', baseSha256: sha(FX_NOFM) });
+  const editedSc = (edited.result && edited.result.structuredContent) || {};
+  check('concurrency: a real edit succeeds ⇒ a NEW sha', !!(edited.result && !edited.result.isError) && editedSc.sha256 !== sha(FX_NOFM));
+  const staleSave = await callSave({ ref: 'concepts/fixture', body: '# again\n', baseSha256: sha(FX_NOFM) });
+  check('concurrency: re-saving with the OLD sha now ⇒ conflict', !!(staleSave.result && staleSave.result.isError === true));
+  const freshSave = await callSave({ ref: 'concepts/fixture', body: '# again\n', baseSha256: editedSc.sha256 });
+  check('concurrency: re-saving with the NEW sha ⇒ success', !!(freshSave.result && !freshSave.result.isError));
+
+  // (h) unit-test the git arg builders + the audit format (a real commit:true is NOT asserted
+  // live — honest boundary §21.4), and the audit log was appended after the saves above.
+  check('git: buildGitAddArgs is an EXPLICIT pathspec, never -A',
+    JSON.stringify(buildGitAddArgs('wiki/concepts/fixture.md')) === JSON.stringify(['add', '--', 'wiki/concepts/fixture.md']));
+  check('git: buildGitCommitArgs == [commit, -m, msg]',
+    JSON.stringify(buildGitCommitArgs('m')) === JSON.stringify(['commit', '-m', 'm']));
+  check('audit: buildAuditEntry is a pure JSON line',
+    buildAuditEntry({ ts: 'T', ref: 'r', path: 'p', shaBefore: 'a', shaAfter: 'b', bytes: 1, commit: false, committed: false })
+      === JSON.stringify({ ts: 'T', ref: 'r', path: 'p', shaBefore: 'a', shaAfter: 'b', bytes: 1, commit: false, committed: false }) + '\n');
+  const auditLines = fs.existsSync(fxAudit) ? fs.readFileSync(fxAudit, 'utf8').trim().split('\n').filter(Boolean) : [];
+  check(`audit: the append-only log got ≥3 successful-save lines (${auditLines.length}), all valid JSON`,
+    auditLines.length >= 3 && auditLines.every((l) => { try { JSON.parse(l); return true; } catch { return false; } }));
+
+  // (i) isolation — the REAL wiki sentinel is byte-identical (the write smoke touched only the
+  // temp fixture), and the default service-dir audit log was never created.
+  check('isolation: the real wiki (index.md) is byte-identical after the write smoke',
+    sha256(fs.readFileSync(path.join(wikiRoot, 'index.md'), 'utf8')) === realSentinelBefore);
+  check('isolation: no default audit log written into the service dir',
+    !fs.existsSync(path.join(serviceDir, 'm1-write-audit.log')));
 } catch (e) {
   check(`no exception during run (${e && e.message})`, false);
 } finally {
   srv.child.stdin.end();
   srv.child.kill();
   if (httpChild) httpChild.kill();
+  // loop #15: tear down the write-smoke servers + remove the temp fixture wiki (so the smoke
+  // leaves nothing behind and never mutated the real wiki).
+  if (writeOff) { writeOff.child.stdin.end(); writeOff.child.kill(); }
+  if (writeOn) { writeOn.child.stdin.end(); writeOn.child.kill(); }
+  if (tmpRoot) { try { fs.rmSync(tmpRoot, { recursive: true, force: true }); } catch { /* best effort */ } }
 }
 
 console.log(`\nsmoke PASS ${passed}/${total}`);
