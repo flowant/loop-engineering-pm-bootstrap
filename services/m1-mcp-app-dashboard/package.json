@@ -1,9 +1,9 @@
 {
   "name": "m1-mcp-app-dashboard",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Minimal local MCP server over a deterministic, read-only data layer for the LLM wiki: tools status_dashboard / status_list / status_item, plus a self-contained --http view. No dependencies.",
+  "description": "Local ext-apps MCP App server over a deterministic, read-only data layer for the LLM wiki: App tools status_dashboard / status_list (with UI resources) + plain tool status_item, plus a self-contained --http view.",
   "bin": {
     "m1-mcp-app-dashboard": "src/server.js"
   },
@@ -12,5 +12,9 @@
     "http": "node src/server.js --http",
     "smoke": "node test/smoke.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.4",
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  }
 }
