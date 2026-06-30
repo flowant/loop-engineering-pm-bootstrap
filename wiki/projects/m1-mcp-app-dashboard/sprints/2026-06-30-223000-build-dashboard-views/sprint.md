@@ -112,7 +112,7 @@ loops + the three skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing 
       **before** any code. [spec]
 - [x] T2 — `wiki-stats.js` gains `listActivities`/`readActivity` (pure, path-confined);
       `render.js` added (pure HTML, no fs/Date/external refs). [build: data+render]
-- [ ] T3 — `server.js` registers `status_list`/`status_item` + adds `--http` mode. [build: server]
+- [x] T3 — `server.js` registers `status_list`/`status_item` + adds `--http` mode. [build: server]
 - [ ] T4 — `smoke.mjs` extended (JSON-RPC equivalence for new tools + curl `--http`);
       **smoke PASS N/N reported honestly**. [smoke]
 - [ ] Record — 5W1H activity + loop #9 registered in [[index]].
@@ -163,6 +163,22 @@ _(filled as tasks complete; newest at the bottom)_
   `bytes` == `wc -c`; **traversal/absolute/unknown ids all → `null`**; the HTML has **no**
   `http(s)://` / `<script src` / `<link `, includes a real activity id, and is
   byte-identical across two renders (deterministic).
+- T3 done [build: server] — extended `src/server.js` (still dependency-free, only
+  `node:*`): replaced the single `TOOL` with **three descriptors** (`DASHBOARD_TOOL`,
+  `LIST_TOOL`, `ITEM_TOOL`) + a `TOOLS` array + a `callTool(name,args)` dispatcher;
+  `tools/list` now returns all three and `tools/call` routes through `callTool`
+  (`status_item`'s `content` text is the **raw markdown** per spec §8, unknown/invalid →
+  `isError`). Added **mode dispatch** at entry: `runStdio()` (the unchanged loop-#8
+  JSON-RPC transport) vs `runHttp(argv)` when `--http` is present — a `node:http` server
+  (`GET /` self-contained HTML, `GET /api/status` JSON, else `404`), port from
+  `--http <port>` / `PORT` / default `8717`, reporting the **actual** bound port on
+  stdout. `package.json` → `0.2.0` + an `http` script. **Verified by hand before commit:**
+  stdio `tools/list` = `status_dashboard, status_list, status_item`; `status_list` count 9,
+  ascending; `status_item` real id → 105 lines / 8142 bytes with `content` text == raw
+  markdown; **traversal id → `isError`**. HTTP via **real curl**: `GET /` → **200**,
+  self-contained (`http(s)://`/`<script src`/`<link ` all **0**), `<h2>Activity timeline
+  (9, newest first)</h2>`; `/api/status` → 200 JSON; `/nope` → **404**; two `GET /`
+  byte-identical.
 
 ## Result
 

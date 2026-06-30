@@ -1,14 +1,15 @@
 {
   "name": "m1-mcp-app-dashboard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Minimal local stdio MCP server exposing status_dashboard — a deterministic, read-only data layer over the LLM wiki. No dependencies.",
+  "description": "Minimal local MCP server over a deterministic, read-only data layer for the LLM wiki: tools status_dashboard / status_list / status_item, plus a self-contained --http view. No dependencies.",
   "bin": {
     "m1-mcp-app-dashboard": "src/server.js"
   },
   "scripts": {
     "start": "node src/server.js",
+    "http": "node src/server.js --http",
     "smoke": "node test/smoke.mjs"
   },
   "license": "MIT"
