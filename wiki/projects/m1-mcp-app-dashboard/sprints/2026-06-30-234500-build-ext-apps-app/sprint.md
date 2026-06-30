@@ -131,9 +131,9 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 
 - [x] Plan — sprint scaffold created (this file + 4 task files).
 - [x] T1 — `spec.md` extended (§11 App surface + §12 extended `verify_command`) **before** any code. [spec]
-- [ ] T2 — `render.js` gains `renderListHTML` + a shared shell (pure, self-contained). [build: render]
-- [ ] T3 — `server.js` stdio mode rebuilt on `McpServer` + ext-apps (App tools + App resources); deps added; `--http` kept. [build: server + deps]
-- [ ] T4 — `smoke.mjs` extended (App contract over JSON-RPC); **smoke PASS N/N, exit 0**. [smoke]
+- [x] T2 — `render.js` gains `renderListHTML` + a shared shell (pure, self-contained). [build: render]
+- [x] T3 — `server.js` stdio mode rebuilt on `McpServer` + ext-apps (App tools + App resources); deps added; `--http` kept. [build: server + deps]
+- [x] T4 — `smoke.mjs` extended (App contract over JSON-RPC); **smoke PASS 52/52, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #10 registered in [[index]] Activities.
 - [ ] Retro — loop #10 closed; **[[skills/build-mcp-tool]] dogfooded → v2** (no new skill); honest host-render boundary recorded.
 
@@ -171,6 +171,35 @@ _(filled as tasks complete; newest at the bottom)_
   §11.4 the **honest boundary** — server side proven, host render not) and **§12 the
   extended `verify_command`** (the App contract by equivalence + the unknown-resource
   `-32602` negative). §1 history note updated; §1–§10 left intact.
+- T2 done [build: render] — factored the inline `<style>` + the `<!doctype …>` shell out
+  of `renderDashboardHTML` into shared pure helpers (`STYLE`, `page()`, `cardsHtml`,
+  `timelineHtml`) and added **`renderListHTML(model)`** (the activity-timeline UI for the
+  `status_list` App resource). Both renderers import **no `fs`** and use **no
+  `Date`/`Math.random`** — pure functions of the model. **Verified by `node` before
+  commit:** both self-contained (no `http(s)://` / `<script src` / `<link `),
+  deterministic, the dashboard still carries `Activity timeline (N, newest first)` + real
+  ids (loop-#9 curl smoke kept green in T4).
+- T3 done [build: server + deps] — rebuilt `src/server.js`'s stdio mode on the official
+  stack (the data layer + renderers **unchanged**): `runStdio()` now builds an `McpServer`
+  and connects a `StdioServerTransport`; `registerAppTool` for `status_dashboard` /
+  `status_list` (each `_meta.ui.resourceUri = ui://m1-dashboard/<name>.html`),
+  `server.registerTool` for `status_item` (`{ id: z.string() }`, no `_meta.ui`),
+  `registerAppResource` ×2 serving each UI HTML from the **live** wiki with MIME
+  `text/html;profile=mcp-app`. `--http` kept verbatim. `package.json` → deps +
+  `0.3.0`; `package-lock.json` committed (`node_modules` gitignored); code `README.md`
+  refreshed (App surface + honest boundary). **Verified by real JSON-RPC before commit:**
+  `_meta.ui` on the two App tools (none on `status_item`), `resources/list`/`read` serve
+  both UI HTMLs (mcp-app MIME, self-contained), unknown resource → `-32602`.
+- T4 done [smoke] — extended `test/smoke.mjs` (every loop-#8/#9 assertion kept as
+  regression) and ran the `verify_command`: **`smoke PASS 52/52`, exit 0** (literal
+  program output). New, **all by equivalence** (never a hard-coded number): the two App
+  tools' `_meta.ui.resourceUri` (+ the normalized legacy key) and `status_item` carrying
+  none; `resources/list` lists both UI resources with the mcp-app MIME; `resources/read`
+  each → mcp-app MIME, **self-contained**, carries the **live** timeline count + real ids,
+  two reads byte-identical; the **dashboard App resource == the `--http` `GET /` body**
+  (byte-identical, same renderer across two transports); unknown resource uri → `-32602`.
+  **Equivalence proved live:** creating this loop's sprint folder raised `sprints` 9→10 and
+  the smoke stayed green (`10 == 10`) — a hard-coded count would have failed.
 
 ## Result
 

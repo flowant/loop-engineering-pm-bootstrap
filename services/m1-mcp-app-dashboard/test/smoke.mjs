@@ -1,4 +1,4 @@
-// Smoke test for the status_dashboard MCP server (spec.md §5 verify_command).
+// Smoke test for the m1 ext-apps MCP App server (spec.md §5/§10/§12 verify_command).
 //
 // It exercises the server over REAL JSON-RPC on stdio (a spawned child process),
 // and asserts its output against an INDEPENDENT re-count of the wiki computed a
@@ -6,6 +6,13 @@
 // caught rather than mirrored. It never hard-codes an expected number, so it stays
 // correct as the wiki grows. Prints an honest `smoke PASS N/N` and exits non-zero
 // on any failure.
+//
+// Coverage: the three tools (loop #8/#9), the `--http` view over real curl (loop #9),
+// AND the ext-apps App surface (loop #10) — the two App tools' `_meta.ui.resourceUri`,
+// `resources/list`/`resources/read` of both UI resources (mcp-app MIME, self-contained,
+// live counts, deterministic), the dashboard resource byte-identical to `GET /`, and the
+// unknown-resource -> -32602 negative. NOTE (honest boundary): this proves the
+// SERVER-SIDE ext-apps contract; it does NOT prove a host actually renders the resource.
 
 import { spawn, execSync } from 'node:child_process';
 import path from 'node:path';
@@ -205,6 +212,63 @@ try {
   check('status_item unknown id yields isError',
     !!(itemUnknown.result && itemUnknown.result.isError === true));
 
+  // ---- loop #10: the ext-apps App surface (spec §11) over JSON-RPC ----
+  const UI_DASH = 'ui://m1-dashboard/status_dashboard.html';
+  const UI_LIST = 'ui://m1-dashboard/status_list.html';
+  const MCP_APP_MIME = 'text/html;profile=mcp-app';
+  const dashTool = tools.find((t) => t.name === 'status_dashboard');
+  const listTool = tools.find((t) => t.name === 'status_list');
+  const itemTool = tools.find((t) => t.name === 'status_item');
+
+  // App tools advertise a UI; the plain tool does not.
+  check('status_dashboard is an App tool (_meta.ui.resourceUri == ui://…/status_dashboard.html)',
+    !!(dashTool && dashTool._meta && dashTool._meta.ui && dashTool._meta.ui.resourceUri === UI_DASH));
+  check('status_dashboard carries the normalized legacy _meta["ui/resourceUri"]',
+    !!(dashTool && dashTool._meta && dashTool._meta['ui/resourceUri'] === UI_DASH));
+  check('status_list is an App tool (_meta.ui.resourceUri == ui://…/status_list.html)',
+    !!(listTool && listTool._meta && listTool._meta.ui && listTool._meta.ui.resourceUri === UI_LIST));
+  check('status_item is a plain tool (no _meta.ui)',
+    !!(itemTool && (!itemTool._meta || !itemTool._meta.ui)));
+
+  // resources/list advertises both UI resources with the mcp-app MIME type.
+  const resList = await srv.request('resources/list', {});
+  const resources = (resList.result && resList.result.resources) || [];
+  const dashResEntry = resources.find((r) => r.uri === UI_DASH);
+  const listResEntry = resources.find((r) => r.uri === UI_LIST);
+  check('resources/list includes the dashboard UI resource (mcp-app MIME)',
+    !!(dashResEntry && dashResEntry.mimeType === MCP_APP_MIME));
+  check('resources/list includes the list UI resource (mcp-app MIME)',
+    !!(listResEntry && listResEntry.mimeType === MCP_APP_MIME));
+
+  // resources/read each UI resource: mcp-app MIME, self-contained, live counts, deterministic.
+  const readDash = await srv.request('resources/read', { uri: UI_DASH });
+  const dashContent = (readDash.result && readDash.result.contents && readDash.result.contents[0]) || {};
+  const dashHtml = dashContent.text || '';
+  check('dashboard resource mimeType is the mcp-app MIME', dashContent.mimeType === MCP_APP_MIME);
+  check('dashboard resource HTML is self-contained (no http(s)://, no <script src>, no <link>)',
+    !/https?:\/\//.test(dashHtml) && !/<script\s+src/i.test(dashHtml) && !/<link\s/i.test(dashHtml));
+  check(`dashboard resource carries the live timeline count (${listSc.count})`,
+    dashHtml.includes(`Activity timeline (${listSc.count}`));
+  check('dashboard resource includes a real activity id',
+    dashHtml.includes(firstId) && dashHtml.includes(lastId));
+  const readDash2 = await srv.request('resources/read', { uri: UI_DASH });
+  check('dashboard resource is deterministic (two reads byte-identical)',
+    ((readDash2.result && readDash2.result.contents && readDash2.result.contents[0]) || {}).text === dashHtml);
+
+  const readList = await srv.request('resources/read', { uri: UI_LIST });
+  const listContent = (readList.result && readList.result.contents && readList.result.contents[0]) || {};
+  const listHtml = listContent.text || '';
+  check('list resource mimeType is the mcp-app MIME', listContent.mimeType === MCP_APP_MIME);
+  check('list resource HTML is self-contained (no http(s)://, no <script src>, no <link>)',
+    !/https?:\/\//.test(listHtml) && !/<script\s+src/i.test(listHtml) && !/<link\s/i.test(listHtml));
+  check(`list resource carries the live timeline count (${listSc.count})`,
+    listHtml.includes(`Activity timeline (${listSc.count}`));
+
+  // Negative: an unknown resource uri -> JSON-RPC error -32602 (per the SDK).
+  const badRes = await srv.request('resources/read', { uri: 'ui://m1-dashboard/nope.html' });
+  check('unknown resource uri yields JSON-RPC error -32602',
+    !!(badRes.error && badRes.error.code === -32602));
+
   // ---- loop #9: the --http view over REAL curl ----
   const http = await startHttpServer();
   httpChild = http.child;
@@ -219,6 +283,11 @@ try {
     !/https?:\/\//.test(root.body) && !/<script\s+src/i.test(root.body) && !/<link\s/i.test(root.body));
   const root2 = curl(`${base}/`);
   check('GET / is deterministic (two requests byte-identical)', root2.body === root.body);
+  // Cross-surface equivalence (loop #10): the dashboard App resource (served over MCP
+  // resources/read) is byte-identical to the --http GET / body — the same pure renderer
+  // over the same wiki, proven across two transports.
+  check('dashboard App resource == --http GET / body (byte-identical, same renderer)',
+    dashHtml === root.body);
   const api = curl(`${base}/api/status`);
   check(`GET /api/status -> 200 (got ${api.status})`, api.status === 200);
   let apiJson = null;
