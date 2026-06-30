@@ -185,3 +185,17 @@ held). **Stale placeholders:** only the legit Projects `(none yet)` remains.
 **English-only:** clean. The lint **borrowed** the ingest skill's checker as the
 wiki's only lint tooling; the ingest *skill* does not govern a query. Portability
 watch-item carried over (Hangul check needs `grep -P`; ran via ugrep here).
+
+## [2026-06-30] sprint | Loop #4 closed — first query met its goal; NO skill (honest)
+
+Retro done. Goal met in full: first `query` asked one cross-cutting question,
+answered it from the wiki with citations, filed the finding back as
+[[concepts/workspace-as-agent]] (bidirectional, 12 inbound, 0 orphan), lint clean.
+**Evolve = no skill** — the §7 twice-rule has **not** fired on the **first** query
+(exact symmetry with loop #1 deferring the ingest skill to loop #2); a future second
+query would trigger it. Recorded three honest **query-operation gaps** (G5 query has
+no verification / "done" criteria — `MANUAL.md` defines none of the three ops and the
+gist's query spec is one line; G6 no citation-faithfulness test; G7 no value/
+redundancy criterion and unspecified output-shape) — one family: "query is the
+least-specified of the three operations," correctly closed by a *second* query, not
+this one. Sprint [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]].
