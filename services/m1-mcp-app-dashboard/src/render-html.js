@@ -81,7 +81,9 @@ function chipRulesCss() {
 }
 function toneRulesCss() {
   return Object.entries(CARD_TONES)
-    .map(([k, c]) => `  .card.tone-${k} { border-top:3px solid ${c}; } .card.tone-${k} .num { color:${c}; }`)
+    .map(([k, c]) =>
+      `  .card.tone-${k} { border-top:3px solid ${c}; } .card.tone-${k} .num { color:${c}; }\n` +
+      `  .doc-header.tone-${k} { border-left:3px solid ${c}; padding-left:21px; }`)
     .join('\n');
 }
 
@@ -100,7 +102,10 @@ export const STYLE_CSS = `
   main { padding: 24px; max-width: 920px; margin: 0 auto; }
   .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .card { background: #171a21; border: 1px solid #262a33; border-radius: 10px;
-          padding: 16px 16px 14px; text-align: center; }
+          padding: 16px 16px 14px; text-align: center;
+          color: inherit; text-decoration: none; display: block; cursor: pointer;
+          transition: border-color .12s, background .12s; }
+  a.card:hover { background: #1b1f28; border-color: #3a4150; }
   .num { font-size: 30px; font-weight: 700; }
   .lbl { color: #9aa3b2; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
   h2 { font-size: 14px; color: #9aa3b2; text-transform: uppercase; letter-spacing: .04em;
@@ -123,6 +128,13 @@ ${toneRulesCss()}
   .backlink { align-self: flex-start; color: #9aa3b2; text-decoration: none; font-size: 13px;
               border: 1px solid #2a2f3a; border-radius: 7px; padding: 3px 10px; cursor: pointer; }
   .backlink:hover { color: #e6e6e6; border-color: #3a4150; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .toolbar .grow { flex: 1; }
+  .sort-label { color: #9aa3b2; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .ctl { color: #9aa3b2; text-decoration: none; font-size: 12px; cursor: pointer;
+         border: 1px solid #2a2f3a; border-radius: 7px; padding: 3px 10px; }
+  .ctl:hover { color: #e6e6e6; border-color: #3a4150; }
+  .ctl.active { color: #0f1115; background: #7fb2ff; border-color: #7fb2ff; font-weight: 700; }
   article.doc { font-size: 15px; }
   article.doc h1 { font-size: 24px; margin: 18px 0 8px; }
   article.doc h2 { font-size: 19px; color: #e6e6e6; text-transform: none; letter-spacing: 0; margin: 22px 0 8px; }
@@ -160,13 +172,16 @@ function headerHtml(title, subtitle) {
 }
 
 // The five count cards (spec.md §3.1), as a `.cards` grid, each with its §15.1 tone.
+// Loop #13 (§17.4): each card is now a CLICKABLE link — the relative `href` drives `--http`
+// navigation (GET /category/<k>), the `data-cat` drives the client App's drill-down. A
+// relative href adds NO http(s):// to the page, so §9's self-containment test is unaffected.
 function cardsHtml(stats) {
   const cards = CARD_KEYS.map(
     (k) => `
-        <div class="card tone-${k}">
+        <a class="card tone-${k}" href="/category/${k}" data-cat="${k}">
           <div class="num">${escapeHtml(stats[k] ?? 0)}</div>
           <div class="lbl">${escapeHtml(k)}</div>
-        </div>`,
+        </a>`,
   ).join('');
   return `
   <div class="cards">${cards}
@@ -282,4 +297,90 @@ export function renderListHTML(model) {
 export function renderDocHTML(doc) {
   const title = doc && (doc.title || doc.stem || doc.ref) ? doc.title || doc.stem || doc.ref : 'Not found';
   return documentHTML(`m1 — ${title}`, docBodyHTML(doc));
+}
+
+// --- loop #13: the CATEGORY list (spec §17.2/§17.4) ---
+// A category drill-down target rendered into the SAME single iframe (client App) AND served
+// by `--http /category/<cat>`. Pure: the renderer is the single place that ORDERS items for
+// display (so the client and `--http` agree); the data layer's listCategory provides the
+// canonical (label-sorted) items, this re-orders by the chosen sort.
+
+const CAT_TITLES = {
+  activities: 'Activities', concepts: 'Concepts', sources: 'Sources',
+  skills: 'Skills', sprints: 'Sprints',
+};
+
+// Pure ordering (spec §17.2). `name` = label ascending; `recency` = `order` descending
+// (label asc tiebreak); any other value = the input order (a copy). A PERMUTATION — never
+// adds/drops — and deterministic (no Date/Math.random). `order` is the item's content-derived
+// recency key (timestamp for activities/sprints; the label otherwise — honest degradation).
+export function sortCategoryItems(items, by) {
+  const arr = (items || []).slice();
+  const byRef = (a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0);
+  if (by === 'name') {
+    arr.sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : byRef(a, b)));
+  } else if (by === 'recency') {
+    arr.sort((a, b) => (a.order > b.order ? -1 : a.order < b.order ? 1
+      : a.label < b.label ? -1 : a.label > b.label ? 1 : byRef(a, b)));
+  }
+  return arr;
+}
+
+// The toolbar shared by every category page: Back, the two sort controls (the active one
+// marked), a spacer, and Refresh. Each control is BOTH a `data-*` hook (client App drill /
+// re-sort / refresh) AND a plain `href` (so the server-rendered `--http` page works with no
+// script). Self-contained: every href is relative — no external resource.
+function categoryToolbar(category, sort) {
+  const c = escapeHtml(category);
+  const s = escapeHtml(sort);
+  const sortCtl = (key, text) =>
+    `<a class="ctl${sort === key ? ' active' : ''}" data-sort="${key}" href="/category/${c}?sort=${key}">${text}</a>`;
+  return `<div class="toolbar">
+    <a class="ctl" data-back="1" href="/">&#8592; Back</a>
+    <span class="sort-label">Sort</span>${sortCtl('name', 'Name')}${sortCtl('recency', 'Recency')}
+    <span class="grow"></span>
+    <a class="ctl" data-refresh="1" href="/category/${c}?sort=${s}">&#8635; Refresh</a>
+  </div>`;
+}
+
+// The inner category-list body the CLIENT App injects (spec §17.4). `model` =
+// { category, sort, count, items }. Rows are `data-ref` drill targets (click → the item's
+// doc). All injected wiki text HTML-escaped; deterministic.
+export function categoryBodyHTML(model) {
+  const category = (model && model.category) || '';
+  const sort = (model && model.sort) || 'recency';
+  const items = (model && model.items) || [];
+  const count = model && typeof model.count === 'number' ? model.count : items.length;
+  const ordered = sortCategoryItems(items, sort);
+  const tone = CARD_KEYS.includes(category) ? ` tone-${category}` : '';
+  const title = CAT_TITLES[category] || category || 'Category';
+  const rows = ordered
+    .map(
+      (it) => `
+          <tr class="row" data-ref="${escapeHtml(it.ref)}">
+            <td class="mono"><a class="wikilink" data-ref="${escapeHtml(it.ref)}" href="/doc/${escapeHtml(it.ref)}">${escapeHtml(it.label)}</a></td>
+            <td>${escapeHtml(it.title)}</td>
+          </tr>`,
+    )
+    .join('');
+  return `<header class="doc-header${tone}">
+  ${categoryToolbar(category, sort)}
+  <h1>${escapeHtml(title)}</h1>
+  <div class="sub">${escapeHtml(count)} item${count === 1 ? '' : 's'} &middot; sorted by ${escapeHtml(sort)}</div>
+</header>
+<main>
+  <table>
+    <thead><tr><th>name</th><th>title</th></tr></thead>
+    <tbody>${rows}
+    </tbody>
+  </table>
+</main>`;
+}
+
+// A category list as a full self-contained document — the `--http /category/<cat>` route
+// (spec §17.6) AND the srcdoc of the client App's single iframe (spec §17.5).
+export function renderCategoryHTML(model) {
+  const category = (model && model.category) || '';
+  const title = CAT_TITLES[category] || category || 'Category';
+  return documentHTML(`m1 — ${title}`, categoryBodyHTML(model));
 }
