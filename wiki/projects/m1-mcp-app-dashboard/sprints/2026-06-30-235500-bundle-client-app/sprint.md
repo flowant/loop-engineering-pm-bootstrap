@@ -181,8 +181,8 @@ the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing product
 - [x] T3 — `ui/` client Apps + `build.mjs` + devDeps/`build` script/`0.4.0`; bundles produced + verified self-contained. [build: client App + bundler]
 - [x] T4 — `server.js` App resources serve `readFileSync(dist/<app>.html)`; `--http` server-rendered; README updated. [build: server]
 - [x] T5 — `smoke.mjs` builds the bundles + asserts the new contract + regression; **smoke PASS 65/65, exit 0**. [smoke]
-- [ ] Record — 5W1H activity + loop #11 registered in [[index]] Activities.
-- [ ] Retro — loop #11 closed; **[[skills/build-mcp-tool]] dogfooded → v3** (no new skill); honest host-render boundary recorded.
+- [x] Record — 5W1H activity [[activities/2026-06-30-235500-build-bundle-client-app]] + loop #11 registered in [[index]] Activities.
+- [x] Retro — loop #11 closed; **[[skills/build-mcp-tool]] dogfooded → v3** (no new skill); honest host-render boundary recorded.
 
 ## Task index
 
@@ -285,8 +285,176 @@ _(filled as tasks complete; newest at the bottom)_
 
 ## Result
 
-_(filled at completion)_
+**Goal met, in full — spec-first delta + the bundled client App + deterministic smoke +
+record + retro + the skill dogfood-fix.** The App UI is now a real client App: (1)
+[[projects/m1-mcp-app-dashboard/spec]] gained §13–§14 (the bundled client App surface,
+**superseding** §11.3's resource content + the extended `verify_command`), committed
+**before** the code (spec-first, provable from `git log` — `da935f5` precedes the
+`services/` commits); (2) `src/render.js` → **`src/render-html.js`**, pure and
+**browser-bundlable** (`STYLE_CSS` + body builders + document wrappers), shared by the
+server (`--http`, server-rendered) and the client App; (3) `ui/{dashboard,list}.{html,js}`
+import the ext-apps `App`, set `ontoolresult`, `connect()`, fetch via `callServerTool`, and
+render into the DOM; (4) `build.mjs` (vite + `vite-plugin-singlefile`) bundles **each** into
+one **self-contained** `dist/<app>.html` (inline module script, inline CSS, zero external
+resource references); (5) the server serves each App resource via
+**`readFileSync(dist/<app>.html)`**, the `--http` view stays server-rendered; (6) the smoke
+**builds the bundles** then asserts the bundled-client-App contract + the node renderer +
+every prior server-side assertion over **real JSON-RPC + curl**: **`smoke PASS 65/65`, exit
+0**, every count cross-checked against an **independent re-count**, the negative
+self-containment gate **proven to bite**; (7) 5W1H activity
+[[activities/2026-06-30-235500-build-bundle-client-app]] recorded (human prompt verbatim) +
+loop #11 registered in [[index]]; (8) **no new skill** (fourth build) —
+[[skills/build-mcp-tool]] **dogfooded and fixed to v3** (the bundled-client-App
+generalization). Final inventory: **3 sources · 7 concepts · 4 skills · 12 activities · 11
+sprints (7 common + 4 project) · 1 project · 1 code product** (an ext-apps App: 2 App tools +
+1 plain tool + **2 bundled client-App UI resources** + the `--http` view). **0 genuine**
+dangling wiki-links (the 3 the checker flags are the `[[page]]` convention example and the
+backticked verbatim `[[log]]` history mentions — documented permanent false-positives).
+English-only clean.
 
 ## Retro
 
-_(filled at completion)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+
+- **Goal:** every clause satisfied (see Result). Spec delta committed before code · the App
+  UI is a **bundled client App** (imports the runtime, `connect()`s, fetches via
+  `callServerTool`, renders) · one self-contained `dist/<app>.html` per view, served via
+  `readFileSync` · `--http` stays server-rendered · smoke at `65/65` over the real interface
+  · 5W1H activity (human prompt verbatim) · spine updated · **build-mcp-tool dogfooded →
+  v3** (no new skill).
+- **Deliverables checked (by count, not asserted):** **1** spec delta (§13–§14); **4** new
+  code files (`ui/dashboard.{html,js}`, `ui/list.{html,js}`) + `build.mjs` + the renamed
+  `render-html.js` (from `render.js`); **3** edited (`server.js`, `smoke.mjs`, `package.json`
+  + lock + `README.md`); the data layer (`wiki-stats.js`) **deliberately untouched**; **1**
+  skill **fixed** (`build-mcp-tool` v2→v3); **1** activity; [[index]] (Activities + Skills +
+  Projects). Smoke: **65/65** real PASS, exit 0, re-verified green as the wiki grew within
+  the loop — sprint write (`sprints` 10→11), activity write (`activities` 11→12) — each time
+  the equivalence assertion tracked the change. `dist/` is a gitignored build artifact
+  (rebuilt by the verify_command, never committed).
+
+**What worked (loop #11):**
+1. **De-risking the toolchain empirically before coding paid off — twice.** A throwaway probe
+   bundled a minimal `App`-importing entry *before* any production code or the spec's
+   `verify_command`. It confirmed `vite-plugin-singlefile` yields one self-contained file with
+   an inline module script + ext-apps traces — and it **surfaced the load-bearing gotcha**:
+   the bundle embeds **library URL strings**, so "no `http(s)://`" (the loops #9/#10
+   self-containment test) would give a **false failure**. Catching that *before* writing the
+   spec meant §13.3 / §14 stated the **right** test (zero external resource references) from
+   the start, not as a later patch.
+2. **The equivalence machinery survived a SECOND surface change.** From loop #10's
+   server-rendered HTML resource to loop #11's bundled client App, the verification stayed
+   coherent: the data layer + renderer stayed pure, the **node-renderer check** now carries
+   the live-data equivalence (the bundle is pure shape), and the smoke stayed green through
+   the loop's own writes. The single loop-#8 design choice (assert by equivalence, never a
+   hard-coded number) has now held across **four** builds and **two** surface rewrites.
+3. **The second dogfood of `build-mcp-tool` did its job.** Running the build *through* the
+   skill exposed that v2's §E/§F still described the App resource as server-rendered
+   self-contained HTML with the wrong self-containment test — both latent assumptions a
+   dogfood is meant to catch. The fix to v3 was honest and minimal (generalize the App UI to a
+   bundled client App; redefine self-containment; leave the data-layer / spec-first /
+   equivalence core unchanged). The **fix-path** compounding reproduced on `build` a **second**
+   time.
+4. **The honest boundary got SHARPER, not vaguer.** Loop #10 said "host render not proven."
+   Loop #11 explains **why** loop #10 didn't render (a static blob is the wrong byte shape —
+   the host has no App session to open) and proves the bytes are now the **right** shape (a
+   real client App), while still stopping honestly before the host's actual `connect()` +
+   paint. The boundary moved one layer deeper and became more precise.
+
+**What didn't / honest caveats (loop #11):**
+1. **Host render still NOT proven — the persistent, load-bearing caveat.** The smoke proves
+   the resource is a **bundled client App** (one inline module script, ext-apps traces,
+   self-contained, references its tools) and that the **shared renderer** is correct in node.
+   It does **not** run an MCP host or a browser, so the client App's actual `connect()` +
+   `callServerTool` + DOM paint is **unverified here** — **user-verified** by rebuilding and
+   restarting Claude Desktop. This is the boundary the operator asked to state plainly, now
+   one layer deeper than loop #10's.
+2. **"Exposed on the server" ≠ "renders in the host" — the lesson made explicit.** Loop #10
+   served *correct, self-contained* bytes and they still did not render, because they were the
+   *wrong kind* of bytes (static, not a client App). So serving correct bytes is **necessary
+   but not sufficient**; the byte **shape** (a client App that bootstraps a session) is the
+   other necessary half — and even both together a `node` smoke can only assert *up to the
+   shape*, never the paint. This is the deterministic-smoke discipline being honest about its
+   reach for a host-rendered product.
+3. **First build with a build STEP, a build ARTIFACT, and dev-dependencies (honest).** This is
+   the first build whose `verify_command` must **build** an artifact (the bundle) before
+   asserting, and the first to add **devDeps** (`vite` + `vite-plugin-singlefile`, ~20
+   packages). The smoke proves the **observable behavior** of the server + the **shape** of
+   the bundle, not the integrity of the toolchain tree. `package-lock.json` is committed;
+   `node_modules`/`dist` stay gitignored; the **data layer remains dependency-free**.
+4. **Carry-overs, unchanged (honest):** [[skills/ingest-source]]'s D.4 still uses `grep -rlP`
+   (a standing item for the next *ingest* dogfood); **G-cross-skill-dedup** (the link-checker
+   living in multiple skill copies) is neither widened nor closed; the project's
+   `{concepts,sources}/` remain intentionally empty.
+
+**Gap accounting (honest — the point of this validation run).**
+- **G-build-dogfood-fixes-skill (headline) — the fix mechanism reproduces a SECOND time on
+  `build`.** The schema §7 "evolve = create **or** fix" now has its **second** `build` dogfood
+  fix: the fourth build, run *through* [[skills/build-mcp-tool]], exposed a real narrowness
+  (v2's server-rendered-HTML App resource + the bare-URL self-containment test) → **v3**. With
+  loop #10's first dogfood (v1→v2), `build` now mirrors [[skills/ingest-source]] (dogfooded
+  twice) and [[skills/lint]]: a skill's dogfoods keep surfacing latent assumptions and fixing
+  them. The compounding mechanism's **fix** path is now shown to reproduce **repeatedly** on a
+  code-build op — the loop's positive finding.
+- **G-surface/transport-selection (from loops #9–#10) — corrected and genuinely closed at the
+  skill level.** Loop #9 opened it; loop #10 "closed it at the skill level" but with a **wrong
+  rule** (host App → server-rendered static HTML resource). Loop #11 shows that rule was wrong
+  and **corrects** it: the host-App surface is a **bundled client App** (the only thing a host
+  renders), `--http` is the server-rendered local surface. So the skill-level close is now
+  *correct*, not merely present. **Still open at the schema/MANUAL**, which name no
+  surface/transport criterion — the selection lives in [[skills/build-mcp-tool]] v3, not the
+  methodology.
+- **G-server-exposure-vs-host-render (NEW, the load-bearing finding) — a real boundary of the
+  deterministic-smoke discipline, now characterized.** Loop #10 flagged that a `node` smoke
+  cannot drive a host renderer (G-host-render-unverifiable). Loop #11 **characterizes** the
+  boundary precisely: "served, self-contained, correct bytes" and "renderable by the host" are
+  **distinct** properties; the smoke can prove the former and the **shape** of the latter (the
+  bytes are a client App that bootstraps a session), but **never the paint**. The honest
+  practice — assert the bundle's client-App shape + the renderer in node, then explicitly hand
+  the host's connect+paint to user verification — is recorded in v3/§13.7 but **not** in schema
+  §9. Flagged for §9 to consider naming this boundary for host-rendered build products.
+- **G-self-containment-test (NEW, minor but sharp) — an imprecision the bundle surfaced.** "No
+  external CDN/library" was operationalized in loops #9–#10 as "no `http(s)://`". A bundle that
+  inlines its libraries contains library URL strings, so that test gives **false failures**.
+  The correct, general test is "no external **resource reference**" (`<script src>` / `<link
+  href>` / `url(http…)`). Fixed in v3 §C/§E and spec §13.3; recorded so the imprecision does
+  not recur.
+- **G-build-artifact-in-verify (NEW, minor) — schema §9 silence on a build step.** Schema §9's
+  `build` non-negotiables (spec-first + deterministic smoke) say nothing about a build **step**
+  that must run **before** the smoke, nor about a **gitignored artifact** the verify_command
+  rebuilds. This loop's honest practice — the smoke builds the bundle itself so
+  `node test/smoke.mjs` stays one self-contained command, and the artifact is never committed —
+  is in v3/§14 but not the schema. Flagged for §9.
+
+**Evolve (skill) — DOGFOODED + FIXED [[skills/build-mcp-tool]] v2→v3 (no new skill; honest).**
+This is the **fourth** build, so the skill already exists (minted loop #9; → v2 loop #10); the
+§7 evolve step is therefore a **dogfood**, and the dogfood surfaced real gaps (v2's §E/§F
+described the App resource as server-rendered self-contained HTML and used "no `http(s)://`"
+as the self-containment test — both wrong for a bundled client App), so the skill was **fixed
+to v3**: step 4's SDK option now builds a **bundled client App** (`vite` +
+`vite-plugin-singlefile` → one self-contained `dist/<app>.html`, served via `readFileSync`,
+data fetched live), the §C smoke gate asserts the **bundle's client-App properties + no
+baked-in data + the pure renderer separately in node**, §E redefines self-containment as **zero
+external resource references**, §F sharpens the **host-render** boundary (the App session +
+paint is **user-verified**), and a new instruction — **verify the client API AND the bundler
+toolchain empirically before coding** — is captured. The data layer / spec-first /
+equivalence-smoke core is **unchanged**. **Zero skills minted, one fixed** — the truthful
+state, exactly the schema §7 **FIX** path, the **second** time it has fired on `build`.
+
+**Close.** Loop #11 is the methodology's fourth `build` and the one that makes the App UI
+actually a **client App**: each `ui://` resource is now a bundled ext-apps client App that
+imports the App runtime, `connect()`s an App session, fetches the live wiki via
+`callServerTool`, and renders into the DOM — one self-contained `dist/<app>.html` (inline
+module script, inline CSS, zero external resource references), served by the server via
+`readFileSync`, with the `--http` view kept as the server-rendered local surface. It did so
+while keeping every surface a **deterministic, read-only** function of the wiki files (the data
+layer untouched), proven by an equivalence smoke that survived a **second surface rewrite** and
+the loop's own two writes at `65/65`. The honest signature: a spec **delta** committed before
+the code, the real client API **and** the bundler toolchain **verified empirically before
+coding** (catching the bundle's library-URL-string gotcha *before* the spec), the **second
+dogfood** of the build skill fixing two latent assumptions to **v3**, and — the load-bearing
+caveat, now sharper — a smoke that proves the bytes are a **real client App** (the right shape,
+the fix for loop #10's non-render) while stating plainly that **whether the host opens the App
+session and paints is user-verified**. The workspace now holds **3 sources · 7 concepts · 4
+skills · 12 activities · 11 sprints · 1 project · 1 code product** (an ext-apps App with bundled
+client-App UIs), **0 genuine** lint issues, and a methodology whose **fix**-path compounding has
+now reproduced **twice** on a code-build op.

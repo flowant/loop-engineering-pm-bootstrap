@@ -15,7 +15,7 @@ description: >-
 
 # Skill — build-mcp-tool
 
-_Common skill · **v2** · minted in loop #9 after the **second** build, when the schema
+_Common skill · **v3** · minted in loop #9 after the **second** build, when the schema
 §7 "same kind of work twice → make a skill" rule fired — the **autonomous twice-rule**
 (path 1), the exact symmetry of [[skills/ingest-source]] (minted on the 2nd *ingest*)
 and [[skills/query-synthesize]] (minted on the 2nd *query*). Loop #8, the **first**
@@ -35,7 +35,20 @@ was too narrow — a host-rendered **ext-apps MCP App** is defined by the SDK's 
 which cannot be hand-rolled without re-implementing the SDK. Step 4 + §C/§E/§F were
 generalized to allow the **official `@modelcontextprotocol/sdk` + `@modelcontextprotocol/ext-apps`**
 wrapper for that case; the data layer, spec-first, and equivalence-smoke are **unchanged**.
-A dogfood-surfaced **fix**, like [[skills/ingest-source]] v1→v2._
+A dogfood-surfaced **fix**, like [[skills/ingest-source]] v1→v2. **v3 (loop #11, the second
+dogfood — the fourth build):** dogfooding exposed that v2 still described the App UI resource
+as **server-rendered self-contained HTML** (its `text` rendered live by the pure renderer)
+and used "no `http(s)://`" as the self-containment test — **both wrong** for an ext-apps App
+that a host actually renders. A host renders a UI resource by opening an **App session** with
+a **bundled CLIENT App** inside it (imports the App runtime, `connect()`s, fetches via
+`callServerTool`, renders into the DOM); a static blob gives the host nothing to connect. And
+a bundle that inlines its libraries contains **library URL strings**, so self-containment must
+be judged by **resource references** (no `<script src>`/`<link href>`/`url(http…)`), not bare
+URLs. Step 4 + §C/§E/§F were generalized for the **bundled client App** (vite-plugin-singlefile
+→ one self-contained `dist/<app>.html`, served as static bytes via `readFileSync`; data fetched
+live, **not** baked in); the data layer / spec-first / equivalence-smoke remain **unchanged**.
+Generalized from the fourth build,
+[[activities/2026-06-30-235500-build-bundle-client-app]]._
 
 ## When to use
 
@@ -106,17 +119,35 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
      'ui://<app>/<name>.html' } }, … }, cb)` gives a tool a UI (the helper also sets the
      legacy `_meta["ui/resourceUri"]`); `registerAppResource(server, name, uri, cfg, readCb)`
      serves that UI as an MCP **resource** (`resources/read`) with MIME
-     `text/html;profile=mcp-app` (`RESOURCE_MIME_TYPE`), its `text` rendered from the **live**
-     data by your **pure renderer**. **Verify the real API empirically (a throwaway stdio
-     probe) before production code** — do not assume export names or wire shapes. Taking a
-     dependency here is honest; keep the **data layer itself dependency-free**.
+     `text/html;profile=mcp-app` (`RESOURCE_MIME_TYPE`).
+     **The UI resource is a bundled CLIENT App, not server-rendered HTML (v3).** A host
+     renders a UI resource by opening an **App session** with a client App inside it — so the
+     resource `text` is a **bundled client App**, not a server-rendered snapshot. Author the
+     client under `ui/<app>.{html,js}`: the `.js` imports `App` from
+     `@modelcontextprotocol/ext-apps`, registers a result handler (`app.ontoolresult = …`)
+     **before** connecting, `await app.connect()` (the `ui/initialize` handshake that makes
+     the host open the session), fetches the model with `app.callServerTool({ name,
+     arguments })` **at runtime**, and renders into the DOM with your **pure browser-bundlable
+     renderer** (no `node:fs`). Bundle **each** entry with **`vite` + `vite-plugin-singlefile`**
+     into **one self-contained** `dist/<app>.html` (one inline `<script type="module">`, inline
+     CSS, **zero external resource references**); the server's `readCb` returns
+     `readFileSync(dist/<app>.html)`. The bundle carries **no** baked-in data — the data is
+     fetched live through the session — so a `--http` companion view stays the *server-rendered*
+     surface (a plain browser has no host to `connect()` to). `dist/` is a gitignored build
+     artifact the `verify_command` rebuilds. **Verify the real client API AND the bundler
+     toolchain empirically (a throwaway probe) before production code** — do not assume export
+     names, wire shapes, or that the bundler emits one self-contained file. Taking the SDK +
+     bundler deps is honest; keep the **data layer itself dependency-free**.
 
    Either way: companion modes (e.g. a `--http` view) dispatch on argv and reuse the
    **same** data layer + renderer. **Confine untrusted input:** any id/path from a caller
    must be validated by a strict regex (forbidding `/`, `\`, `..`) **and** a resolved-path
    containment check, so a read-only product cannot be walked out of its tree. Any served
-   view **or** App resource HTML must be **self-contained** (no external
-   CDN/library/resource URL → no CSP allowlist needed) and itself deterministic.
+   view **or** bundled App resource must be **self-contained by resource reference** — no
+   `<script src>`, no `<link href>`, no CSS `url(http…)` → loads no external resource, needs
+   no CSP allowlist. **Do NOT test self-containment by the absence of bare `http(s)://`
+   (v3):** a bundle that inlines its libraries legitimately contains library URL strings, so
+   that test gives false failures — test for external **resource references**.
 5. **Smoke over the real interface, by equivalence.** Write `test/smoke.mjs`: **spawn
    the actual server** and exercise it over the **real transport** (JSON-RPC over stdio;
    `curl` for an HTTP view) — not a unit call. Assert the product's output **==** an
@@ -168,14 +199,20 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       malformed input → the right error; and **untrusted input is confined** (a traversal
       id → `isError`/`null`). (With the SDK wrapper the exact codes are the SDK's — verify
       them with the probe, e.g. unknown resource → `-32602`.) → else FAIL.
-- [ ] **App-surface contract (only when an ext-apps App is built, v2).** The smoke asserts,
-      over the real JSON-RPC: each App tool carries `_meta.ui.resourceUri` == its `ui://`
-      uri (and the normalized `_meta["ui/resourceUri"]`); `resources/list`/`resources/read`
-      serve every UI resource with MIME `text/html;profile=mcp-app`; the served HTML is
-      **self-contained** and carries the **live** data (asserted by equivalence, never a
-      hard-coded number); two reads are byte-identical; an unknown `ui://` uri → the SDK's
-      error. If the App resource shares a renderer with a `--http` view, assert they are
-      **byte-identical** (one renderer, two transports). → else FAIL.
+- [ ] **App-surface contract (only when an ext-apps App is built, v3).** The smoke
+      **builds the bundles first**, then asserts over the real JSON-RPC: each App tool
+      carries `_meta.ui.resourceUri` == its `ui://` uri (and the normalized
+      `_meta["ui/resourceUri"]`); `resources/list`/`resources/read` serve every UI resource
+      with MIME `text/html;profile=mcp-app`; and each resource is the **bundled client App** —
+      **exactly one** inline `<script type="module">`, **ext-apps traces** (`mcp-app` /
+      `ui/initialize` / `callServerTool`), **inline CSS**, **references the server tools it
+      calls**, **self-contained by resource reference** (no `<script src>`/`<link
+      href>`/`url(http…)` — **not** "no `http(s)://`"), and — the load-bearing inversion —
+      carries **NO baked-in live data** (the data is fetched at runtime via the session); two
+      reads are byte-identical; an unknown `ui://` uri → the SDK's error. The **pure renderer**
+      the client App runs is asserted **separately in node** over the live model (live values
+      by equivalence + escaping + determinism) — that, not the bundle, is where the live data
+      is checked. → else FAIL.
 - [ ] The run prints **`smoke PASS N/N`** with the two numbers **equal**, exits **0**,
       and the reported `N` is the **literal program output** — never fabricated. → else
       FAIL.
@@ -186,24 +223,53 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       project-only skills). Both trees share the `<id>`. → else FAIL.
 
 **E. Self-contained view / App resource (only when a view OR an App UI is built).**
-- [ ] The served page **or** App resource HTML contains **no** `<script src>`, **no**
-      `<link href>`, and **no** `http(s)://` resource URL — all assets inlined, renders with
-      no network (so no `_meta.ui.csp` allowlist is needed); injected wiki text is
-      **HTML-escaped**. Asserted by the smoke against the served body / the `resources/read`
-      text. → else FAIL.
+- [ ] The served page **or** bundled App resource contains **no** `<script src>`, **no**
+      `<link href>`, and **no** CSS `url(http(s)://…)` — all assets inlined, renders with no
+      network (so no `_meta.ui.csp` allowlist is needed). **Judge by resource reference, NOT
+      by the absence of bare `http(s)://` (v3)** — a bundle that inlines its libraries contains
+      library URL strings, so a bare-URL test gives false failures. Injected wiki text is
+      **HTML-escaped** (asserted in the *server-rendered* surface against its body, and in the
+      *pure renderer in node* for a bundled client App, whose bundle carries no rendered data).
+      → else FAIL.
 
 **F. Honesty.** Report the real `smoke PASS N/N`; record **no-skill** (first instance of
 a kind) / **no-change** / **estimates-as-estimates** as-is. State the **honest boundary**
 of what was verified (e.g. the server + the served bytes are verified; whether a host MCP
 client or a browser *renders* it is the human's part, not asserted unless a headless
-check actually ran). **For an ext-apps App specifically (v2):** the smoke proves the
-**server side** — the tool advertises `_meta.ui.resourceUri`, the resource is served with
-the mcp-app MIME, the bytes are self-contained and live — but it does **NOT** prove a host
-actually *renders* that resource (there is no host in the loop). Say so plainly; do not let
-"exposes an App UI" be read as "opens in the host". → else FAIL.
+check actually ran). **For an ext-apps App specifically (v3):** the smoke proves the
+**server side** — the tool advertises `_meta.ui.resourceUri`, and the resource is served with
+the mcp-app MIME as a **bundled client App** (one inline module script, ext-apps traces,
+inline CSS, zero external resource references, referencing the tools it calls) — plus the
+**pure renderer in node**. It does **NOT** prove that a host actually opens the **App
+session** and **paints the DOM** (running the client App's `connect()` + `callServerTool` +
+render needs a real host + browser, neither in a `node` smoke). Say so plainly — *exposing a
+bundled client App* is not *the host rendering it*; that is **user-verified** (rebuild +
+restart the host). Note too that "exposed but not rendered" already bit once: loop #10 served
+the resource as static HTML and it did not open, which is why v3 makes it a client App. → else
+FAIL.
 
 ## Changelog
 
+- **v3** (loop #11, the **second dogfood** — the fourth build) — running the build *through*
+  this skill exposed that v2 still described the App UI resource as **server-rendered
+  self-contained HTML** (its `text` rendered live by the pure renderer) and tested
+  self-containment by the **absence of bare `http(s)://`** — both **wrong** for an ext-apps
+  App a host actually renders. A host renders a UI resource by opening an **App session** with
+  a **bundled CLIENT App** inside it (imports the App runtime, sets `ontoolresult`,
+  `connect()`s, fetches via `callServerTool`, renders into the DOM); a static blob gives the
+  host nothing to connect (loop #10's non-render, now explained). And a bundle inlines library
+  **URL strings**, so self-containment must be judged by **resource references**. Generalized
+  step 4 (the App UI is a **bundled client App** built with `vite` + `vite-plugin-singlefile`
+  into one self-contained `dist/<app>.html`, served as static bytes via `readFileSync`; data
+  fetched **live** through the session, not baked in; `--http` stays the *server-rendered*
+  surface), the §C App-surface gate (assert the bundle's client-App properties + **no
+  baked-in data** + the **pure renderer separately in node**), §E (self-containment by
+  **resource reference**, not bare URL), and §F (host **render** — the App session + paint —
+  is **user-verified**, one layer deeper than v2's "host render not proven"). Added: **verify
+  the client API AND the bundler toolchain empirically before coding.** The data layer /
+  spec-first / equivalence-smoke are **unchanged** — a dogfood-surfaced **fix**, like
+  [[skills/ingest-source]] v1→v2 and this skill's own v1→v2. Generalized from the fourth build,
+  [[activities/2026-06-30-235500-build-bundle-client-app]].
 - **v2** (loop #10, the **first dogfood** — the third build) — running the build *through*
   this skill exposed that step 4 (and §C/§E/§F) assumed a **hand-rolled, dependency-free**
   wrapper, which a host-rendered **ext-apps MCP App** contradicts: the App contract
@@ -238,4 +304,5 @@ actually *renders* that resource (there is no host in the loop). Say so plainly;
   contract [[projects/m1-mcp-app-dashboard/spec]]. Runs that seeded it: loop #8
   [[activities/2026-06-30-221500-build-status-dashboard]] · loop #9
   [[activities/2026-06-30-233000-build-dashboard-views]] · loop #10 (first dogfood → v2)
-  [[activities/2026-06-30-234500-build-ext-apps-app]]. Spine: [[index]].
+  [[activities/2026-06-30-234500-build-ext-apps-app]] · loop #11 (second dogfood → v3)
+  [[activities/2026-06-30-235500-build-bundle-client-app]]. Spine: [[index]].
