@@ -174,7 +174,7 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 - [x] T4 — `server.js` payload + `--http` charts; bundles rebuilt; versions bumped; README; `ui/` untouched. [build: server + bundles]
 - [x] T5 — `test/smoke.mjs` extended (+23) + `verify_command` run; **smoke PASS 158/158, exit 0**. [smoke]
 - [x] Record — 5W1H activity + loop #14 registered in [[index]]; re-ran the smoke after the record write (activities 14→15) → still **158/158**.
-- [ ] Retro — loop #14 closed; **[[skills/build-mcp-tool]] dogfood verdict** (fix-or-no-change, honest); host-render boundary recorded.
+- [x] Retro — loop #14 closed; **[[skills/build-mcp-tool]] dogfooded → v6** (no new skill — seventh build); host-render boundary recorded; the live donut flipped 13/1 → 14/0 at close.
 
 ## Task index
 
@@ -249,8 +249,152 @@ _(filled as tasks complete; newest at the bottom)_
 
 ## Result
 
-_(to be written at sprint close)_
+**Goal met, in full — every clause.** The dashboard's flat counts are now three meaningful
+inline-SVG charts of the wiki's distributions, all **read-only** and CSP-safe: (1)
+[[projects/m1-mcp-app-dashboard/spec]] gained **§19–§20**, committed **before** the code
+(`spec(T1)` `b411e8d` precedes every `build(T*)` in `git log`); (2) a **DONUT** of the live
+sprint-status split (`stroke-dasharray` ring + center total + legend; the **1-segment case
+degrades gracefully** — and does so **live** at sprint close, see the Retro), a **SPARKLINE** of
+activity count per day (polyline + area + dots; 1-point graceful), and **HORIZONTAL BARS** of
+the op distribution (the `OP_COLORS` palette reused); (3) three new pure read-only **aggregates**
+(`sprintStatusCounts`/`activitiesByDay`/`opCounts`) + **`computeDashboard`** layering on the
+existing functions (the **single source** for the status/op chart data); (4) the
+**`status_dashboard` payload extended** via `computeDashboard` (the five counts at top level + a
+`charts` key), **still 4 tools**, the #13 count↔list gate **unchanged**, and the **client App
+(`ui/`) byte-identical** (`git diff` over `ui/` empty — the charts flow through the shared
+`render-html.js`); (5) the deterministic smoke **builds the bundles** then asserts the **three Σ
+drift gates** + the **real chart numbers** + graceful degradation + `GET /` charts + every prior
+assertion over **real JSON-RPC + node + curl**: **`smoke PASS 158/158`, exit 0**, every value
+cross-checked against an **independent shell re-count**, re-verified green after the loop's own
+activity write (14→15, the list-shape gates tracking to 15); (6) 5W1H activity recorded + spine
+updated; (7) **no new skill** (seventh build) — [[skills/build-mcp-tool]] **dogfooded and fixed to
+v6** (the **aggregate Σ-drift gate in N shapes** + the **rendered-number honesty** for charts).
+Final inventory: **3 sources · 7 concepts · 4 skills · 15 activities · 14 sprints (7 common + 7
+project) · 1 project · 1 code product** (an ext-apps App: 2 App tools + 2 plain tools + 2
+**chart-bearing, interactive, category-navigable** bundled client-App UIs + the `--http` view
+incl. `/category` and `/doc`).
 
 ## Retro
 
-_(to be written at sprint close)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+
+- **Goal:** every clause satisfied (see Result). Spec delta committed before code · three
+  hand-rolled inline-SVG charts (donut / sparkline / hbars) with graceful degradation · three
+  read-only aggregates + `computeDashboard` (single source) · `status_dashboard` extended (4
+  tools, #13 gate unchanged, `ui/` byte-identical) · **the Σ drift gate in three shapes** with
+  **zero faked chart numbers** · read-only · CSP-safe · smoke `158/158` over the real interface ·
+  5W1H activity (human prompt verbatim) · spine updated · **build-mcp-tool dogfooded → v6** (no
+  new skill).
+- **Deliverables checked (by count, not asserted):** **1** spec delta (§19–§20); **3** new data
+  aggregates + `computeDashboard` (`+80/-3`, the `-3` a `buildModel` rewire); **3** new chart
+  renderers + `chartsHtml` + chart CSS; **4** edited code files (`wiki-stats.js`, `render-html.js`,
+  `server.js`, `test/smoke.mjs`) + the version bumps (`package.json` + `SERVER_VERSION`) + the
+  README; **1** skill **fixed** (`build-mcp-tool` v5→v6); **1** activity; [[index]] (Activities +
+  Projects + Skills). **`ui/` untouched** (`git diff` empty). Smoke: **158/158** real PASS (up
+  from 135/135 — +23 assertions), exit 0, re-verified green as the wiki grew within the loop
+  (activities 14→15). `dist/` is a gitignored build artifact (rebuilt by the verify_command).
+
+**What worked (loop #14):**
+1. **The drift gate generalized from enumeration to AGGREGATE, in three shapes — and the chart
+   numbers were tied to it.** #13 asserted `count == list length`; #14 asserts **`Σ aggregate ==
+   the count == a shell re-count`** for three different partitions of two counts (sprints →
+   status; activities → by-day AND by-op). Crucially the smoke also asserts the **numbers the
+   charts draw** equal those aggregates (donut total == sprints; Σ hbar values == activities), so
+   **a chart cannot display a fabricated figure** — "zero faked chart numbers" became a checkable
+   property, not a slogan.
+2. **The self-referential live dynamic — the donut tracked the loop's own sprint to completion.**
+   Mid-build the sprint-status donut read **13 done / 1 in-progress** (this very sprint). When the
+   sprint closed (all checkpoints `[x]`), it flipped to **14 done / 0 in-progress** — a **live**
+   exercise of the **1-segment graceful** path the goal called for, on production data. The Σ
+   drift gate (equivalence, never hard-coded) held at every state.
+3. **Extending the payload at the TOP LEVEL kept the client App byte-identical.** Putting the
+   five counts at the top of `computeDashboard` (with `charts` alongside) meant every prior
+   `status_dashboard` assertion held as **regression** and the client App's existing `fetchModel`
+   carried the charts through with **zero `ui/` edits** — a minimal, additive extension proven by
+   an empty `git diff` over `ui/`.
+4. **v4's hand-rolled-renderer discipline transferred to charts with zero friction.** The charts
+   ARE hand-rolled renderers under the CSP/`eval` ban; v4's rule (document the bounded subset,
+   **test graceful degradation**, no library) applied unchanged — every renderer was tested for
+   the empty / 1-segment / 1-point degenerate cases. The skill's prior axis held; the NEW axis
+   (below) is what the dogfood surfaced.
+5. **The fifth dogfood of `build-mcp-tool` found a real, NEW-axis fix.** v2/v3 = App/bundle, v4 =
+   hand-rolled renderer, v5 = count↔enumeration; **v6 = aggregate-reduction + rendered-number
+   honesty**. The fix mechanism reproduced a **fifth** time on `build`, each on a distinct axis.
+
+**What didn't / honest caveats (loop #14):**
+1. **Host paint still NOT proven — the persistent caveat, now over chart pixels.** The `node`
+   smoke draws no DOM: it proves the chart **strings** (markup + the real numbers + graceful
+   degradation + self-containment) in node and over `--http` curl, but **whether Claude Desktop
+   opens the App session and paints the donut / sparkline / bars is user-verified** (rebuild +
+   restart). Loop #10–#13's boundary, carried to the chart surface.
+2. **The charts are honest but small — the wiki is two days old.** The sparkline is a **2-point**
+   line (2 distinct days), the donut **2** statuses, the op bars **6** ops. Nothing is faked or
+   padded; the charts will grow real shape as the wiki does. Said out loud so the smallness is
+   not mistaken for a rendering bug.
+3. **"Replace the single count-bar" was read as ADD-not-remove.** This variant never had a literal
+   single bar; the count **cards** became navigation in #13. So the charts were added as the
+   home's headline visualization **above** the (still-clickable) cards, rather than deleting
+   anything — deleting the cards would have regressed #13's navigation (and the bundle/`GET /`
+   assertions). Recorded as a deliberate interpretation, not a silent deviation.
+4. **Carry-overs, unchanged (honest):** [[skills/ingest-source]]'s D.4 still uses `grep -rlP` (a
+   standing item for the next *ingest* dogfood); **G-cross-skill-dedup** (the link-checker in
+   multiple skill copies) is neither widened nor closed; the project's `{concepts,sources}/`
+   remain intentionally empty; no wiki doc contains a `mermaid` fence yet (so #12's mermaid
+   renderer is still proven only on crafted + graceful real-doc input).
+
+**Gap accounting (honest — the point of this validation run).**
+- **G-build-dogfood-fixes-skill (headline) — the fix mechanism reproduces a FIFTH time on
+  `build`, on a NEW axis.** #10/#11 fixed the App/bundle surface (v2/v3), #12 the hand-rolled
+  renderer (v4), #13 a count↔enumeration view (v5); #14 fixes **aggregate-reduction + rendered
+  visualization**. Five dogfoods, five real fixes, each on a distinct axis — the compounding
+  `build` skill keeps surfacing latent assumptions the moment a build exercises new ground.
+- **G-aggregate-drift-gate (NEW) — the drift gate generalizes from `list.length == count` to
+  `Σ aggregate == count`, in N shapes.** v5 named the **enumeration** case (a 1:1 view, where
+  `list.length == count`) and only **gestured** at aggregates ("a scalar + its aggregate") while
+  giving the enumeration formula. #14 is the **first build to actually expose an aggregate**,
+  where `list.length ≠ count` and the honest invariant is **`Σ values == count`** — and where a
+  **single count partitions in multiple shapes** (activities → by-day AND by-op). Now precise in
+  skill **v6** / spec §19.1, but **not** in schema §9 (which still names only external
+  equivalence). Flagged for §9.
+- **G-rendered-number-honesty (NEW) — a chart that renders a number must render the REAL one.**
+  Builds #8–#13 asserted *tool output == a re-count* and (v4) *renderer markup correct + degrades*.
+  #14 is the first to **render a NUMBER derived from data** (the donut's center total, the bar
+  values). A chart can **lie visually** — a mistyped total, a wrong-width bar — in a way a tool's
+  JSON cannot. The honest gate: assert the **figure the chart draws == the underlying aggregate**
+  ("zero faked chart numbers"). Neither v1 nor v4 covered it; now in skill **v6** (§C + step 5).
+- **G-self-referential-live-dynamic (positive, observed) — the equivalence gate is correct *because*
+  it is live.** The sprint-status donut changing 13/1 → 14/0 as this very loop closed is only safe
+  because the gate is an **equivalence to a live re-count**, never a hard-coded number — the same
+  property that has now held across **seven** within-loop wiki changes (#8–#14). Recorded as
+  confirmation, not a gap.
+
+**Evolve (skill) — DOGFOODED + FIXED [[skills/build-mcp-tool]] v5→v6 (no new skill; honest).**
+The **seventh** build, so the skill already exists (minted loop #9; v2 #10, v3 #11, v4 #12, v5
+#13); the §7 evolve step is a **dogfood**, and it surfaced a real gap: v5's drift-gate rule was
+framed for an **enumeration** (`list.length == the count`) and only gestured at aggregates, and
+the skill had **no** discipline for a build that **renders a number from data** (a chart). So the
+skill was **fixed to v6**: step 5 + §C now state the **aggregate Σ-drift gate** (`Σ aggregate ==
+the count`, in N shapes) **and** the **rendered-number honesty** (the figure a chart draws ==
+the underlying aggregate — zero faked chart numbers); §F notes the host-paint boundary extends to
+chart pixels. The data layer / spec-first / equivalence-smoke core is **unchanged** — the
+**seventh** consecutive build with it intact. **Zero skills minted, one fixed** — the truthful
+state, the schema §7 **FIX** path, the **fifth** time it has fired on `build`.
+
+**Close.** Loop #14 is the methodology's seventh `build` and the one that makes the read-only m1
+App **legible at a glance**: the flat count cards gain three hand-rolled inline-SVG charts — a
+sprint-status donut, an activities-per-day sparkline, an op-distribution bar chart — each fed by a
+read-only aggregate and drawn with the **real** number. It did so while keeping every surface a
+**deterministic, read-only** function of the wiki files (the data-access functions untouched, the
+client App byte-identical), proven by an equivalence smoke whose drift gate **generalized from
+enumeration to aggregate, in three shapes**, survived the loop's own writes at **158/158**, and —
+the self-referential flourish — watched its own sprint-status donut flip **13/1 → 14/0** at close,
+exercising the 1-segment graceful path on live data. The honest signature: a spec **delta**
+committed before the code; the data layer extended **additively**; the **fifth dogfood** of the
+build skill fixing a genuinely **new** axis to **v6**; and — the load-bearing caveat, carried
+forward — a smoke that proves the **server side + the pure functions/renderers in node + the
+`--http` curl** while stating plainly that **whether the host paints the charts is user-verified**.
+The workspace now holds **3 sources · 7 concepts · 4 skills · 15 activities · 14 sprints · 1
+project · 1 code product** (an ext-apps App with **chart-bearing, interactive, category-navigable**
+bundled client-App UIs), **0 genuine** lint issues, and a methodology whose **fix**-path
+compounding has now reproduced **five times** on a code-build op — each on a distinct axis. Loop
+#15 (the announced final loop) turns to **editing** — the read-only era ends next.
