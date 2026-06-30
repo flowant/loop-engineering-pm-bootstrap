@@ -73,3 +73,7 @@ first applied to the rulebook itself.
 - **Self-application (loop #4 query):** [[concepts/workspace-as-agent]] draws on the
   **schema** layer here — the model's *operating instructions / guardrails* — to
   place it (with the ACI) *outside* Weng's three components. Spine: [[index]].
+- **Cited by the loop-#5 query:** [[concepts/honesty-as-ground-truth]] places the
+  honesty invariant as a **schema guardrail** (this layer's "operating instructions,
+  distinct from what the model knows") — a rule imposed on the model, not left to its
+  self-assessment. Spine: [[index]] · [[log]].

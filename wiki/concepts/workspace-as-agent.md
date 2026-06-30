@@ -148,3 +148,7 @@ its steps, and it has no slot for the human whose taste drives the whole loop.*
   [[concepts/three-layer-architecture]] (the schema as operating instructions). A
   procedure cited as procedural memory: [[skills/ingest-source]]. Spine: [[index]] ·
   [[log]].
+- **Sibling self-application (loop #5 query):** [[concepts/honesty-as-ground-truth]]
+  extends this page's §2.4 finding (Weng's components have no slot for the human
+  curator) — the honesty invariant is partly *for* that human, keeping the trajectory
+  auditable by the curator whose taste drives the loop.

@@ -102,3 +102,7 @@ re-retrieved one.
 - **Self-application (loop #4 query):** [[concepts/workspace-as-agent]] draws on this
   page for its **strongest** mapping — the wiki = the agent's *long-term* memory
   (the slot, though not Weng's MIPS/ANN fill). Spine: [[index]] · [[log]].
+- **Cited by the loop-#5 query:** [[concepts/honesty-as-ground-truth]] uses this
+  page's compounding argument (a memory that improves, not rots) to explain *why* the
+  honesty invariant matters — a fabricated entry poisons the long-term store every
+  later loop recalls at plan time.

@@ -108,3 +108,6 @@ planning and reflection.
   plan/retro reading here (planning + self-reflection), and corrects "a sprint =
   planning" — planning is one *step inside* the sprint, not the whole loop.
   Spine: [[index]] · [[log]].
+  Cited by the loop-#5 query: [[concepts/honesty-as-ground-truth]] makes this page's
+  **retro/lint = self-reflection on ground truth** (and **lint = evaluator
+  PASS/FAIL**) the loop home of the honesty invariant.
