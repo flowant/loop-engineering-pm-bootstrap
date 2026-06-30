@@ -15,7 +15,7 @@ description: >-
 
 # Skill — build-mcp-tool
 
-_Common skill · **v6** · minted in loop #9 after the **second** build, when the schema
+_Common skill · **v7** · minted in loop #9 after the **second** build, when the schema
 §7 "same kind of work twice → make a skill" rule fired — the **autonomous twice-rule**
 (path 1), the exact symmetry of [[skills/ingest-source]] (minted on the 2nd *ingest*)
 and [[skills/query-synthesize]] (minted on the 2nd *query*). Loop #8, the **first**
@@ -89,7 +89,30 @@ honesty); **§F** notes the host-paint boundary extends to chart pixels. v4's ha
 + graceful-degradation rule **transferred unchanged** to the charts (they ARE hand-rolled
 renderers under the CSP/`eval` ban). The **data layer / spec-first / equivalence-smoke core is
 unchanged** — the **seventh** consecutive build with it intact. A dogfood-surfaced **fix**, like
-v2/v3/v4/v5. Generalized from the seventh build, [[activities/2026-07-01-003000-build-svg-charts]]._
+v2/v3/v4/v5. Generalized from the seventh build, [[activities/2026-07-01-003000-build-svg-charts]].
+**v7 (loop #15, the sixth dogfood — the eighth build):** dogfooding the **gated editor** — the
+product's **first WRITE** — exposed that the skill only **flagged** writes in "When to use"
+("determinism/equivalence does not directly apply — adapt it") but named **no concrete
+discipline** for one. A write has **no equivalence twin** (you cannot re-count a mutation), so
+the honest discipline is a **DENY-BY-DEFAULT gate** whose **negatives are measured**: **G1** a
+**registration gate** (the writer is registered **only** behind an explicit opt-in env + the
+right transport, so read-only is the **default** and the tool is **absent** from `tools/list`
+otherwise); **G2** a **realpath confine** (`realpathSync`, rejecting `..` / a **symlink-escape**
+/ anything outside the data root); **G3** **server-authoritative** metadata (re-attach the
+on-disk frontmatter; a client body's forged metadata is **ignored**); **G4** **optimistic
+concurrency** (a `baseSha256` mismatch ⇒ a **conflict**, never a blind overwrite); **G6**
+**explicit-pathspec git** (`add -- <rel>`, **never** `add -A`) + an **append-only audit log**
+(gitignored) — plus a **lossless round-trip**, **all run against a TEMP FIXTURE** (`mkdtempSync`,
+never the real data, **no live commit**), with the real data proven **byte-identical** after.
+The **writer is isolated** in its own module so the **read-only data layer's purity + its
+equivalence smoke survive as regression** (the equivalence core is literally *kept*, not
+replaced). The parts that **cannot** be asserted deterministically — a real `commit:true` git
+write, the host actually editing — are **unit-tested** (the git arg builders + the audit
+formatter) and **user-verified**, and **said so plainly**. Step 3 + step 4 + step 5 + §C/§F were
+generalized for the gated write; the **data layer / spec-first / equivalence-smoke core is
+unchanged** — the **eighth** consecutive build with it intact. A dogfood-surfaced **fix**, like
+v2/v3/v4/v5/v6. Generalized from the eighth build,
+[[activities/2026-07-01-010000-build-gated-editor]]._
 
 ## When to use
 
@@ -100,9 +123,13 @@ sprint's `execute` phase.
 
 The product this skill is shaped for is the honest, verifiable kind: a **read-only data
 layer over the wiki files** exposed over a real protocol. If the product needs an LLM, a
-clock, randomness, the network, or **writes** to the wiki, this skill's determinism /
-equivalence verification does **not** directly apply — adapt the verification (record
-honestly what you could and could not assert deterministically) before relying on it.
+clock, randomness, or the network, this skill's determinism / equivalence verification does
+**not** directly apply — adapt the verification (record honestly what you could and could
+not assert deterministically) before relying on it. **For a WRITE (v7)** the adaptation is
+now concrete, not just a warning: a write has **no equivalence twin**, so verify it with a
+**DENY-BY-DEFAULT gate whose negatives are measured + a lossless round-trip**, run against a
+**temp fixture** — keeping the read-only equivalence smoke as **regression** (see step 3's
+*gated-write* rule, the §C *gate-negatives* checkbox, and §F).
 
 Do **not** use it for: bringing in a new external source (*ingest* →
 [[skills/ingest-source]]), answering a question from the wiki (*query* →
@@ -157,6 +184,23 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
    grep-clean**: if you need an in-band sentinel, build it with `String.fromCharCode(0xE000)`
    (a Private-Use-Area char) — **never a literal NUL or a raw PUA char in the source**, which
    would trip a verify-grep and is invisible/uneditable.
+   **A GATED WRITE, when the product must mutate the data (v7).** A write has **no equivalence
+   twin**, so do **not** weaken the read-only core — **add an isolated writer** in its own module
+   (e.g. `src/save.js`) that the read-only data layer never imports for writing (the read-only
+   module stays **byte-identical**, so its equivalence smoke survives as **regression**). Make
+   the writer **DENY-BY-DEFAULT** with a gate whose **negatives you will measure**: **G1** a
+   **registration gate** — register the write tool **only** behind an explicit opt-in env (e.g.
+   `ALLOW_WRITE=1`) + the right transport, so read-only is the **default** and the tool is
+   **absent** otherwise; **G2** a **realpath confine** — resolve the caller's id/ref **then
+   `realpathSync`** and assert the real path is inside the data root (rejects `..`, a
+   **symlink-escape**, anything outside); **G3** **server-authoritative** metadata — re-attach the
+   on-disk frontmatter and **discard** any the client supplied (a client cannot forge metadata);
+   **G4** **optimistic concurrency** — require a `baseSha256` that must equal the current file's
+   hash or the save is a **conflict** (never a blind overwrite); **G6** **explicit-pathspec git**
+   (`add -- <rel>`, **never** `add -A`, which could stage a vault / unrelated junk) + an
+   **append-only audit log** (gitignored). Keep the dangerous bits **pure + unit-testable** (the
+   git arg builders, the audit-line formatter, the frontmatter split/compose), and use the clock
+   **only** in the side-effecting writer (the audit `ts`), never in the read-only layer.
 4. **Wrap it in the real interface.** A **stdio newline-delimited JSON-RPC 2.0** server:
    `initialize` / `notifications/initialized` (no reply) / `tools/list` / `tools/call`.
    Report **tool** errors in-band (`isError: true`); **protocol** errors as JSON-RPC
@@ -222,8 +266,22 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
    equivalence survives the wiki growing (including the loop's own activity/sprint
    writes). Also assert **determinism** (two calls/requests identical), **negative
    cases** (unknown tool/method/id → the right error), and the **path-confine** (a
-   traversal id → `isError`/`null`). Run the `verify_command`; the printed `smoke PASS
-   N/N` is the **literal program output**.
+   traversal id → `isError`/`null`).
+   **For a GATED WRITE (v7)**, a write has no equivalence twin, so assert the **gate's
+   NEGATIVES** instead — all against a **TEMP FIXTURE** built with `mkdtempSync` (a page with
+   frontmatter, a page without, a **symlink escaping the fixture**), **never the real data, no
+   live commit**: **G1** OFF (no opt-in env ⇒ the write tool is **absent** from `tools/list`) /
+   ON (present); **G4** a wrong `baseSha256` ⇒ a **conflict** `isError`, the file **unchanged**;
+   **G2** an unknown / traversal / **symlink-escape** ref ⇒ `isError`, the escape target
+   untouched; **G3** a **forged-frontmatter** body ⇒ the on-disk frontmatter re-attached, the
+   forgery gone; a **lossless round-trip** (save the page's own body back ⇒ **byte-identical**,
+   the returned sha a re-hash) + the **concurrency follow-through** (a real edit ⇒ a new sha; the
+   old sha now conflicts). **Unit-test** the dangerous pure parts the live smoke must *not* run —
+   the git arg builders (`add -- <rel>`, **never** `-A`) + the audit-line formatter — and assert
+   the **audit log was appended**; a real `commit:true` is **not** asserted live. Prove
+   **isolation**: snapshot a **real-data sentinel** hash before/after and assert it is unchanged
+   (the write smoke touched only the fixture). Keep every read-only assertion as **regression**.
+   Run the `verify_command`; the printed `smoke PASS N/N` is the **literal program output**.
 6. **Record + register + retro.** Write the 5W1H activity (**human prompt verbatim**,
    actions summarized), add the `build` entry to `index.md`'s Activities timeline + the
    project/spec to the catalog, and write a retro with an **honest** skill verdict
@@ -277,6 +335,18 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       *checked*, not claimed). The renderer's **graceful degradation** (empty / single-segment /
       single-point → no throw, no NaN) is asserted too (this composes with the v4 hand-rolled
       renderer gate — a chart IS one). → else FAIL.
+- [ ] **Gated-write negatives (only when a build WRITES, v7).** A write has no equivalence twin,
+      so the smoke proves a **DENY-BY-DEFAULT gate** against a **TEMP FIXTURE** (`mkdtempSync`,
+      never the real data, no live commit): **G1** OFF (no opt-in env ⇒ the write tool **absent**
+      from `tools/list`) / ON (present); **G4** wrong `baseSha256` ⇒ a **conflict** `isError`,
+      file **unchanged**; **G2** unknown / traversal / **symlink-escape** ref ⇒ `isError`, escape
+      target untouched; **G3** a forged-frontmatter body ⇒ on-disk frontmatter re-attached,
+      forgery gone; a **lossless round-trip** (own body back ⇒ byte-identical, sha a re-hash) +
+      the concurrency follow-through (a real edit ⇒ new sha; old sha now conflicts). The git arg
+      builders (`add -- <rel>`, **never** `-A`) + the audit formatter are **unit-tested** (a real
+      `commit:true` is **not** asserted live); the **audit log** is asserted appended; a
+      **real-data sentinel** hash is unchanged before/after (isolation); every read-only assertion
+      stays as **regression**. → else FAIL.
 - [ ] **Negative cases** fire: unknown method → `-32601`, unknown tool → `isError`,
       malformed input → the right error; and **untrusted input is confined** (a traversal
       id → `isError`/`null`). (With the SDK wrapper the exact codes are the SDK's — verify
@@ -350,10 +420,38 @@ self-containment, in node and over `--http` curl), but whether the host **paints
 sparkline / bars is **user-verified**. A read-only chart can also be **self-referentially live**
 (e.g. a sprint-status donut that flips as the loop's own sprint closes) — that is *correct*
 precisely because the gate is an **equivalence to a live re-count**, never a hard-coded number;
-say so, and never assert a fixed figure. → else FAIL.
+say so, and never assert a fixed figure. **For a GATED WRITE (v7):** the smoke proves the
+**server-side gate** against a **temp fixture** — the write tool is **absent** without the opt-in
+env (G1); with it, a save is path-confined (`realpathSync`, incl. a symlink-escape — G2),
+re-attaches the on-disk frontmatter (G3), rejects a sha conflict (G4), and round-trips losslessly
+— and the **real data is byte-identical after** (a sentinel hash). It does **NOT** assert a real
+**`commit:true`** git write live (that would mutate the repo), so the **git arg builders** (`add
+-- <rel>`, never `-A`) **and** the audit formatter are **unit-tested** instead, and the
+audit-append is asserted on a save. And whether the **host actually renders the editor and saves**
+is **user-verified** (set the opt-in env, rebuild, restart). Say all of this plainly — *proving a
+gate's negatives + a lossless round-trip on a fixture* is not *committing to the real repo* and is
+not *the host editing*. → else FAIL.
 
 ## Changelog
 
+- **v7** (loop #15, the **sixth dogfood** — the eighth build) — running the **gated editor** (the
+  product's **first WRITE**) *through* this skill exposed that it only **flagged** writes in "When
+  to use" ("determinism/equivalence does not directly apply — adapt it") but named **no concrete
+  discipline** for one. A write has **no equivalence twin**, so the adaptation is now explicit: an
+  **isolated writer** (the read-only data layer stays byte-identical, its equivalence smoke kept as
+  **regression**) behind a **DENY-BY-DEFAULT gate whose negatives are measured** — **G1**
+  registration (opt-in env + transport; tool **absent** by default) · **G2** `realpathSync` confine
+  (`..` / symlink-escape / outside) · **G3** server-authoritative frontmatter · **G4** sha256
+  optimistic concurrency · **G6** explicit-pathspec git (`add -- <rel>`, never `-A`) + an
+  append-only audit log — **plus a lossless round-trip**, all run against a **TEMP FIXTURE**
+  (never the real data, no live commit; a real-data sentinel proven unchanged). The parts that
+  **cannot** be asserted deterministically — a real `commit:true`, the host editing — are
+  **unit-tested** (the git arg builders + audit) and **user-verified**, said plainly. Generalized
+  **step 3** (the gated-write rule), **step 4/5**, the **§C** gate-negatives checkbox, and **§F**
+  (the gated-write boundary). The **data layer / spec-first / equivalence-smoke core is unchanged**
+  — the **eighth** consecutive build with it intact; a dogfood-surfaced **fix**, like
+  v2/v3/v4/v5/v6. Generalized from the eighth build,
+  [[activities/2026-07-01-010000-build-gated-editor]].
 - **v6** (loop #14, the **fifth dogfood** — the seventh build) — running the **three inline-SVG
   charts** build *through* this skill exposed two gaps. (1) v5's drift-gate rule was framed for an
   **enumeration** (`list.length == the count`, a 1:1 view) and only **gestured** at aggregates;
@@ -458,4 +556,5 @@ say so, and never assert a fixed figure. → else FAIL.
   [[activities/2026-06-30-235500-build-bundle-client-app]] · loop #12 (third dogfood → v4)
   [[activities/2026-06-30-235900-build-interactive-viewer]] · loop #13 (fourth dogfood → v5)
   [[activities/2026-07-01-001500-build-category-nav]] · loop #14 (fifth dogfood → v6)
-  [[activities/2026-07-01-003000-build-svg-charts]]. Spine: [[index]].
+  [[activities/2026-07-01-003000-build-svg-charts]] · loop #15 (sixth dogfood → v7, the first
+  WRITE / m1 parity) [[activities/2026-07-01-010000-build-gated-editor]]. Spine: [[index]].
