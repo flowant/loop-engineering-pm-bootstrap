@@ -53,7 +53,7 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 - [x] T1 — fetch + archive the source under `raw/` (non-verbatim, labeled).
 - [x] T2 — source-summary page under `sources/`.
 - [x] T3 — new concept page(s) under `concepts/` (the new knowledge).
-- [ ] T4 — cross-source enrichment of existing concept pages.
+- [x] T4 — cross-source enrichment of existing concept pages.
 - [ ] T5 — register in spine (index, log) + 5W1H activity.
 - [ ] T6 — lint + record result.
 - [ ] Retro + **evolve**: mint `ingest-source` skill (verification section) + expose.

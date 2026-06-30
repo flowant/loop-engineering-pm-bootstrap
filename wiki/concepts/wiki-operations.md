@@ -47,7 +47,37 @@ a Loop-Engineering sprint (`MANUAL.md` §2.5): a sprint plans, executes (often a
 ingest/query/lint), records a 5W1H activity, runs a retro, and may evolve a
 skill. The `<op>` logged in `log.md` names which operation a given loop ran.
 
+## Cross-source: the operations as agentic workflows (added loop #2)
+
+_Enriched by the second source, [[sources/building-effective-agents]] — the gist's
+"one source touches several pages" pattern in action._
+
+Read through Anthropic's vocabulary of [[concepts/agentic-systems]], these
+operations map onto named patterns — which is useful because it tells us *which
+parts are predefined paths and which are open-ended*:
+
+- **Ingest** is essentially a **prompt-chaining workflow**: a fixed sequence
+  (read source → write source page → extract/extend concepts → register in spine →
+  lint), with the lint acting as the programmatic **gate** at the end. A
+  predefined path, run the same way each loop — which is exactly why it is a good
+  candidate to harden into a **skill** (see `MANUAL.md` §2.5 evolve).
+- **Lint** is an **evaluator** step: it checks the artifact against criteria
+  (links resolve, no orphans, no stale claims) and reports PASS/FAIL — the
+  evaluator half of an **evaluator–optimizer** loop, where the "optimizer" is the
+  next edit that fixes what lint flags.
+- The **sprint loop as a whole** is the **autonomous-agent loop**: act (run an
+  operation) → observe **ground truth from the environment** (lint output, file
+  state, test results) → decide the next step → stop on the goal (the source's
+  "stopping condition"). The recall-at-plan-time step is what gives the loop its
+  memory between iterations.
+
+The payoff of naming them: a *workflow* (predefined, repeated) is precisely what
+the "twice → skill" rule is built to capture; an *agent loop* (open-ended) is not.
+That distinction is why `ingest` becomes the workspace's first skill.
+
 ## Related
 
-- Source: [[sources/llm-wiki-karpathy]]. Pattern: [[concepts/llm-wiki]].
-  Structure: [[concepts/three-layer-architecture]]. Spine: [[index]] · [[log]].
+- Sources: [[sources/llm-wiki-karpathy]] (origin) ·
+  [[sources/building-effective-agents]] (cross-source, loop #2). Pattern:
+  [[concepts/llm-wiki]]. Structure: [[concepts/three-layer-architecture]].
+  Agentic framing: [[concepts/agentic-systems]]. Spine: [[index]] · [[log]].

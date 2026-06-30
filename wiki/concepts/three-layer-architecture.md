@@ -40,7 +40,34 @@ The schema (`/CLAUDE.md`) explicitly names these as "the three layers" and adds
 the concrete conventions (folder layout, `[[page]]` link syntax, the operating
 loop) that this abstract source leaves open.
 
+## Cross-source: the three layers as the augmented-LLM substrate (added loop #2)
+
+_A lighter, but genuine, enrichment from the second source
+[[sources/building-effective-agents]] — the "one source touches several pages"
+pattern; recorded honestly as the weakest of loop #2's three cross-links._
+
+Anthropic's **augmented LLM** ([[concepts/agentic-systems]]) is an LLM plus
+**retrieval + tools + memory**. Mapped onto these three layers, the substrate of
+that augmented LLM in this workspace is visible:
+
+- **Raw** (immutable sources) + the **wiki** (synthesized, revisable) together are
+  the **retrieval + memory** corpus the model reads.
+- The **schema** is the model's **operating instructions / guardrails** — the
+  layer that says how to behave, distinct from what it knows.
+
+A second, sharper link is the **simplicity-first** principle from the same source:
+"find the simplest solution, add complexity only when needed," and the warning
+that **frameworks add abstraction that obscures the underlying prompts**. The
+schema layer is the embodiment of that principle here — it codifies *minimal
+concrete conventions* (folder names, link syntax, the loop) rather than importing
+a heavyweight framework, and it **co-evolves** only when a convention actually
+changes. The "edited deliberately" mutability in the table above is simplicity-
+first applied to the rulebook itself.
+
 ## Related
 
-- Source: [[sources/llm-wiki-karpathy]]. Pattern: [[concepts/llm-wiki]].
-  Operations over the wiki layer: [[concepts/wiki-operations]]. Spine: [[index]].
+- Sources: [[sources/llm-wiki-karpathy]] (origin) ·
+  [[sources/building-effective-agents]] (cross-source, loop #2). Pattern:
+  [[concepts/llm-wiki]]. Operations over the wiki layer:
+  [[concepts/wiki-operations]]. Agentic framing: [[concepts/agentic-systems]].
+  Spine: [[index]].

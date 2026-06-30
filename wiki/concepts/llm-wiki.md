@@ -44,7 +44,35 @@ stalled such systems, by assigning the upkeep to the model.
 - `MANUAL.md` (Loop Engineering) runs a repeating **sprint** loop on top of this
   wiki so that proficiency — not just knowledge — compounds each loop.
 
+## Cross-source: the wiki as an augmented LLM's _memory_ (added loop #2)
+
+_Enriched by the second source, [[sources/building-effective-agents]] — an
+instance of the gist's "one source touches several pages" pattern._
+
+Anthropic's "Building Effective Agents" names the primitive under every agentic
+system: the **augmented LLM** = a model plus **retrieval**, **tools**, and
+**memory** ([[concepts/agentic-systems]]). The LLM-wiki pattern is precisely an
+implementation of the **memory** augmentation — but a *durable, external,
+human-curated* one rather than a per-conversation scratchpad. Two readings line up
+cleanly:
+
+- Where that source says the model "**determines what information to retain**,"
+  the LLM-wiki answer is: retain it as a **synthesized, interlinked page**, not as
+  raw transcript. The compounding described above *is* memory that improves
+  instead of merely accumulating.
+- Karpathy's framing — human + editor = **IDE**, LLM = **programmer**, wiki =
+  **codebase** — and Anthropic's "augmented LLM" are the same system seen from two
+  sides: the wiki is the long-term memory the augmented LLM reads and writes, and
+  the human curates what enters it.
+
+So the two sources are complementary, not redundant: the first says *what the
+memory should be* (a compounding markdown wiki); the second says *what role that
+memory plays* (one leg of the augmented LLM that all agentic systems stand on).
+
 ## Related
 
-- Source: [[sources/llm-wiki-karpathy]]. Structure: [[concepts/three-layer-architecture]].
-  Maintenance: [[concepts/wiki-operations]]. Spine: [[index]] · [[log]].
+- Sources: [[sources/llm-wiki-karpathy]] (origin) ·
+  [[sources/building-effective-agents]] (cross-source, loop #2). Structure:
+  [[concepts/three-layer-architecture]]. Maintenance:
+  [[concepts/wiki-operations]]. Agentic framing: [[concepts/agentic-systems]].
+  Spine: [[index]] · [[log]].
