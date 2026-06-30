@@ -107,7 +107,8 @@ prior loops + the three skills + the schema (`/CLAUDE.md`) + `MANUAL.md` §2.3/�
       stdio JSON-RPC MCP server); dependency-free; hand-fed JSON-RPC round-trip OK. [build]
 - [x] T5 — `test/smoke.mjs` runs over real JSON-RPC; **smoke PASS 14/14, exit 0**;
       all 5 counts cross-checked vs independent shell re-count. [build: smoke]
-- [ ] Record — 5W1H activity + loop #8 registered in [[index]].
+- [x] Record — 5W1H activity [[activities/2026-06-30-221500-build-status-dashboard]]
+      (human prompt verbatim) + loop #8 registered in [[index]] Activities.
 - [ ] Retro — loop #8 closed; **no build skill** (honest; first build).
 
 ## Task index
@@ -182,6 +183,14 @@ _(filled as tasks complete; newest at the bottom)_
   unknown-tool → `isError` · **negative** unknown-method → `-32601`. No hard-coded count —
   so it will still pass after the record step adds this loop's activity (activities 8→9).
   Task: [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T5-smoke]].
+- Record done — wrote the 5W1H activity
+  [[activities/2026-06-30-221500-build-status-dashboard]] (human prompt **verbatim**,
+  actions summarized, linked to the previous activity + every page touched) and registered
+  loop #8 in [[index]] (Activities). **Re-verified the equivalence claim:** re-ran the
+  smoke **after** adding the activity — `activities` is now **9 == 9** and `sprints` **8 ==
+  8**, **`smoke PASS 14/14`, exit 0**. The count the data layer reports moved with the
+  wiki and the test stayed green — exactly what a hard-coded number could not do. This is
+  the re-run-safety invariant demonstrated, not asserted.
 
 ## Result
 
