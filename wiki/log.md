@@ -267,3 +267,21 @@ shape (new page / extend / answer-and-drop) — and **E.3 forbids hard-coding `g
 The within-loop forward link [[skills/query-synthesize]] now resolves → **0 genuine
 broken links** (re-run, not asserted). The wiki now has **two** skills, one per
 demonstrated operation — the compounding the loop was built to show.
+
+## [2026-06-30] sprint | Loop #5 closed — second query met its goal; second skill minted; FIVE-SPRINT ARC COMPLETE
+
+Capstone retro done. Loop #5 goal met in full: second `query` answered the honesty
+question from the wiki with citations → [[concepts/honesty-as-ground-truth]]
+(bidirectional, 10 inbound, 0 orphan), lint clean; and the §7 twice-rule **fired** →
+second skill [[skills/query-synthesize]] minted with a PASS/FAIL section closing G5–G7.
+**Arc summary (bootstrap → 3 ingests → 2 queries):** 3 sources · 7 concepts · **2
+skills** · 6 activities · 5 sprints — verified by count, not asserted. **Proficiency
+compounded:** the twice-rule produced exactly two skills, one per operation, each on
+its **second** instance (ingest on loop #2, query on loop #5 — identical behaviour, so
+the rule is an invariant, not ad-hoc), and `ingest-source` was dogfooded → fixed
+(v1→v2); the verification discipline ("re-verify = re-run"; "don't hard-code `grep -P`")
+propagated from one skill into the next. **Honest open items:** the two skills duplicate
+the borrowed link-checker (resolved by a future `lint` skill — deferred, twice-rule not
+yet fired for standalone lint); `ingest-source` v2 still has the `grep -P` form (fix on
+next ingest dogfood); `projects/` still `(none yet)` by design. Sprint
+[[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]].
