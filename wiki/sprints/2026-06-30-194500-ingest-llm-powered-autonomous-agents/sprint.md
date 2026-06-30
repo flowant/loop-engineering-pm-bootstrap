@@ -68,7 +68,7 @@ new this loop — the skill itself:
 ## Checkpoint
 
 - [x] Sprint scaffold created (this file + `tasks/`) and sprint-open logged.
-- [ ] T1 — fetch + archive the source under `raw/` (non-verbatim, labeled). [skill step 1]
+- [x] T1 — fetch + archive the source under `raw/` (non-verbatim, labeled). [skill step 1]
 - [ ] T2 — source-summary page under `sources/`. [skill step 2]
 - [ ] T3 — new concept page under `concepts/` (the new knowledge). [skill step 3]
 - [ ] T4 — cross-source enrichment of existing concept pages. [skill step 4]
@@ -92,6 +92,9 @@ _(filled as tasks complete; newest at the bottom)_
 - Plan done — sprint scaffold created, recall captured (loops #1–#2 + the skill),
   sprint-open entry appended to [[log]]. Running the loop **as a dogfood** of
   [[skills/ingest-source]]: each task below maps to a numbered step of the skill.
+- T1 done [skill step 1] — WebFetch'd the canonical URL; archived
+  `raw/llm-powered-autonomous-agents.md` as a labeled NON-VERBATIM summary + URL
+  (verbatim copy not securable, MANUAL §1). Skill check A passed (banner + URL).
 
 ## Result
 
