@@ -9,7 +9,7 @@ import { App } from '@modelcontextprotocol/ext-apps';
 import { dashboardBodyHTML } from '../src/render-html.js';
 import { mountViewer } from './client-runtime.js';
 
-const app = new App({ name: 'm1-dashboard', version: '0.5.0' });
+const app = new App({ name: 'm1-dashboard', version: '0.6.0' });
 
 // The dashboard view needs BOTH the counts (status_dashboard) and the timeline
 // (status_list), so it calls both server tools and assembles the { stats, activities } model.

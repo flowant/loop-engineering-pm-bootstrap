@@ -22,11 +22,11 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
-import { computeStats, listActivities, readActivity, buildModel, getDoc } from './wiki-stats.js';
-import { renderDashboardHTML, renderDocHTML } from './render-html.js';
+import { computeStats, listActivities, readActivity, buildModel, getDoc, listCategory } from './wiki-stats.js';
+import { renderDashboardHTML, renderDocHTML, renderCategoryHTML } from './render-html.js';
 
 const SERVER_NAME = 'm1-mcp-app-dashboard';
-const SERVER_VERSION = '0.5.0';
+const SERVER_VERSION = '0.6.0';
 
 // Wiki root: WIKI_ROOT env override, else ../../../wiki relative to this file
 // (services/m1-mcp-app-dashboard/src/server.js -> repo wiki/).
@@ -128,6 +128,34 @@ function buildMcpServer() {
     },
   );
 
+  // Plain tool (no UI): status_category — list ONE category's items (spec §17.3). A SECOND
+  // view of what status_dashboard counts (listCategory), so count === items.length ===
+  // status_dashboard.<category>. The category VIEW is rendered client-side into the shared
+  // iframe (renderCategoryHTML), so this tool has no _meta.ui. Unknown category -> in-band
+  // isError. Read-only.
+  server.registerTool(
+    'status_category',
+    {
+      title: 'List one wiki category',
+      description:
+        'List one category of the wiki (activities | concepts | sources | skills | sprints) ' +
+        'as items (ref/label/title/order), each openable via status_item. Read-only; a second ' +
+        'view of status_dashboard\'s counts (count === items.length). Unknown category -> isError.',
+      inputSchema: { category: z.string() },
+    },
+    async ({ category }) => {
+      const items = listCategory(WIKI_ROOT, category);
+      if (!items) {
+        return {
+          content: [{ type: 'text', text: `No such category: ${String(category)} (expected one of activities|concepts|sources|skills|sprints).` }],
+          isError: true,
+        };
+      }
+      const out = { category, count: items.length, items };
+      return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out };
+    },
+  );
+
   // App resource: the dashboard UI (spec §13.4) — the BUNDLED ext-apps client App
   // (dist/dashboard.html). Self-contained (one inline module script, inline CSS, no
   // external resource → no CSP allowlist needed). It carries NO baked-in wiki data: the
@@ -163,22 +191,41 @@ async function runStdio() {
   await server.connect(new StdioServerTransport());
 }
 
-// --- mode 2: local HTTP view (`--http [port]`, spec §9/§15.6) ---
-// GET /            -> self-contained HTML dashboard (server-rendered)
-// GET /doc/<ref>   -> self-contained server-rendered HTML of one wiki doc (md-render +
-//                     mermaid-svg over the confined getDoc); unknown/invalid ref -> 404
-// GET /api/status  -> JSON { stats, activities }  (the model the HTML renders from)
-// anything else    -> 404
+// --- mode 2: local HTTP view (`--http [port]`, spec §9/§15.6/§17.6) ---
+// GET /                       -> self-contained HTML dashboard (server-rendered; clickable cards)
+// GET /category/<cat>?sort=   -> self-contained HTML list of one category (status_category's
+//                                items, ordered by ?sort=name|recency, default recency);
+//                                unknown category -> 404
+// GET /doc/<ref>              -> self-contained server-rendered HTML of one wiki doc (md-render +
+//                                mermaid-svg over the confined getDoc); unknown/invalid ref -> 404
+// GET /api/status             -> JSON { stats, activities }  (the model the HTML renders from)
+// anything else               -> 404
 // Every route recomputes from the wiki files per request; the body is a pure function
 // of those files (no clock/random), so two requests return byte-identical output.
 function runHttp(argv) {
   const i = argv.indexOf('--http');
   const port = Number((i >= 0 && argv[i + 1]) || process.env.PORT || 8717);
   const server = http.createServer((req, res) => {
-    const url = (req.url || '/').split('?')[0];
+    const reqUrl = req.url || '/';
+    const url = reqUrl.split('?')[0];
     if (req.method === 'GET' && url === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       res.end(renderDashboardHTML(buildModel(WIKI_ROOT)));
+    } else if (req.method === 'GET' && url.startsWith('/category/')) {
+      // The category is the path segment after /category/ (decoded). listCategory confines
+      // it to the five known categories; anything else -> 404. ?sort= picks the display
+      // order (server-rendered here; the client App re-sorts the held items with no refetch).
+      let category = '';
+      try { category = decodeURIComponent(url.slice('/category/'.length)); } catch { category = ''; }
+      const items = listCategory(WIKI_ROOT, category);
+      if (!items) {
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end('Not found\n');
+        return;
+      }
+      const sort = new URLSearchParams(reqUrl.split('?')[1] || '').get('sort') || 'recency';
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(renderCategoryHTML({ category, sort, count: items.length, items }));
     } else if (req.method === 'GET' && url.startsWith('/doc/')) {
       // The ref is the URL path after /doc/ (decoded; slashes kept). getDoc confines it;
       // a missing/invalid ref -> 404. Self-contained by RESOURCE REFERENCE (the rendered

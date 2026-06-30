@@ -64,3 +64,28 @@ asset (`wiki/skills`, `wiki/concepts`) until **two or more** projects use it.
   ([[projects/m1-mcp-app-dashboard/spec]] §7–§10), smoke over real JSON-RPC **+ a `curl`**
   of the view: **smoke PASS 36/36**. See
   [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-223000-build-dashboard-views/sprint]].
+- **ext-apps App (loop #10) — done.** Made the dashboard a real **ext-apps MCP App** (rebuilt
+  on `@modelcontextprotocol/sdk` + `…/ext-apps`): `status_dashboard`/`status_list` became App
+  tools with `_meta.ui.resourceUri`, served via two `ui://` resources (mcp-app MIME). Spec §11–§12,
+  **smoke PASS 52/52**, **dogfood → build-mcp-tool v2**. See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-234500-build-ext-apps-app/sprint]].
+- **Bundled client App (loop #11) — done.** The `ui://` resources became **bundled ext-apps
+  CLIENT Apps** (`vite-plugin-singlefile` → one self-contained `dist/<app>.html`; data fetched
+  live through the App session), with a shared pure `render-html.js`. Spec §13–§14,
+  **smoke PASS 65/65**, **dogfood → v3**. See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-235500-bundle-client-app/sprint]].
+- **Interactive multi-color viewer (loop #12) — done.** Per-op color chips + card tones +
+  **drill-down** (click a row/link/`[[ref]]` → `status_item` → render in a single sandboxed
+  iframe with a home↔item back-stack), two **hand-rolled** pure renderers (`md-render`,
+  `mermaid-svg`), `getDoc`/`resolveDoc` + a `--http /doc/<ref>` route. Spec §15–§16,
+  **smoke PASS 107/107**, **dogfood → v4**. See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-235900-build-interactive-viewer/sprint]].
+- **Card → category navigation + sort/refresh (loop #13) — done.** The five count **cards
+  became clickable**: a card drills into a **category list** (`status_category`, the **fourth**
+  tool) of that category's items (back-stack generalized to **home↔category↔doc**), each item
+  clickable through to its doc; the lists gain **sort** (by name / by recency, pure
+  `sortCategoryItems`) and **refresh** (re-pull). New pure `listCategory` (existing functions
+  unchanged) + a `--http /category/<cat>?sort=` route. The honest new gate: `listCategory` is a
+  second view of what `computeStats` counts, so `count == list length == a shell re-count`. Spec
+  §17–§18. Still **READ-ONLY**, CSP-safe, hand-rolled. See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-07-01-001500-build-category-nav/sprint]].

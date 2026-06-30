@@ -218,26 +218,37 @@ function timelineHtml(activities) {
 
 // --- inner-body builders (spec §13.2/§15.5): the markup the CLIENT App injects ---
 
-// The dashboard body: header + the five (toned) counts + the (multi-color) activity timeline.
+// A REFRESH affordance for the home view (spec §17.5) — re-pulls the live model. Both a
+// `data-refresh` hook (client App) and a plain `href="/"` (so the `--http` page reloads with
+// no script). Relative href -> self-contained.
+function homeToolbar() {
+  return `<div class="toolbar">
+    <span class="grow"></span>
+    <a class="ctl" data-refresh="1" href="/">&#8635; Refresh</a>
+  </div>`;
+}
+
+// The dashboard body: header + a refresh toolbar + the five (toned, CLICKABLE) counts + the
+// (multi-color) activity timeline.
 export function dashboardBodyHTML(model) {
   const stats = (model && model.stats) || {};
   const activities = (model && model.activities) || [];
   return `${headerHtml(
     'm1 — LLM Wiki Dashboard',
-    'A deterministic, read-only view of this wiki — the counts and the activity timeline. Click a row to open it. No network, no clock.',
+    'A deterministic, read-only view of this wiki. Click a card to list that category, or a timeline row to open it. No network, no clock.',
   )}
-<main>${cardsHtml(stats)}${timelineHtml(activities)}
+<main>${homeToolbar()}${cardsHtml(stats)}${timelineHtml(activities)}
 </main>`;
 }
 
-// The activity-timeline body: header + just the §7 list (also multi-color + clickable).
+// The activity-timeline body: header + a refresh toolbar + just the §7 list (multi-color + clickable).
 export function listBodyHTML(model) {
   const activities = (model && model.activities) || [];
   return `${headerHtml(
     'm1 — Activity Timeline',
     'The wiki activity timeline — a deterministic, read-only view rendered from the live wiki. Click a row to open it. No network, no clock.',
   )}
-<main>${timelineHtml(activities)}
+<main>${homeToolbar()}${timelineHtml(activities)}
 </main>`;
 }
 
