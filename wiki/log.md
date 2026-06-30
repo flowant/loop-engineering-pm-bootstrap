@@ -67,3 +67,15 @@ enriched** the three existing concepts ([[concepts/llm-wiki]],
 [[concepts/wiki-operations]], [[concepts/three-layer-architecture]]) so one source
 touched several pages. Registered all in [[index]]. Detailed 5W1H:
 [[activities/2026-06-30-193059-ingest-building-effective-agents]].
+
+## [2026-06-30] lint | Post-ingest health-check (loop #2) — clean (1 forward link pending evolve)
+
+Four checks. **Broken links:** of 26 distinct `[[...]]` targets, 23 resolve; 2 are
+illustrative backtick syntax (`` `[[...]]` ``, `` `[[page]]` ``) — the known
+loop-#1 false-positive class, not real links; 1 (`[[skills/ingest-source]]`, 4
+refs) is a deliberate within-loop **forward reference** to the page the evolve
+step creates next (cf. T2 planting `[[concepts/agentic-systems]]` before T3).
+**Orphans:** 0 — new pages have 14–15 inbound links each. **Stale placeholders:**
+only Projects `(none yet)` remains (correct — no project yet); Skills flipped from
+`(none yet)` to the minted skill. **English-only:** clean (no Hangul). No fixes;
+the one pending link is re-verified to resolve in the evolve commit.

@@ -55,7 +55,7 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 - [x] T3 — new concept page(s) under `concepts/` (the new knowledge).
 - [x] T4 — cross-source enrichment of existing concept pages.
 - [x] T5 — register in spine (index, log) + 5W1H activity.
-- [ ] T6 — lint + record result.
+- [x] T6 — lint + record result.
 - [ ] Retro + **evolve**: mint `ingest-source` skill (verification section) + expose.
 
 ## Task index
@@ -80,6 +80,9 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 - T5 done — spine updated (index Activities/Skills/Concepts/Sources/Sprints; log
   sprint+ingest entries); 5W1H activity written. Lint + skill entries deferred to
   T6 / evolve so the log never claims an unrun check.
+- T6 done — lint CLEAN: 23/26 distinct targets resolve, 2 illustrative
+  false-positives, 1 forward link (`skills/ingest-source`) pending evolve; 0
+  orphans; only legit Projects `(none yet)` left; 0 Hangul. No fixes.
 
 ## Result
 
