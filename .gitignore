@@ -1,0 +1,13 @@
+# Build / dependency artifacts (code products live under services/<project-id>/)
+node_modules/
+dist/
+build/
+*.log
+*.tsbuildinfo
+
+# Editor / OS / vault — keep any Obsidian vault and local editor state out
+.obsidian/
+.DS_Store
+.vscode/
+.idea/
+*.swp

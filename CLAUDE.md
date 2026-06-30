@@ -27,12 +27,14 @@ decisions on top of them.
 <repo-root>/
 ├── CLAUDE.md      # this schema
 ├── MANUAL.md      # the Loop Engineering methodology (read-only reference)
+├── .gitignore     # ignore build/editor/OS artifacts and any .obsidian/ vault
 ├── raw/           # immutable external sources
+├── services/<id>/ # CODE products — one folder per project-id, OUTSIDE the wiki (lazy — see §9)
 └── wiki/          # LLM wiki tree (LLM-owned)
     ├── index.md   # spine: content catalog + chronological timeline (its Activities section)
     ├── activities/        # single chronological timeline (common + project) — one 5W1H file per loop
     ├── skills/            # common, project-agnostic skills  (symlink target)
-    ├── projects/<id>/     # per-project isolated namespace
+    ├── projects/<id>/     # per-project isolated namespace (WIKI artifacts only — README, spec, sprints)
     ├── concepts/          # common concepts        (lazy — create when needed)
     ├── sources/           # organized external material (lazy)
     └── sprints/           # common sprints         (lazy)
@@ -41,7 +43,8 @@ decisions on top of them.
 **Bootstrap-mandatory folders** (must exist from setup): the spine (`index.md`),
 the chronological timeline `activities/`, `skills/`, `projects/`, and `raw/`.
 **Lazy folders** (create only when first needed, do not pre-create):
-`concepts/`, `sources/`, `sprints/`, and any deeper category folders.
+`concepts/`, `sources/`, `sprints/`, **`services/`** (the code-product root —
+created when the first product is built, see §9), and any deeper category folders.
 
 > **Note (loop #7):** the spine is **single-file** (`index.md`). The former
 > `wiki/log.md` — a terse append-only log that duplicated the `activities/`
@@ -67,8 +70,9 @@ the chronological timeline `activities/`, `skills/`, `projects/`, and `raw/`.
   and related pages. This is the wiki's **single chronological timeline** — both
   the time-ordered record *and* the detailed 5W1H record (there is no separate
   terse log). Each activity records exactly one operation **`<op>`** ∈ {`bootstrap`,
-  `ingest`, `query`, `lint`, `refactor`, `sprint`, `skill`, …} (extend in this
-  schema, not silently); the op is named in the activity and in its `index.md`
+  `ingest`, `query`, `lint`, `refactor`, `build`, `sprint`, `skill`, …} (extend in
+  this schema, not silently — `build` was added in loop #8, the first code product;
+  see §9); the op is named in the activity and in its `index.md`
   entry. When recording a conversation, keep the **human's prompts verbatim** and
   **summarize the LLM's responses briefly** (accumulated human prompts are a signal
   of the human's taste).
@@ -179,3 +183,42 @@ results, recorded as-is. Mark estimates as estimates.
 Bootstrap (setup steps 1–3) is a **one-time pre-loop** the agent completes on
 its own. The **first loop (step 4) requires a user goal** — after setup, stop
 and ask for it. Do not start a sprint before there is a goal.
+
+## 9. Code products & the code-vs-wiki separation (the `build` op)
+
+The methodology was built to maintain a **wiki**; loop #8 added the first loop
+that produces a **software product**. This section codifies how code and wiki
+coexist. (`MANUAL.md` names neither `services/` nor a `build` op — a recorded
+**manual↔schema divergence**, like the §3 single-spine one; the schema is the
+legitimate home for a repo decision.)
+
+- **Code lives OUTSIDE the wiki.** A project's code goes at repo-root
+  `services/<project-id>/` — **never** under `wiki/`. The wiki is the workspace's
+  *memory*; code is a *product* built from it. Keeping them in separate trees means
+  the wiki's link-checker, lint, and timeline never trip over source files, and the
+  code has a normal project layout (`package.json`, `src/`, `test/`, build output).
+- **The wiki namespace holds only wiki artifacts.** `wiki/projects/<project-id>/`
+  (schema §5) holds the project's **README, `spec.md`, sprints, and any project-only
+  skills/concepts/sources** — prose and contracts, not implementation. The two
+  trees share the **same `<project-id>`** so a reader pairs them by name.
+- **Project-creation trigger.** Create a project — both `wiki/projects/<project-id>/`
+  (namespace) and, when code is first built, `services/<project-id>/` — when a
+  concrete, **named product goal** arrives (§5 / MANUAL §2.3). `<project-id>` is
+  kebab-case, user-specified or derived from the goal. Isolation still holds (§5):
+  no cross-project imports, in either tree.
+- **`build` op discipline (two non-negotiables).**
+  1. **Spec-first.** Before building (or extending) in a build loop, write/extend
+     the project's `wiki/projects/<project-id>/spec.md` — a **data/tool contract +
+     a `verify_command`** — *then* build to it. The spec is committed **before** the
+     code it governs (provable from `git log`).
+  2. **Deterministic smoke verification.** Every build loop ends with a **smoke
+     test exercised over the real interface** (e.g. JSON-RPC over stdio, or `node`),
+     asserting and **reporting an honest PASS count** (`smoke PASS N/N` — never a
+     fabricated number). Where the product is a read-only data layer over the wiki,
+     its output is **pure computation over the wiki files — no LLM, no clock, no
+     random** — so the smoke can assert **tool-output == an independent re-count**
+     (equivalence), which stays correct as the wiki grows rather than hard-coding a
+     number that rots.
+- **`.gitignore`.** A repo-root `.gitignore` keeps build/dependency artifacts
+  (`node_modules/`, `dist/`, `build/`), editor/OS files, and any `.obsidian/` vault
+  out of version control.

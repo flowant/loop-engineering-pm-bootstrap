@@ -96,10 +96,10 @@ prior loops + the three skills + the schema (`/CLAUDE.md`) + `MANUAL.md` §2.3/�
 
 ## Checkpoint
 
-- [ ] Plan — project sprint scaffold created (this file + 5 task files). First
-      per-project sprint folder.
-- [ ] T1 — `/CLAUDE.md` codifies code-vs-wiki separation + `build` op + project
-      trigger; repo-root `.gitignore` added.
+- [x] Plan — project sprint scaffold created (this file + 5 task files). First
+      per-project sprint folder. [4672e96]
+- [x] T1 — `/CLAUDE.md` codifies code-vs-wiki separation (new **§9**) + `build` op
+      (in §3 `<op>` set) + project trigger; repo-root `.gitignore` added. [schema]
 - [ ] T2 — `wiki/projects/m1-mcp-app-dashboard/` created (README + 4 subfolders);
       registered in [[index]] Projects.
 - [ ] T3 — `spec.md` written (data contract + `verify_command`) **before** any code.
@@ -129,6 +129,17 @@ _(filled as tasks complete; newest at the bottom)_
   (determinism = output is a pure function of the wiki files, verified by
   count==recount **equivalence**, not hard-coded numbers) and pre-commits to the honest
   skill verdict (first build → no skill).
+- T1 done [schema] — `/CLAUDE.md`: §2 layout now shows `services/<id>/` (code, outside
+  the wiki) and `.gitignore`; `services/` added to the **lazy** list; §3 `<op>` set
+  extended with **`build`**; new **§9 "Code products & the code-vs-wiki separation"**
+  codifies (a) code lives at `services/<project-id>/`, never under `wiki/`; (b) the wiki
+  namespace holds only wiki artifacts; (c) the project-creation trigger; (d) the `build`
+  op's two non-negotiables — **spec-first** (spec committed before code) and
+  **deterministic smoke** (`smoke PASS N/N`, tool-output == independent re-count). Added
+  repo-root `/.gitignore` (`node_modules/`, `dist/`, `build/`, `.obsidian/`, `.DS_Store`,
+  editor dirs). `MANUAL.md`/`raw/` untouched (the manual names neither `services/` nor
+  `build` — recorded divergence). Task:
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T1-schema-and-gitignore]].
 
 ## Result
 
