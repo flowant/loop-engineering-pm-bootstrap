@@ -39,7 +39,7 @@ lint**. End with an honest retro on skill genesis.
 - [x] T2 — concept page(s) under `concepts/`.
 - [x] T3 — register in spine (index, log) + 5W1H activity.
 - [x] T4 — pre-emptive lint + record result.
-- [ ] Retro + evolve (skill genesis judged honestly).
+- [x] Retro + evolve (skill genesis judged honestly).
 
 ## Task index
 
@@ -60,8 +60,44 @@ lint**. End with an honest retro on skill genesis.
 
 ## Result
 
-- _(filled at sprint end — see Retro below.)_
+**Goal met.** The lone raw source was ingested into the wiki:
+[[sources/llm-wiki-karpathy]] + three concepts ([[concepts/llm-wiki]],
+[[concepts/three-layer-architecture]], [[concepts/wiki-operations]]),
+registered in [[index]]/[[log]], recorded in the 5W1H activity
+[[activities/2026-06-30-192056-ingest-llm-wiki-gist]], and lint-checked clean.
+The lazy folders `sources/` and `concepts/` now exist (first use). **No skill
+minted** — honest, see Evolve.
 
 ## Retro
 
-- _(filled at sprint end.)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+- **Goal:** met in full — every clause of the prompt (source page · concept
+  page(s) · spine registration · pre-emptive lint · honest skill judgement) is
+  satisfied.
+- **Deliverables checked:** 4 derived pages exist and resolve; lint 13/13 links
+  OK, 0 orphans, 0 stale placeholders, 0 Hangul. Re-run safety held (each task
+  an idempotent file write; checkpoint tracked).
+- **What worked:** creating the sprint first and committing per task kept the
+  history a clean narration. Deferring the `lint` log entry until T4 actually
+  ran avoided claiming an unran check.
+- **What didn't / honest caveats:** (a) the naive link-grep flags illustrative
+  `` `[[page]]` `` backtick syntax as "broken" — a known false-positive class,
+  not worth tooling for one source. (b) Fan-out was 4 pages, far below the
+  source's "~10–15"; correct for a nascent wiki, recorded rather than inflated.
+- **Lessons → knowledge pages:** none warranted. The synthesis this loop
+  produced *is* the three concept pages; there is no cross-source meta-lesson to
+  file as a separate page yet. Recorded as a deliberate no-op.
+
+**Evolve (skill genesis) — HONEST: no skill this round.**
+- The schema §7 / MANUAL §2.5 rule mints a skill only after **the same kind of
+  work is done twice or more without one**. This is the **first** ingest, so the
+  rule has **not** triggered. Creating a skill now would be premature.
+- Tracked candidate: the ingest procedure exercised here (source page → concept
+  pages → spine registration → pre-emptive lint) is the natural seed for an
+  `ingest` skill. **Decision: defer** — mint it on the *second* ingest, when the
+  recurring shape is real and a verification section can be written from two
+  concrete runs rather than one.
+
+**Next loop's recall** will pull this sprint's activity + retro, so loop #2 (if
+another ingest) starts already knowing the procedure — and should then evolve
+the skill.
