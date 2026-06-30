@@ -53,6 +53,7 @@ asset (`wiki/skills`, `wiki/concepts`) until **two or more** projects use it.
 
 ## Status
 
-- **m1 (loop #8):** `status_dashboard` tool — counts of activities · concepts ·
-  sources · skills · sprints, over real JSON-RPC, smoke-verified. _(in progress this
-  loop)_
+- **m1 (loop #8) — done.** `status_dashboard` tool — counts of activities · concepts ·
+  sources · skills · sprints, over real JSON-RPC, **smoke PASS 14/14**. Built spec-first;
+  deterministic read-only data layer (no LLM). See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/sprint]].

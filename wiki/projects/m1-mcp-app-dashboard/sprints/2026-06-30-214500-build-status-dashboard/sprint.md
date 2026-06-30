@@ -109,7 +109,8 @@ prior loops + the three skills + the schema (`/CLAUDE.md`) + `MANUAL.md` §2.3/�
       all 5 counts cross-checked vs independent shell re-count. [build: smoke]
 - [x] Record — 5W1H activity [[activities/2026-06-30-221500-build-status-dashboard]]
       (human prompt verbatim) + loop #8 registered in [[index]] Activities.
-- [ ] Retro — loop #8 closed; **no build skill** (honest; first build).
+- [x] Retro — loop #8 closed; Result + Retro written; **no build skill** (honest; first
+      build, twice-rule not fired). Headline gap **G-build-op-family** closed in schema §9.
 
 ## Task index
 
@@ -194,8 +195,130 @@ _(filled as tasks complete; newest at the bottom)_
 
 ## Result
 
-_(filled at close)_
+**Goal met, in full — schema + project + spec-first build + deterministic smoke +
+record + retro.** The workspace now **builds software products without polluting its
+memory**: (1) `/CLAUDE.md` gained **§9** (code lives at `services/<project-id>/`,
+**outside** the wiki; the wiki namespace holds only artifacts; project-creation
+trigger; the `build` op's two non-negotiables — spec-first + deterministic smoke),
+the `<op>` set gained `build`, and a repo-root `/.gitignore` was added; (2) the first
+per-project namespace `wiki/projects/m1-mcp-app-dashboard/` exists (README + `spec.md`
++ `{skills,concepts,sources,sprints}/`) and is registered in [[index]]; (3)
+[[projects/m1-mcp-app-dashboard/spec]] was written and committed **before** any code
+(spec-first, provable from `git log`); (4) the server was built under
+`services/m1-mcp-app-dashboard/` — a **dependency-free** stdio JSON-RPC MCP server
+(`src/server.js`) over a **pure read-only** data layer (`src/wiki-stats.js`); (5) the
+smoke test over **real JSON-RPC** reported **`smoke PASS 14/14`, exit 0**, each of the
+five counts cross-checked against an **independent shell re-count**. Final inventory:
+**3 sources · 7 concepts · 3 skills · 9 activities · 8 sprints (7 common + 1 project) ·
+1 project · 1 code product** (`services/`, outside the wiki). **0 genuine** dangling
+wiki-links in the loop's pages (103 links checked; the two flagged tokens are the
+documented `[[log]]`/`[[page]]` false-positive class from loop #7). **No build skill** —
+honest (first build).
 
 ## Retro
 
-_(filled at close)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+
+- **Goal:** every clause satisfied (see Result). Schema §9 + `build` op + `.gitignore` ·
+  project namespace created and registered · `spec.md` committed before code · server
+  built outside the wiki · smoke over real JSON-RPC at `14/14` · 5W1H activity (human
+  prompt verbatim) recorded · spine updated · honest retro.
+- **Deliverables checked (by count, not asserted):** **1** project (two trees, same
+  `<project-id>`); **1** schema section added (§9) + `<op>` + `/.gitignore`; **4** wiki
+  artifacts (README, spec, sprint, 5 task files); **5** code files (`package.json`,
+  `wiki-stats.js`, `server.js`, `smoke.mjs`, code README); **1** activity; [[index]]
+  (Projects + Activities). Smoke: **14/14** real PASS, exit 0, re-verified green after
+  the record step moved `activities` 8→9. Re-run safety held (idempotent writes; the
+  smoke is read-only and repeatable; the equivalence assertion survived the wiki
+  growing within the loop).
+
+**What worked (loop #8):**
+1. **Spec-first turned the build into a checklist, and the order is provable.** Writing
+   the data contract + `verify_command` *before* the code (committed one commit earlier)
+   meant T4/T5 were executing a fixed target, not inventing one — and `git log` shows the
+   spec commit (`d97f46a`) precedes the code commit (`4100718`), so "spec-first" is a
+   fact, not a claim.
+2. **Determinism + equivalence is the honest verification shape for a data product.** The
+   data layer has **no clock, no random, no LLM** (enforced in code), so its output is a
+   pure function of the wiki files; the smoke then asserts that output **== an independent
+   re-count computed a different way** (shell `find`/`ls|grep|wc`), never a hard-coded
+   number. The payoff was demonstrated, not argued: the **record step added this loop's
+   own activity** (8→9) and the smoke **stayed green** (`9 == 9`) — a hard-coded `8` would
+   have failed on the loop's own bookkeeping.
+3. **The code-vs-wiki separation kept both trees clean.** Code under `services/` (normal
+   `package.json`/`src`/`test` layout) and artifacts under `wiki/projects/` (prose +
+   contract) means the wiki's link-checker never trips over source files and the build has
+   a normal home. Pairing by `<project-id>` keeps them associated without entangling them.
+4. **A real protocol test, not a unit shortcut.** The smoke **spawns the actual server**
+   and round-trips newline-delimited JSON-RPC over stdio (initialize/list/call + both
+   error paths), so it exercises the framing and dispatch a `computeStats()` unit call
+   would have skipped.
+
+**What didn't / honest caveats (loop #8):**
+1. **"Minimal" is doing real work in this verdict.** The server hand-rolls JSON-RPC and
+   implements only the three methods the one tool needs — no MCP SDK, no `resources`, no
+   `prompts`, no streaming. That is deliberate (m1 = smallest honest slice, dependency-
+   free, no network) but it means the server is **not** a full MCP implementation; it is
+   exactly enough to satisfy the spec, and the spec says so.
+2. **The smoke's "independence" is strong but not total.** Ground truth is computed a
+   different way (shell vs `node:fs`), which catches a logic bug in `wiki-stats.js`. But
+   both sides read the **same filesystem**, so a wrong *rule we both agreed on* (e.g. if
+   the spec itself mis-defined "skill") would pass. The defense is that the rule is
+   pinned in `spec.md` in prose precise enough to check by hand — the human reviewer is
+   the backstop the test cannot be.
+3. **Honest boundary of what was verified.** This loop verifies the **server** end-to-end
+   over real JSON-RPC. It does **not** verify the dashboard inside a host MCP client
+   (Claude Desktop etc.) — there is no UI in m1; `status_dashboard` returns data, not a
+   view. Wiring into a host and any rendering are out of scope for this loop and not
+   claimed.
+4. **Carry-overs, unchanged (honest):** [[skills/ingest-source]]'s D.4 still uses
+   `grep -rlP` (standing item for the next *ingest* dogfood — untouched here, this is a
+   build); **G-cross-skill-dedup** (the link-checker living in 3 skill copies) is neither
+   widened nor closed; the project's `{skills,concepts,sources}/` are intentionally empty
+   (`.gitkeep`) — nothing reusable has appeared yet, let alone twice.
+
+**Gap accounting (honest — the point of this validation run).**
+- **G-build-op-family (headline, NEW) — manual gap, closed in the schema.** `MANUAL.md`
+  knows only the **wiki**: §2.1's tree has no `services/`, §2.5's operations are
+  wiki-maintenance only, and the op set it names (ingest/query/lint) has no `build`
+  (refactor and build are both schema extensions). So the manual gives **no** rule for
+  (a) **where code lives** relative to the wiki, (b) **what a `build` op is**, or (c)
+  **how a code product is verified** (its only verification notion, `lint`, is wiki
+  health — useless for a server). This loop supplied all three **in `/CLAUDE.md` §9**
+  (the legitimate home for a repo decision the read-only manual cannot carry): code at
+  `services/<project-id>/` outside the wiki; `build` in the `<op>` set; spec-first +
+  deterministic smoke as the verification gate. The manual still lacks them — recorded as
+  the headline manual gap for the validation summary.
+- **G-project-trigger — confirms the under-specification, now for project creation.**
+  MANUAL §2.3 says a project is created "when a goal arrives" but never crisply
+  distinguishes *project* work from *common* work, nor names the `services/`↔namespace
+  pairing. Here the operator named the project, so the trigger was unambiguous in
+  practice; the schema §9 now states the trigger and the two-tree pairing. As with every
+  prior op, **the manual delegates the operation's specifics to the loop/schema that runs
+  it** — the same gap family seen for ingest/query/lint/refactor, now for build.
+- **G-verification-gate-duality — NEW, structural.** The workspace now has **two** kinds
+  of verification gate with different shapes: `lint` (whole-wiki health, the existing
+  skill) and the **build smoke** (a product's real interface, asserted by equivalence).
+  They are not interchangeable and the manual anticipates neither for code. Named here so
+  a future loop can decide whether the build smoke deserves its own skill (see Evolve).
+
+**Evolve (skill) — NO new skill (honest; first build, twice-rule not fired).** This is
+the **first** build operation, so the §7 "same kind of work **twice** → make a skill"
+trigger **cannot** have fired — exact symmetry with loop #1 (first ingest → no skill,
+minted on the 2nd) and loop #4 (first query → no skill, minted on the 2nd). There is a
+clear *candidate* — a `build-mcp-tool` skill capturing spec-first + the stdio JSON-RPC
+scaffold + the equivalence-smoke pattern — but minting it now would be dishonest: a
+skill generalizes from **repetition**, and there has been exactly one build. It is
+deferred to the **second** build loop, where the twice-rule will legitimately fire. What
+this loop did instead is what a first instance should: build the artifact carefully and
+**record the pattern in the spec + this retro** so the second build has something to
+generalize from. **Zero skills minted, zero fixed** — and that is the truthful state.
+
+**Close.** Loop #8 is the methodology's first step beyond maintaining its own memory: it
+**built a product**. The honest signature — a contract written and committed before the
+code, a determinism guarantee enforced in code and proven by an equivalence smoke that
+survived the loop's own bookkeeping (`activities` 8→9, still `14/14`), code cleanly
+separated from the wiki, and a build skill **deferred** because one build is not yet a
+pattern. The workspace now holds **3 sources · 7 concepts · 3 skills · 9 activities · 8
+sprints · 1 project · 1 code product**, **0 genuine** lint issues in the loop's pages,
+and a schema that — for the first time — knows what code is and where it lives.
