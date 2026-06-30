@@ -285,3 +285,19 @@ the borrowed link-checker (resolved by a future `lint` skill — deferred, twice
 yet fired for standalone lint); `ingest-source` v2 still has the `grep -P` form (fix on
 next ingest dogfood); `projects/` still `(none yet)` by design. Sprint
 [[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]].
+
+## [2026-06-30] sprint | Loop #6 opened — the FIRST standalone lint + mint the `lint` skill
+
+Sixth operating loop, and the **first time `lint` runs as a standalone, first-class
+operation** (loops #1–#5 ran it only as an embedded final sub-step — the five prior
+`lint` entries above). Common sprint
+[[sprints/2026-06-30-203000-lint-whole-wiki/sprint]] created; goal = (1) run a
+**whole-wiki** multi-dimension health check (broken links · orphans ·
+**spine-registration completeness** · stale placeholders · **format/vocabulary
+consistency** · English-only) and report what it finds; (2) **evolve** — mint the
+third skill [[skills/lint]] with a PASS/FAIL verification section, via the
+**operator-instructed** skill-creation path (the §7 twice-rule has **not** fired for
+standalone lint — this is the first — so the skill is honestly attributed to the
+operator's direct request, not the rule), and record **both** creation paths in the
+schema; (3) **dogfood** the new skill once + a retro closing loop #6. This completes
+the three-operation triangle ingest · query · **lint**.

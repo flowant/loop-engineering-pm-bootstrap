@@ -1,0 +1,126 @@
+# Sprint — First standalone whole-wiki lint + mint the `lint` skill (loop #6)
+
+_Common sprint · `sprints/2026-06-30-203000-lint-whole-wiki/`. Sixth operating
+loop. Op kind: **lint** — and the **first time lint runs as a standalone,
+first-class operation**. In loops #1–#5 lint appeared only as a quick,
+pre-emptive **final sub-step** of an ingest or a query (the `log` shows five
+`lint` entries, all embedded). This loop runs lint on its own, over the **whole
+wiki**, as a deterministic multi-dimension health check — completing the
+three-operation triangle (ingest · query · **lint**) the gist names._
+
+## Goal
+
+Three deliverables.
+
+**1) Run the FIRST standalone whole-wiki lint.** A deterministic, multi-dimension
+health check over **all** of `wiki/` (not just one loop's new pages, as the
+embedded sub-step did): broken/dangling wiki-links · orphan pages ·
+**spine-registration completeness** · stale placeholders · **vocabulary/format
+consistency** · English-only. Produce a **short report** of what it found — and
+if it found nothing, say so honestly (a clean wiki is a valid result, not a
+failure to find bugs).
+
+**2) Evolve — mint the third skill, `lint` — via the OPERATOR-INSTRUCTED path.**
+This is the deliberate, **honest** crux of the loop. The schema §7 autonomous
+trigger is "same kind of work **twice or more** without a skill → make one." That
+trigger has **NOT** fired for standalone lint: this is the **first** standalone
+lint (the five prior `lint` log entries were embedded sub-steps, not the
+standalone operation). So under the autonomous rule alone, **no** lint skill
+would be minted this loop. Instead the skill is created by the **other path**:
+the **operator asked for it directly**. Both paths are legitimate; this loop
+**records both in the schema (§6/§7) and the retro**, and is explicit that this
+skill comes from the operator path, not the twice-rule. Independent justification
+that the skill is real and not premature: lint is **plainly a reusable
+procedure** (it has run, in subset form, in every one of the five prior loops),
+and loop #5's capstone retro already flagged that the two existing skills
+**duplicate the same borrowed link-checker** — a `lint` skill is the canonical
+home for it. The skill needs the required **PASS/FAIL verification section** and
+must be exposed under `wiki/skills/`.
+
+**3) Dogfood the new skill + retro.** Run the `lint` skill **once** by its own
+codified commands to confirm it actually runs (the same dogfood discipline that,
+in loop #3, caught a real bug in `ingest-source`'s checker). Then a retro: close
+loop #6 honestly, record the gaps the standalone-lint operation exposes, and
+state the de-duplication decision (do the two existing skills get refactored now,
+or is that deferred as churn?) as a deliberate, honest call.
+
+## Context (recall)
+
+Recall scanned the spine ([[index]], [[log]]) + all five prior loops + the two
+existing skills, whose embedded lint sub-steps this standalone lint generalizes:
+
+- **The arc so far:** bootstrap → loop #1 ingest, loop #2 ingest + first skill
+  [[skills/ingest-source]], loop #3 ingest + dogfood→skill v2, loop #4 first query
+  → [[concepts/workspace-as-agent]], loop #5 second query → mint
+  [[skills/query-synthesize]] (capstone). The wiki holds **3 sources, 7 concepts,
+  2 skills, 6 activities, 5 sprints** — a corpus large enough that a *whole-wiki*
+  health check is now a meaningful, distinct operation.
+- **Loop #5's capstone retro explicitly queued this loop.** Its "what didn't"
+  note: _"The two skills now embed the **same** borrowed link-checker … The clean
+  resolution is a **third skill for the `lint` operation**, but **lint has never
+  run as a standalone operation twice**, so the twice-rule has **not** fired for
+  it. So: **no lint skill this loop** — recorded as a tracked deferral."_ This
+  loop mints that skill — but, honestly, **not** by the twice-rule (still not
+  fired); by the **operator-instructed path** the user invoked.
+- **Lint has run five times already, always embedded.** [[skills/ingest-source]]
+  §D and [[skills/query-synthesize]] §E each end with a lint, and both embed the
+  **same** v2 broken-link checker (`<t>.md` · `<t>/SKILL.md` · `<t>/README.md`
+  resolution) + a Hangul scan. The standalone lint **owns and extends** that
+  check: it adds two dimensions the embedded sub-step never ran — **whole-wiki
+  spine-registration completeness** (every file on disk is catalogued in
+  [[index]]) and **format/vocabulary consistency** (every [[log]] header matches
+  the schema grammar `## [YYYY-MM-DD] <op> | <title>` with an op from the allowed
+  set; every activity filename matches `YYYY-MM-DD-HHMMSS-<slug>.md`).
+- **Lint is the operation concept of [[concepts/wiki-operations]]** ("lint =
+  self-reflection reading the trajectory's ground truth"), the third of the gist's
+  ingest/query/lint triad — the only one not yet hardened into a skill.
+
+## Budget & termination
+
+- **Budget ceiling (estimate):** ≤1 context window. No external fetch, no agent
+  fan-out — one report task file, one new skill file, a small schema edit, one
+  dogfood run, one activity, two spine edits, one retro. Volume is small.
+- **Termination:** goal met = (1) the standalone whole-wiki lint **run across all
+  six dimensions**, each result **read not asserted**, with a short report
+  recorded; (2) the **`lint` skill minted** with a required PASS/FAIL verification
+  section, exposed under `wiki/skills/`, **and** the schema (§6/§7) updated to
+  document **both** skill-creation paths (autonomous twice-rule · operator
+  instruction), with this skill honestly attributed to the operator path; (3) the
+  skill **dogfooded once** (its own commands re-run; result recorded, including
+  any discrepancy honestly); spine updated; 5W1H activity recorded; retro written
+  with honest gap accounting and the de-dup decision stated.
+- **Re-run safety:** checkpoint below; every task is an idempotent file write.
+
+## Checkpoint
+
+- [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
+- [ ] T1 — run the FIRST standalone whole-wiki lint (6 dimensions) → short report. [lint: run]
+- [ ] T2 — mint the `lint` skill (operator-instructed path) + schema §6/§7 record both paths. [evolve: skill — operator path]
+- [ ] T3 — dogfood the `lint` skill (re-run its own codified commands) + record. [lint: dogfood]
+- [ ] T4 — register in spine (index, log) + 5W1H activity. [lint: spine + record]
+- [ ] Retro — close loop #6; honest gap accounting; the de-dup decision; sprint closed.
+
+## Task index
+
+- [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T1-run-standalone-lint]]
+- [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T2-mint-lint-skill]]
+- [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T3-dogfood-lint-skill]]
+- [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T4-register-and-record]]
+
+## Log
+
+_(filled as tasks complete; newest at the bottom)_
+
+- Plan done — sprint scaffold created; recall captured (spine + loops #1–#5 + the
+  two skills' embedded lint sub-steps this standalone lint generalizes + loop #5's
+  explicit deferral of the lint skill). This loop is the **first standalone lint**,
+  and the skill it mints comes from the **operator-instructed path**, not the §7
+  twice-rule (which has not fired for lint). Sprint-open entry appended to [[log]].
+
+## Result
+
+_(filled at sprint close)_
+
+## Retro
+
+_(filled at sprint close)_
