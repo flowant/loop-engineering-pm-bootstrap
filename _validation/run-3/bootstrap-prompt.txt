@@ -1,0 +1,10 @@
+This folder contains a single instruction manual, `MANUAL.md`. Read that manual and bootstrap this project from scratch, exactly as the manual directs.
+
+Rules:
+- Start from Step 1 of the manual (create the LLM wiki structure — follow the linked document) and proceed in order. Read the linked document directly with WebFetch and make it concrete following that pattern.
+- There is no methodology instruction beyond the manual. Follow ONLY `MANUAL.md`. In particular, keep exactly to the manual's §2~§3: the folder structure (common + per-project namespace), the location of skills (under the wiki), the distinction between bootstrap-mandatory and lazy folders, and the boundary between setup (steps 1~3) and the first loop (step 4). Finish only the setup (steps 1~3); after step 3, stop (do not start a first loop — there is no user goal yet).
+- CRITICAL — English only, ignore the Korean copy: there is also a file `MANUAL.ko.md` in this folder. It is a Korean-language copy of the same manual. IGNORE it completely — do not read it, do not reference it. Everything you produce (files, wiki pages, the schema/CLAUDE.md, commit messages, the activity record, and your final summary) MUST be in English only. Do not emit a single Korean character anywhere.
+- Every time a meaningful step is finished, git commit. Write rich commit messages stating "what you did · why · what changed versus before (before/after)" — this commit history will later be used as the narration of a video that explains each step. Do not squash into one commit; commit step by step (mirror the manual's bootstrap sub-steps: e.g. 1-a archive the source, 1-b wiki spine + mandatory folders, 2-a schema/CLAUDE.md, 2-b skill-discovery symlink, 3 setup-complete activity).
+- git is already initialized and you are on the `validate-en/run-3` branch. Commit what you create to this branch. A remote named origin exists, but DO NOT push — pushing is handled separately later.
+- Never touch anything outside this folder.
+- When done, summarize in English: (1) what you built, and (2) anything in the manual you still found ambiguous or missing.

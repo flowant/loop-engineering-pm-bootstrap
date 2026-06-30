@@ -1,0 +1,10 @@
+.claude/skills
+CLAUDE.md
+MANUAL.ko.md
+MANUAL.md
+raw/llm-wiki-gist.md
+wiki/activities/2026-06-30-190842-bootstrap-setup-complete.md
+wiki/index.md
+wiki/log.md
+wiki/projects/.gitkeep
+wiki/skills/.gitkeep
