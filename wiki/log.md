@@ -92,3 +92,12 @@ exposed straight through the existing `.claude/skills → ../wiki/skills` symlin
 0 genuine dangling links. (Documenting the link-checker added 2 illustrative
 `[[...]]`-shaped strings inside code — `[[^]]` regex, `[[page]]` — the known
 false-positive class, not links.)
+
+## [2026-06-30] sprint | Loop #3 opened — ingest "LLM Powered Autonomous Agents" (dogfood the skill)
+
+Third operating loop, and the **first run that dogfoods [[skills/ingest-source]]**.
+Common sprint [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]]
+created; goal = ingest a third source (Lilian Weng's "LLM Powered Autonomous
+Agents") **by following the skill's procedure step by step and running its
+PASS/FAIL verification** — then, in the retro, fix the skill to v2 if dogfooding
+exposed a real flaw, or honestly record "no change" if it held up.

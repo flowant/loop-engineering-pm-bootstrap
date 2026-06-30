@@ -1,0 +1,102 @@
+# Sprint — Ingest "LLM Powered Autonomous Agents" (loop #3)
+
+_Common sprint · `sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/`.
+Third operating loop after bootstrap. Op kind: **ingest** (the third one) —
+and the **first run that dogfoods the [[skills/ingest-source]] skill** minted in
+loop #2._
+
+## Goal
+
+Ingest a **third** source — Lilian Weng's "LLM Powered Autonomous Agents" — into
+the wiki, **by following the [[skills/ingest-source]] skill step by step and then
+running its PASS/FAIL verification section against the output**. This loop is a
+deliberate **dogfood**: loop #2 wrote the skill from two runs; loop #3 is the
+first run that *uses* it.
+
+Concretely: fetch the source with WebFetch; if a verbatim copy cannot be secured,
+archive a clearly-labeled **non-verbatim** summary + the canonical URL under
+`raw/` (MANUAL §1). Then ingest per the skill — a source page under `sources/`,
+**≥1 new concept page** under `concepts/`, and **cross-source enrichment** of the
+existing concepts (the wiki now holds 3 sources, so the enrichment clause
+applies). Register in the spine ([[index]], [[log]]), record a 5W1H activity, and
+run the skill's **lint/verification**.
+
+In the retro, apply the **evolve** step honestly: if dogfooding the skill exposed
+a real weak spot in its procedure or verification, **fix it to v2** (a skill
+improving because using it revealed a flaw). If the skill held up cleanly, say so
+and leave it — "no change" is a valid, honest result.
+
+## Context (recall)
+
+Recall scanned the spine + loops #1–#2 (their sprints, activities, retros) and —
+new this loop — the skill itself:
+
+- **Loop #1** ([[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]]) ingested
+  the lone raw source into [[sources/llm-wiki-karpathy]] + three concepts; fan-out
+  4 pages; lint clean; **no skill** (deliberate, tracked deferral to the 2nd run).
+- **Loop #2** ([[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]])
+  ingested [[sources/building-effective-agents]] + the new concept
+  [[concepts/agentic-systems]], **cross-source enriched** the three loop-#1
+  concepts (1 source → 6 pages), and — the "twice → skill" trigger firing — minted
+  the workspace's first skill, [[skills/ingest-source]], with a verification
+  section written from the two concrete runs.
+- **This loop is the third ingest and the skill's first use.** Two things to watch:
+  (a) the wiki now has **four** existing concept pages, so cross-source enrichment
+  has more candidates — judged honestly, forced links skipped per the skill's
+  step 4; (b) the **skill's own verification commands run for real for the first
+  time** (loop #2's lint predates the skill), so any latent flaw in them surfaces
+  here. That surfacing is the point of dogfooding.
+- **Non-verbatim** caveat carries over: WebFetch returns model-processed text, so
+  the `raw/` archive is a labeled summary; the canonical URL is source of truth.
+- **Source fit:** Weng's piece frames **Agent = LLM + Planning + Memory + Tool
+  use** with concrete techniques — a *finer-grained decomposition* of the same
+  agent territory loop #2's "Building Effective Agents" mapped at a higher level.
+  The two should connect densely (strongest expected cross-link:
+  [[concepts/agentic-systems]]).
+
+## Budget & termination
+
+- **Budget ceiling (estimate):** ≤1 context window. One source, a handful of small
+  markdown pages, a few edits. No agent fan-out needed (volume is tiny).
+- **Termination:** goal met = raw archived (non-verbatim, labeled) · source page ·
+  ≥1 new concept · existing concept(s) enriched (or honest skip recorded) · spine
+  updated · activity recorded · **skill verification run & result recorded** ·
+  retro written with an honest evolve decision (skill v2 **or** explicit "no
+  change").
+- **Re-run safety:** checkpoint below; every task is an idempotent file write.
+
+## Checkpoint
+
+- [x] Sprint scaffold created (this file + `tasks/`) and sprint-open logged.
+- [ ] T1 — fetch + archive the source under `raw/` (non-verbatim, labeled). [skill step 1]
+- [ ] T2 — source-summary page under `sources/`. [skill step 2]
+- [ ] T3 — new concept page under `concepts/` (the new knowledge). [skill step 3]
+- [ ] T4 — cross-source enrichment of existing concept pages. [skill step 4]
+- [ ] T5 — register in spine (index, log) + 5W1H activity. [skill steps 5–6]
+- [ ] T6 — lint + record result, run **against the skill's verification section**. [skill step 7]
+- [ ] Retro + **evolve**: honest dogfood verdict — skill v2 if a flaw surfaced, else "no change".
+
+## Task index
+
+- [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/tasks/T1-fetch-and-archive]]
+- [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/tasks/T2-source-page]]
+- [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/tasks/T3-concept-agent-components]]
+- [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/tasks/T4-cross-source-enrichment]]
+- [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/tasks/T5-register-and-record]]
+- [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/tasks/T6-lint]]
+
+## Log
+
+_(filled as tasks complete; newest at the bottom)_
+
+- Plan done — sprint scaffold created, recall captured (loops #1–#2 + the skill),
+  sprint-open entry appended to [[log]]. Running the loop **as a dogfood** of
+  [[skills/ingest-source]]: each task below maps to a numbered step of the skill.
+
+## Result
+
+_(filled at sprint close)_
+
+## Retro
+
+_(filled at sprint close)_
