@@ -102,7 +102,7 @@ prior loops + the three skills + the schema (`/CLAUDE.md`) + `MANUAL.md` §2.3/�
       (in §3 `<op>` set) + project trigger; repo-root `.gitignore` added. [schema]
 - [x] T2 — `wiki/projects/m1-mcp-app-dashboard/` created (README + 4 subfolders);
       registered in [[index]] Projects. [project]
-- [ ] T3 — `spec.md` written (data contract + `verify_command`) **before** any code.
+- [x] T3 — `spec.md` written (data contract + `verify_command`) **before** any code. [spec]
 - [ ] T4 — server built under `services/m1-mcp-app-dashboard/` (pure data layer +
       stdio JSON-RPC MCP server); dependency-free.
 - [ ] T5 — `test/smoke.mjs` runs over real JSON-RPC; **PASS count reported honestly**;
@@ -147,6 +147,18 @@ _(filled as tasks complete; newest at the bottom)_
   — the **Projects** section no longer says `(none yet)`; it links the README + names
   the spec and the `services/` code location. Task:
   [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T2-project-namespace]].
+- T3 done [spec] — wrote [[projects/m1-mcp-app-dashboard/spec]] **before any code**
+  (spec-first, schema §9 — provable from `git log`: this commit precedes the `services/`
+  commit). It pins: the stdio newline-delimited JSON-RPC transport + the four methods +
+  the error codes (`-32601`/`-32700`); the `status_dashboard` tool (empty input; counts
+  returned as both `content` text and `structuredContent`; unknown-tool → `isError`); the
+  **exact counting rule per key** (activities pattern, concepts/sources `*.md`, skills =
+  `<name>/SKILL.md` dirs, sprints = every `sprint.md` whole-wiki); the **deterministic /
+  read-only / `WIKI_ROOT`-relocatable** guarantees; the `verify_command`
+  (`node test/smoke.mjs` → `smoke PASS N/N`, exit 0); and the **equivalence** verification
+  principle (assert == independent re-count, never hard-code — so it survives the wiki
+  growing this very loop). Task:
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T3-spec]].
 
 ## Result
 
