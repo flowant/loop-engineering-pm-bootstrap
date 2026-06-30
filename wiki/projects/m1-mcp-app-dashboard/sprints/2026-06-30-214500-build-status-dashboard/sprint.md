@@ -100,8 +100,8 @@ prior loops + the three skills + the schema (`/CLAUDE.md`) + `MANUAL.md` §2.3/�
       per-project sprint folder. [4672e96]
 - [x] T1 — `/CLAUDE.md` codifies code-vs-wiki separation (new **§9**) + `build` op
       (in §3 `<op>` set) + project trigger; repo-root `.gitignore` added. [schema]
-- [ ] T2 — `wiki/projects/m1-mcp-app-dashboard/` created (README + 4 subfolders);
-      registered in [[index]] Projects.
+- [x] T2 — `wiki/projects/m1-mcp-app-dashboard/` created (README + 4 subfolders);
+      registered in [[index]] Projects. [project]
 - [ ] T3 — `spec.md` written (data contract + `verify_command`) **before** any code.
 - [ ] T4 — server built under `services/m1-mcp-app-dashboard/` (pure data layer +
       stdio JSON-RPC MCP server); dependency-free.
@@ -140,6 +140,13 @@ _(filled as tasks complete; newest at the bottom)_
   editor dirs). `MANUAL.md`/`raw/` untouched (the manual names neither `services/` nor
   `build` — recorded divergence). Task:
   [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T1-schema-and-gitignore]].
+- T2 done [project] — created the **first per-project namespace**
+  `wiki/projects/m1-mcp-app-dashboard/`: `README.md` (product summary + the code↔wiki
+  split table + §5 isolation rule + status) and the §5 skeleton `{skills,concepts,sources}/`
+  (each with a `.gitkeep`; `sprints/` already held this sprint). Registered it in [[index]]
+  — the **Projects** section no longer says `(none yet)`; it links the README + names
+  the spec and the `services/` code location. Task:
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T2-project-namespace]].
 
 ## Result
 

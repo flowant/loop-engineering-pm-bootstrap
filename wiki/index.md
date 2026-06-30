@@ -62,6 +62,11 @@ _Common sprint records under `sprints/<time-slug>/`. (Folder created in loop #1.
 - [[sprints/2026-06-30-211500-consolidate-timelines/sprint]] — loop #7 (**first refactor**): consolidate the two chronological timelines by **abolishing `wiki/log.md`** — update the schema, repoint/de-link all 69 `[[log]]` links (zero dangling), `git rm` the file, dogfood [[skills/lint]] (which fixed its own `log.md` dep → v2). No new skill (first refactor). **Result: see sprint retro.**
 
 ## Projects
-_Per-project isolated namespaces under `projects/<project-id>/`. Each holds its
-own `{skills,concepts,sources,sprints}/` + `README.md`._
-- _(none yet — created when the first user goal arrives.)_
+_Per-project isolated namespaces under `projects/<project-id>/` (WIKI artifacts
+only — README, spec, sprints). Each project's **code** lives outside the wiki at
+repo-root `services/<project-id>/` (schema §9)._
+- [[projects/m1-mcp-app-dashboard/README]] — **the first project** (loop #8): a local
+  **stdio MCP server** exposing `status_dashboard`, a deterministic read-only data
+  layer over THIS wiki (counts of activities · concepts · sources · skills · sprints;
+  no LLM). Contract: [[projects/m1-mcp-app-dashboard/spec]]; code at
+  `services/m1-mcp-app-dashboard/`.
