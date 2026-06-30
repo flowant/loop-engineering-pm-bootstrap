@@ -177,7 +177,7 @@ the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing product
 
 - [x] Plan — sprint scaffold created (this file + 5 task files); toolchain de-risked by a throwaway probe (discarded).
 - [x] T1 — `spec.md` extended (§13 bundled client App + §14 extended `verify_command`) **before** any code. [spec]
-- [ ] T2 — `render.js` → `render-html.js` (pure, browser-bundlable; `STYLE_CSS` + body/document builders); `--http` unchanged. [build: render-html]
+- [x] T2 — `render.js` → `render-html.js` (pure, browser-bundlable; `STYLE_CSS` + body/document builders); `--http` unchanged. [build: render-html]
 - [ ] T3 — `ui/` client Apps + `build.mjs` + devDeps/`build` script/`0.4.0`; bundles produced + verified self-contained. [build: client App + bundler]
 - [ ] T4 — `server.js` App resources serve `readFileSync(dist/<app>.html)`; `--http` server-rendered; README updated. [build: server]
 - [ ] T5 — `smoke.mjs` builds the bundles + asserts the new contract + regression; **smoke PASS N/N, exit 0**. [smoke]
@@ -223,6 +223,17 @@ _(filled as tasks complete; newest at the bottom)_
   the extended `verify_command`** (build first; assert the bundled-client-App contract +
   the node renderer + prior regression; **remove** the loop-#10 "resource carries the live
   count / == `GET /` body" checks). §1 history note updated; §1–§12 left intact.
+- T2 done [build: render-html] — `git mv` in spirit: `src/render.js` → **`src/render-html.js`**,
+  refactored so the **same** pure module serves both surfaces. Exports `STYLE_CSS` (raw CSS,
+  single source of truth), the **body builders** `dashboardBodyHTML` / `listBodyHTML` (the
+  inner `<header>…</header><main>…</main>` the client App injects into `document.body`), and
+  the **document wrappers** `renderDashboardHTML` / `renderListHTML` (the full `<!doctype>`
+  the `--http` view serves). Imports **no `node:fs`** → browser-bundlable. `server.js`'s
+  import updated. **Verified by `node` before commit:** the `--http` dashboard output diffs
+  from the old `render.js` by **only** two added `.state` CSS rules (for the client App's
+  Connecting/error states) — the body markup is byte-identical, so the `--http` smoke stays
+  green; body builders are doctype-free escaped inner markup; `STYLE_CSS` is raw CSS;
+  determinism holds.
 
 ## Result
 

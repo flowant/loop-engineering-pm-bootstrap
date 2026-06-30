@@ -19,7 +19,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { computeStats, listActivities, readActivity, buildModel } from './wiki-stats.js';
-import { renderDashboardHTML, renderListHTML } from './render.js';
+import { renderDashboardHTML, renderListHTML } from './render-html.js';
 
 const SERVER_NAME = 'm1-mcp-app-dashboard';
 const SERVER_VERSION = '0.3.0';
