@@ -31,11 +31,20 @@ ingest catches dangling links before they accumulate.
 
 ## The spine these operations maintain
 
-- `index.md` — content-oriented catalog: pages grouped by category, each with a
-  one-line summary; updated whenever a page is added or retired.
-- `log.md` — append-only chronological record with parseable headers
-  (`## [YYYY-MM-DD] <op> | <title>`), where `<op>` is exactly one of these
-  operations (plus `bootstrap`, `sprint`, `skill`, …).
+- `index.md` — the **spine**: a content-oriented catalog (pages grouped by
+  category, each with a one-line summary; updated whenever a page is added or
+  retired) **and** the chronological timeline, carried by its **Activities**
+  section (the activity files listed in time order).
+- `activities/` — the **single chronological timeline**: one 5W1H file per loop,
+  each recording exactly one operation `<op>` (one of these three, plus
+  `bootstrap`, `refactor`, `sprint`, `skill`, …). This is both the time-ordered
+  record and the detailed record.
+
+> **History (loop #7):** the wiki formerly kept a second, terse chronological
+> record — `wiki/log.md`, with `## [YYYY-MM-DD] <op> | <title>` headers — parallel
+> to the `activities/` timeline. The two were redundant, so `log.md` was
+> **abolished** in loop #7 ([[activities/2026-06-30-213000-refactor-abolish-log]]);
+> `activities/` (indexed by `index.md`) is now the sole timeline.
 
 As the wiki scales, optional CLI tooling (e.g. a search command) can assist
 these operations.
@@ -45,7 +54,8 @@ these operations.
 In this workspace these operations are the *content* work that happens **inside**
 a Loop-Engineering sprint (`MANUAL.md` §2.5): a sprint plans, executes (often an
 ingest/query/lint), records a 5W1H activity, runs a retro, and may evolve a
-skill. The `<op>` logged in `log.md` names which operation a given loop ran.
+skill. The `<op>` recorded on each **activity** (and its `index.md` entry) names
+which operation a given loop ran.
 
 ## Cross-source: the operations as agentic workflows (added loop #2)
 
@@ -107,7 +117,7 @@ planning and reflection.
   Self-application (loop #4 query): [[concepts/workspace-as-agent]] draws on the
   plan/retro reading here (planning + self-reflection), and corrects "a sprint =
   planning" — planning is one *step inside* the sprint, not the whole loop.
-  Spine: [[index]] · [[log]].
+  Spine: [[index]].
   Cited by the loop-#5 query: [[concepts/honesty-as-ground-truth]] makes this page's
   **retro/lint = self-reflection on ground truth** (and **lint = evaluator
   PASS/FAIL**) the loop home of the honesty invariant.

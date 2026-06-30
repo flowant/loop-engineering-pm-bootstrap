@@ -29,9 +29,8 @@ decisions on top of them.
 ├── MANUAL.md      # the Loop Engineering methodology (read-only reference)
 ├── raw/           # immutable external sources
 └── wiki/          # LLM wiki tree (LLM-owned)
-    ├── index.md   # content-organized catalog (spine)
-    ├── log.md     # append-only chronological log (spine)
-    ├── activities/        # single activity timeline (common + project)
+    ├── index.md   # spine: content catalog + chronological timeline (its Activities section)
+    ├── activities/        # single chronological timeline (common + project) — one 5W1H file per loop
     ├── skills/            # common, project-agnostic skills  (symlink target)
     ├── projects/<id>/     # per-project isolated namespace
     ├── concepts/          # common concepts        (lazy — create when needed)
@@ -39,31 +38,47 @@ decisions on top of them.
     └── sprints/           # common sprints         (lazy)
 ```
 
-**Bootstrap-mandatory folders** (must exist from setup): the spine
-(`index.md`, `log.md`), `activities/`, `skills/`, `projects/`, and `raw/`.
+**Bootstrap-mandatory folders** (must exist from setup): the spine (`index.md`),
+the chronological timeline `activities/`, `skills/`, `projects/`, and `raw/`.
 **Lazy folders** (create only when first needed, do not pre-create):
 `concepts/`, `sources/`, `sprints/`, and any deeper category folders.
+
+> **Note (loop #7):** the spine is **single-file** (`index.md`). The former
+> `wiki/log.md` — a terse append-only log that duplicated the `activities/`
+> timeline — was **abolished** in loop #7; `activities/` is now the sole
+> chronological record, indexed by `index.md`'s **Activities** section. (The
+> upstream `MANUAL.md` §2.1/§3 still lists `index·log` as the spine; this schema
+> deliberately diverges — see §3.)
 
 ## 3. Wiki conventions (concrete)
 
 - **Markdown** everywhere. One topic per file.
 - **Wiki-links:** `[[page]]`, where `page` is a path relative to `wiki/` with
-  the `.md` omitted — e.g. `[[index]]`, `[[log]]`, `[[skills/lint]]`. Common
+  the `.md` omitted — e.g. `[[index]]`, `[[concepts/llm-wiki]]`, `[[skills/lint]]`. Common
   assets link as `[[skills/<name>]]` / `[[concepts/<name>]]`; project-only
   assets link with their full namespaced path `[[projects/<project>/skills/<name>]]`,
   making ownership explicit (see §5).
-- **`index.md`** — content-oriented catalog. Pages grouped by category, each
-  with a one-line summary. Update it whenever a page is added/retired.
-- **`log.md`** — append-only, newest at the bottom. Entry header:
-  `## [YYYY-MM-DD] <op> | <title>`. `<op>` vocabulary: `bootstrap`, `ingest`,
-  `query`, `lint`, `sprint`, `skill` (extend as needed). Terse; the detailed
-  record lives in `activities/`.
+- **`index.md`** — the **spine**: a content-oriented catalog (pages grouped by
+  category, each with a one-line summary) **plus** the chronological timeline,
+  carried by its **Activities** section (the activity files listed in time order).
+  Update it whenever a page is added/retired and whenever a loop completes.
 - **Activities** — `activities/YYYY-MM-DD-HHMMSS-<slug>.md`, one activity per
   file, written at completion in **5W1H**, cross-linked to the previous activity
-  and related pages. This is the loop's detailed record layer, distinct from the
-  terse `log.md`. When recording a conversation, keep the **human's prompts
-  verbatim** and **summarize the LLM's responses briefly** (accumulated human
-  prompts are a signal of the human's taste).
+  and related pages. This is the wiki's **single chronological timeline** — both
+  the time-ordered record *and* the detailed 5W1H record (there is no separate
+  terse log). Each activity records exactly one operation **`<op>`** ∈ {`bootstrap`,
+  `ingest`, `query`, `lint`, `refactor`, `sprint`, `skill`, …} (extend in this
+  schema, not silently); the op is named in the activity and in its `index.md`
+  entry. When recording a conversation, keep the **human's prompts verbatim** and
+  **summarize the LLM's responses briefly** (accumulated human prompts are a signal
+  of the human's taste).
+
+  > **History note (loop #7):** the wiki formerly also kept `wiki/log.md`, a terse
+  > append-only log with `## [YYYY-MM-DD] <op> | <title>` headers, redundant with
+  > this timeline. It was abolished in loop #7 (see
+  > [[activities/2026-06-30-213000-refactor-abolish-log]]); the `<op>` vocabulary it
+  > defined now lives on activities, above. The read-only `MANUAL.md` still names
+  > `log.md` as half the spine — a recorded **manual↔schema divergence**.
 - **Sprints** — `sprints/<time-slug>/` (common) or
   `projects/<project>/sprints/<time-slug>/` (project). Contents: `sprint.md`
   (goal · context · checkpoint · task index · log · result) + `tasks/T<N>-*.md`.
