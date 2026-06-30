@@ -20,4 +20,9 @@ nascent wiki — not the "~10–15 pages" of a mature one. Recorded as such.
 
 **Output.** `wiki/concepts/{llm-wiki,three-layer-architecture,wiki-operations}.md`.
 
-**Result.** _(filled on completion.)_
+**Result.** DONE. Created `wiki/concepts/` (lazy folder, first use) and wrote the
+three pages. Each is one-topic-per-file, paraphrased (non-verbatim source),
+mutually cross-linked, and linked to [[sources/llm-wiki-karpathy]]. The
+`wiki-operations` page states the honest fan-out for this ingest (4 pages, not
+"~10–15") rather than inflating it. This resolves the dangling forward links T1
+left.

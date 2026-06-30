@@ -36,7 +36,7 @@ lint**. End with an honest retro on skill genesis.
 
 - [x] Sprint scaffold created (this file + `tasks/`).
 - [x] T1 — source-summary page under `sources/`.
-- [ ] T2 — concept page(s) under `concepts/`.
+- [x] T2 — concept page(s) under `concepts/`.
 - [ ] T3 — register in spine (index, log) + 5W1H activity.
 - [ ] T4 — pre-emptive lint + record result.
 - [ ] Retro + evolve (skill genesis judged honestly).
@@ -51,6 +51,8 @@ lint**. End with an honest retro on skill genesis.
 ## Log
 
 - T1 done — `sources/` created (first use); `sources/llm-wiki-karpathy.md` written.
+- T2 done — `concepts/` created (first use); 3 pages (llm-wiki ·
+  three-layer-architecture · wiki-operations), mutually + source cross-linked.
 
 ## Result
 
