@@ -338,7 +338,22 @@ consistency). Schema **§7 updated to document both creation paths** (autonomous
 twice-rule · operator-instructed) with the honesty rule "record which one." Common
 skill → exposed straight through `.claude/skills → ../wiki/skills` (no reverse link; the
 harness discovered it and now lists `lint`). The within-loop forward link [[skills/lint]]
-now **resolves** (re-verified in T3, below). **De-dup decision (honest):** the two
+now **resolves** (re-verified in the dogfood below). **De-dup decision (honest):** the two
 sibling skills keep their embedded copy this loop; delegating them to [[skills/lint]] is
 a deferred follow-up (no unverified churn on skills that did not run) — same discipline
 loop #5 applied to the `grep -P` carry.
+
+## [2026-06-30] lint | Dogfood the new [[skills/lint]] skill (loop #6) — skill runs clean
+
+Ran all **six command blocks verbatim** from [[skills/lint]] on this host — the loop-#3
+dogfood discipline, a genuine second execution. **No defect in the skill's commands**
+(loop #3's ingest dogfood exposed a checker bug; this one did not — an equally valid,
+honestly-recorded result). Re-verified (re-run, not asserted): the T1 within-loop
+forward link `skills/lint` **now resolves OK**; the 8 MISS are the **7 documented
+false-positives + 1 new** legit forward link to the loop-#6 activity that T4 creates
+([[activities/2026-06-30-204500-lint-whole-wiki]]) — the loop perturbing its own lint
+target, kept honest by the forward-link rule. Dim 3 still flags only the in-flight
+sprint and does **not** flag `skills/lint` (T2 registered it) → the check is live, not
+vacuous. Honest limit: dogfooding the same loop that mints the skill tests the
+*commands*, not *generality across wikis* — that waits for a future run on a changed
+wiki. Detail: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T3-dogfood-lint-skill]].

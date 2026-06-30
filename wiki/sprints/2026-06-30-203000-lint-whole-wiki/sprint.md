@@ -96,7 +96,7 @@ existing skills, whose embedded lint sub-steps this standalone lint generalizes:
 - [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
 - [x] T1 — run the FIRST standalone whole-wiki lint (6 dimensions) → short report. **PASS — wiki clean** (0 genuine issues; 1 legit forward link to the not-yet-minted skill). [lint: run]
 - [x] T2 — mint the `lint` skill (operator-instructed path) + schema §7 records both paths. **Minted [[skills/lint]]** v1 w/ PASS/FAIL section; exposed via the existing symlink (harness lists it). [evolve: skill — operator path]
-- [ ] T3 — dogfood the `lint` skill (re-run its own codified commands) + record. [lint: dogfood]
+- [x] T3 — dogfood the `lint` skill (re-run its own codified commands) + record. **PASS — skill runs**; re-verified the T1 forward link now resolves; no checker bug (cf. loop #3 found one). [lint: dogfood]
 - [ ] T4 — register in spine (index, log) + 5W1H activity. [lint: spine + record]
 - [ ] Retro — close loop #6; honest gap accounting; the de-dup decision; sprint closed.
 
@@ -137,6 +137,14 @@ _(filled as tasks complete; newest at the bottom)_
   through the existing symlink; the harness discovered it (it now lists `lint`).
   De-dup of the two siblings' embedded copies **deferred** (no churn on un-run skills).
   Task: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T2-mint-lint-skill]].
+- T3 done [lint: dogfood] — ran all **6 command blocks verbatim** from [[skills/lint]]
+  on this host; every one executed. **No checker bug** (loop #3's ingest dogfood found
+  one; this one didn't — equally valid). Re-verified (re-run, not asserted) that the
+  T1 forward link `skills/lint` **now resolves OK**; the 8 MISS are 7 documented
+  false-positives + **1 new** legit forward link to the loop-#6 activity T4 creates
+  (the loop perturbing its own lint target). Dim 3 still flags only the in-flight
+  sprint and does **not** flag `skills/lint` (T2 registered it) — proof the check is
+  live. Task: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T3-dogfood-lint-skill]].
 
 ## Result
 

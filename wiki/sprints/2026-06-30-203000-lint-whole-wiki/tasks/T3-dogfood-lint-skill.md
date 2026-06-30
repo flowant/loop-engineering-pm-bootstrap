@@ -28,4 +28,38 @@ they print, **including any discrepancy** — I do not pre-declare success.
 
 ## Result
 
-_(filled when the task completes)_
+**PASS — the skill runs.** Executed all **six** command blocks **verbatim** from
+[[skills/lint]] on this host; every one ran and produced evaluable output. Unlike
+loop #3's ingest dogfood (which exposed a real checker bug), this dogfood found **no
+defect in the skill's commands** — an equally valid result, recorded as-is, not
+dressed up.
+
+**What the re-run confirmed (re-verified = re-run, not asserted):**
+
+- **Dim 1 — the T1 forward link closed.** `[[skills/lint]]` now resolves **OK** (it
+  was the legit within-loop MISS in T1; T2 minted the page; re-running the command —
+  not assuming — confirms it). 55 OK / 8 MISS.
+- **Dim 1 — a new forward link appeared, honestly.** The 8 MISS = the **7 documented
+  false-positives** (`...`, `^`, `links`, `page`, `skills/<name>`, `target`,
+  `wiki-links`) **+ 1 new legit forward link**: `activities/2026-06-30-204500-lint-whole-wiki`,
+  the loop-#6 activity that **T4 creates next** — it is now referenced from
+  [[skills/lint]]'s Related section. So **still 0 genuine broken links**; the
+  forward-link target simply moved from the skill (now resolved) to the activity (T4
+  resolves it). This is the loop **perturbing its own lint target** — the lint runs
+  over a wiki that includes its own in-progress artifacts — and the forward-link rule
+  is exactly what keeps that honest.
+- **Dim 2** 0 orphans · **Dim 4** only the true Projects `(none yet)` · **Dim 5** all
+  log headers + activity filenames conform · **Dim 6** 0 Hangul (via `rg`). All match
+  T1.
+- **Dim 3 — the check is live, not vacuous.** It still flags exactly the in-flight
+  loop-#6 **sprint** (T4 registers it), and it does **not** flag `skills/lint` —
+  because T2 registered the skill in [[index]]. The dimension correctly distinguishes
+  a registered page from an unregistered one; the one flag is the known within-loop
+  registration lag T4 closes.
+
+**Honest note on dogfooding the same loop that mints the skill:** the run is genuine
+(the exact command blocks, output read), so it is a real test of the *commands*. What
+it cannot test is *generality across different wikis/loops* — that needs a future run
+on a changed wiki (the same limit every first-dogfood has). Recorded as a limit, not
+hidden.
+
