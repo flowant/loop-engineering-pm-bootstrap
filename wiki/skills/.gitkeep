@@ -1,0 +1,4 @@
+# Placeholder so git tracks this bootstrap-mandatory folder while it is empty.
+# `skills/` holds common, project-agnostic skills, each as <name>/SKILL.md.
+# This folder is the target of the CLI tool's skill-discovery symlink
+# (.claude/skills -> ../wiki/skills). No skills exist yet.

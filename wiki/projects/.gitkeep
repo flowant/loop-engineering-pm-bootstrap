@@ -1,0 +1,4 @@
+# Placeholder so git tracks this bootstrap-mandatory folder while it is empty.
+# `projects/` is the namespace base; each project gets an isolated subtree
+# projects/<project-id>/ with {skills,concepts,sources,sprints}/ + README.md.
+# No project exists yet — the first one is created when a user goal arrives.
