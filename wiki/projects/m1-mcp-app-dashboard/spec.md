@@ -26,6 +26,13 @@ A **local stdio MCP server** over a **pure, read-only data layer over the wiki f
 > dashboard). §13–§14 are the **loop-#11 delta** — the `ui://` resources become **bundled
 > ext-apps CLIENT Apps** (a static HTML blob is not renderable by a host; a client App that
 > `connect()`s an App session is), **superseding** §11.3's server-rendered resource content.
+> §15–§16 are the **loop-#12 delta** — the static, single-color view becomes an
+> **interactive, multi-color VIEWER**: per-op color chips + card tones, **drill-down**
+> (click an item / a related link / a `[[ref]]` → `status_item` → render in a **single
+> iframe** with a home↔item back-stack), two **hand-rolled** pure renderers (markdown →
+> HTML, mermaid → SVG; hand-rolled because the host iframe blocks `eval`, so no
+> `marked`/`mermaid` libraries), `getDoc`/`resolveDoc` + a `--http /doc/<ref>` route. Still
+> **READ-ONLY**.
 > Each delta is added spec-first (committed **before** the code that satisfies
 > it). Everything stays a **pure function of the wiki files**, so the smoke can assert by
 > equivalence.
@@ -475,3 +482,211 @@ smoke`); the smoke now **builds the bundles first** (runs `node build.mjs`) so
 count — never fabricated. The **honest boundary** (§13.7) stands: the server-side
 bundled-client-App contract + the node renderer are proven; the host's actual render is
 user-verified.
+
+---
+
+# Loop-#12 delta — the interactive, multi-color VIEWER
+
+_Added **spec-first**: this section is committed **before** the code that satisfies it
+(provable from `git log`). The static, single-color view (§9/§13) becomes an
+**interactive, multi-color viewer** — per-op color chips + card tones, and **drill-down**
+into any wiki doc rendered by two **hand-rolled** pure renderers. It is **READ-ONLY**
+(editing is a later loop). The **data layer stays pure** (§4) — the existing functions are
+**unchanged**; the new `resolveDoc`/`getDoc` are pure + path-confined; the colors are a
+**deterministic function of the data**; the renderers are pure (no `node:fs`, no `Date`, no
+`Math.random`, no network) — so §6's equivalence principle applies to every new surface._
+
+## 15. The interactive multi-color viewer
+
+### 15.1 Multi-color (per-op chips + card tones) — pure presentation, equivalence-safe
+
+- **Op derivation.** Every activity has an **op** ∈ the schema §3 vocabulary
+  (`bootstrap`/`ingest`/`query`/`lint`/`refactor`/`build`/`sprint`/`skill`/…). The op is the
+  **first `-`-delimited segment of the activity `slug`** (`opOf(slug) = slug.split('-')[0]`).
+  This is a pure function of the §7.1 `slug` the data layer already produces; **no new
+  data-layer field is required** and the existing functions stay unchanged.
+- **Color maps.** `OP_COLORS` maps each **known** op to a CSS color (and provides a
+  **fallback** color for an op outside the known set, so an unknown/future op still renders —
+  honestly, in the fallback hue). `CARD_TONES` maps each of the five §3.1 card keys
+  (`activities`/`concepts`/`sources`/`skills`/`sprints`) to a tone. Both maps are **fixed
+  literals** in the renderer.
+- **Rendering.** Each timeline row carries a colored **op chip** (the op text, tinted by
+  `OP_COLORS`); each count card carries its **tone** (`CARD_TONES`). The CSS for the chips and
+  tones is added to `STYLE_CSS` (still self-contained — no `url()`, no external).
+- **Why this does not weaken §6.** The colors **fabricate nothing**: the op is *derived* from
+  the slug, the tone is *keyed* by the card name — both are deterministic lookups over data the
+  smoke already cross-checks by equivalence. The honest gate added in §16: **exactly one op chip
+  per timeline row**, so the **chip count == the §3.1 `activities` count** (an independent
+  re-count), and every rendered op equals the independently-computed first-slug-segment.
+
+### 15.2 Data layer — `resolveDoc` / `getDoc`, and `status_item` generalized (by stem + ref)
+
+The four existing exports — `computeStats`, `listActivities`, `readActivity`, `buildModel`
+(§3.1/§7.1/§8/§9) — are **unchanged**. Two **new**, pure, read-only exports are added:
+
+- **`resolveDoc(wikiRoot, ref) → <absolute file path within wiki/> | null`.** `ref` is a path
+  **relative to `wiki/`** with the `.md` omitted (the same shape a `[[wikilink]]` uses, e.g.
+  `index`, `concepts/llm-wiki`, `skills/lint`, `activities/<id>`,
+  `projects/m1-mcp-app-dashboard/spec`). **Confinement (untrusted input):** `ref` is rejected
+  unless it is non-empty, contains **no `..` path segment**, does **not** start with `/`, and
+  matches the charset allowlist `^[A-Za-z0-9][A-Za-z0-9._/-]*$` (so `/`, `\`, backtick, space,
+  NUL are all rejected before any filesystem access). It then tries, in order, **`<ref>.md`**
+  then **`<ref>/SKILL.md`** (so `skills/<name>` resolves the skill page, which lives at
+  `<name>/SKILL.md`, not `<name>.md`); the chosen path must be **contained in `wiki/`**
+  (`path.resolve` then a `startsWith(wikiRoot + sep)` backstop). Returns the first existing
+  file, else `null`. Read-only.
+- **`getDoc(wikiRoot, ref) → { ref, path, stem, title, bytes, lines, content } | null`.**
+  `resolveDoc` + read. `path` = the wiki-relative POSIX path of the resolved file; `stem` = the
+  doc's **logical name** = the last `/`-segment of `ref` (`skills/lint` → `lint`); `title` = the
+  first `# ` heading (as §7.1); `bytes` = `Buffer.byteLength(content)`; `lines` =
+  `content.split("\n").length`; `content` = the raw UTF-8 markdown. Pure, read-only.
+- **`status_item` generalized (supersedes §8's input).** Input becomes
+  `{ id?: string, ref?: string }` (`additionalProperties: false`; both optional). Resolution:
+  a **`ref`** → `getDoc(WIKI_ROOT, ref)`; otherwise an **`id`** → the **legacy** `readActivity`
+  path (prepends `activities/`, §8, **byte-for-byte unchanged**). On a hit the result is the §8
+  shape **plus** `ref`/`path`/`stem` for a `ref` lookup (a superset — the §8 fields
+  `id`?/`title`/`bytes`/`lines`/`content` for the `id` path are unchanged). An invalid/unknown
+  `id` **or** `ref`, or neither given, → an in-band `isError` tool result (per MCP — not a
+  protocol error). **Read-only**: the tool never writes. ("by **stem + ref**": a caller may open
+  a doc by its activity stem/`id` *or* by any wiki `ref`; the `stem` is surfaced in the result.)
+
+### 15.3 `src/md-render.js` — a hand-rolled markdown renderer (pure, ZERO libraries, no `node:fs`)
+
+`renderMarkdown(md, opts) → HTML string`. **Hand-rolled because the host iframe blocks `eval`**
+(no `marked`/CDN). A **block** pass then an **inline** pass; **HTML-escape first**, so the only
+real tags in the output are the ones this module emits.
+
+- **Supported blocks:** **frontmatter** (a leading `---`…`---` → a rendered key/value block),
+  **headings** (`#`…`######` → `<h1>`…`<h6>`), **GFM pipe tables** (header + `|---|` separator +
+  rows → `<table>`), **lists** (unordered `-`/`*`/`+` and ordered `1.`, **nested** by indent →
+  `<ul>`/`<ol>`), **code fences** (```` ``` ```` → `<pre><code>`; a **`mermaid`** fence is handed
+  to `opts.renderMermaid(src)` — §15.4 — and inlined; with no hook it degrades to a normal code
+  block), **blockquote** (`>` → `<blockquote>`), **hr** (`---`/`***`/`___` alone → `<hr>`),
+  **paragraphs**.
+- **Supported inline (run on already-escaped text):** `` `code` `` → `<code>`;
+  **`[[wikilink]]`** / **`[[wikilink|alias]]`** → `<a class="wikilink" data-ref="<ref>"
+  href="/doc/<ref>">alias</a>` (the `data-ref` drives client drill-down §15.5, the `href` drives
+  `--http` §15.6); `[text](url)` for **safe schemes only** (`http`/`https`/`mailto`/`#`/`/`) →
+  `<a href="url">text</a>` (anything else stays text); `**bold**` → `<strong>`; `*italic*` /
+  `_italic_` → `<em>`.
+- **Graceful degradation (honest, bounded).** This is **not** a CommonMark engine — it covers the
+  subset above. Anything outside it (e.g. setext headings, reference links, HTML blocks, deep
+  nesting edge cases) renders as its **escaped source text** — **never a crash, never a thrown
+  error**. The supported set is stated here so the boundary is honest.
+- **Pure / deterministic.** No `node:fs`, no `Date`, no `Math.random`, no network. Two renders of
+  one input are byte-identical. All injected text is HTML-escaped.
+
+### 15.4 `src/mermaid-svg.js` — a hand-rolled mermaid→SVG renderer (pure, no `node:fs`)
+
+`mermaidToSvg(src) → SVG string` (or a graceful fallback string). **Hand-rolled** for the same
+CSP reason (no `mermaid` library).
+
+- **Supported:** **`flowchart`** / **`graph`** with direction **`TD`/`TB`/`LR`/`RL`/`BT`**
+  (missing/unknown direction defaults to `TD`). Parses node defs (`A[label]` rect, `A(label)`
+  round, `A{label}` diamond, `A((label))` circle; default label = id) and edges (`A --> B`,
+  `A -->|label| B`, `A -- label --> B`, `A --- B`). **Layout:** a simple **layered** assignment
+  (longest-path rank from the roots, cycle-safe) positioned along the direction (TD/TB vertical,
+  LR/RL horizontal; RL/BT reverse the axis); nodes drawn as rounded `<rect>` (diamond →
+  `<polygon>`) with centered `<text>`; edges as `<line>`/`<path>` with an **inline `<marker>`
+  arrowhead** referenced by `url(#…)` — a **same-document fragment**, **not** an external
+  resource — and optional edge-label `<text>`. The result is a self-contained inline `<svg>`.
+- **Unsupported → graceful fallback.** Any other diagram type
+  (`sequenceDiagram`/`classDiagram`/`stateDiagram`/`gantt`/`pie`/`erDiagram`/`journey`/
+  `mindmap`/…) returns an **honest fallback** block — a message naming the unsupported type +
+  the **escaped source** in a `<pre>` — **no throw, no crash**. (Layout is a heuristic, not
+  Mermaid's engine; shapes are approximated. This is stated so the boundary is honest.)
+- **Pure / deterministic / self-contained.** No `node:fs`, no `Date`, no `Math.random`, no
+  network; node order = appearance order, ranks are deterministic → two renders byte-identical;
+  the output has **no** `<script src>` / `<link href>` / `url(http…)`. Text is HTML-escaped.
+
+### 15.5 The interactive client App (single iframe + back-stack + event delegation)
+
+Both bundled client Apps (§13.2) become **interactive viewers** sharing one client runtime
+(`ui/`), built on the §13 bootstrap (`App` + `ontoolresult` + `connect` + `callServerTool`):
+
+- **Multi-color home view.** The dashboard home = the §3.1 cards (with §15.1 tones) + the §7
+  timeline (with §15.1 op chips); the list home = the timeline. Rendered live via the tools.
+- **Drill-down via event delegation.** A **single** delegated `click` listener on the App root
+  intercepts clicks on any element carrying **`data-ref`** (a timeline item, a related link, or
+  — inside a rendered doc — a `[[ref]]` link) and calls **`drillTo(ref)`**.
+- **`drillTo(ref)`** = `app.callServerTool({ name: 'status_item', arguments: { ref } })` →
+  `renderDocHTML(structuredContent)` (the §15.6 self-contained document) → set as the **`srcdoc`
+  of ONE reusable sandboxed `<iframe>`** (sandbox **without** `allow-scripts` → no `eval`,
+  CSP-safe), push `ref` onto the **back-stack**, and show the iframe + a **"Back"** control. A
+  `[[ref]]` clicked **inside** the iframe pushes another frame (home → A → B → …); **Back** pops
+  one; an empty stack restores the home view. In-iframe `[data-ref]` clicks are caught by a
+  listener the parent attaches to the iframe's `contentDocument` after load (allowed by
+  `allow-same-origin`; no script runs *inside* the frame).
+- **Honest "Connecting…/error" states** retained; the bundle carries **no baked-in data** (all
+  fetched live through the session — §13.4 inversion preserved).
+- **Honest boundary (§15.7 restates).** The smoke proves the renderers + the data layer + the
+  bundle **shape** (it references `status_item` + an `iframe` drill-down runtime). It does
+  **NOT** prove that a host handles a click, swaps the iframe, runs the delegated listeners, and
+  paints — that needs a real host + browser and is **user-verified**.
+
+### 15.6 The `--http /doc/<ref>` route (server-rendered doc page)
+
+- **Route.** `GET /doc/<ref>` → `200 text/html; charset=utf-8` = `renderDocHTML(getDoc(WIKI_ROOT,
+  ref))`, where `<ref>` is the URL path **after** `/doc/` (URL-decoded; slashes kept, e.g.
+  `/doc/concepts/llm-wiki`, `/doc/skills/lint`, `/doc/activities/<id>`). The page = a header (doc
+  title + `ref` + `path` + a home link) + the markdown body rendered by §15.3 (mermaid via
+  §15.4). An **invalid/unknown** `ref` (confinement fails, or `getDoc` → `null`) → `404`. `GET /`
+  and `GET /api/status` (§9) are **unchanged**.
+- **Self-containment is by RESOURCE REFERENCE, not bare `http(s)://`.** The doc page contains
+  **no** `<script src>`, **no** `<link href>`, **no** CSS `url(http…)` → it loads **no external
+  resource**. But — unlike the §9 dashboard — a rendered wiki doc **legitimately contains external
+  hyperlink hrefs** (`<a href="https://…">` from `[text](url)`) and `https://` substrings in its
+  prose. So the §9 "no `http(s)://`" test is the **wrong** test for `/doc` (exactly loop #11's
+  correction, §13.3, applied to rendered content); `/doc` is judged self-contained by **resource
+  reference**. Determinism + HTML-escaping per §15.3/§15.4.
+
+### 15.7 Honest boundary (what this delta does and does not prove)
+
+The smoke proves the **server side + the pure renderers in node**: `md-render`/`mermaid-svg`
+produce the right strings (asserted in **node** *and* over `--http /doc` via **`curl`**, plus the
+**graceful fallback** for an unsupported mermaid type); `resolveDoc`/`getDoc`/`status_item`-by-ref
+resolve + **confine** correctly (== a `wc -c` re-count; traversal/unknown → `isError`/`null`/`404`);
+the **multi-color** chips/tones are present and the **chip count == the activity count**; the
+**bundle** is still a self-contained client App that now also references `status_item` + an
+`iframe` drill-down runtime. It does **NOT** prove that **Claude Desktop opens the App session,
+handles a click, swaps the single iframe, runs the delegated listeners, and paints** — the
+interactive drill-down needs a real host + browser, neither in a `node` smoke. That is
+**user-verified** (rebuild + restart). This persists loop #10/#11's boundary one layer deeper:
+the bytes now carry an interactive runtime, but the host's actual click→render is the human's part.
+
+## 16. `verify_command` (loop-#12 — extends §5/§10/§12/§14)
+
+The `verify_command` is unchanged in form (`node test/smoke.mjs`, equivalently `npm run smoke`;
+it still builds the bundles first). The smoke now also asserts — **all by equivalence**, never a
+hard-coded number:
+
+- **(a) `md-render` in node.** Crafted inputs exercise each §15.3 block/inline rule (h1/h2, pipe
+  table, ordered+unordered list, code fence, blockquote, hr, frontmatter, `**bold**`, `*italic*`,
+  `` `code` ``, `[[ref]]` → an anchor with `data-ref="<ref>"`); a crafted `<script>` is **escaped**;
+  two renders are identical. **And a real wiki doc** (`getDoc` the spec / a concept) renders
+  **without throwing**, yielding `<h1>` + `<table>`.
+- **(b) `mermaid-svg` in node.** A flowchart → `<svg` + both node labels + an edge (`<line`/`<path`)
+  + a `<marker` arrowhead; **each** of TD/TB/LR/RL/BT → `<svg`; an edge label is present; an
+  **unsupported** type → the **graceful fallback** (contains "nsupported" + the source, **no
+  throw**, not a graph `<svg>`); a crafted `<&"` label is escaped; two renders identical.
+- **(c) Data layer over real JSON-RPC + node.** `status_item { ref: <conceptRef> }` → non-error,
+  `bytes` == shell `wc -c`; `status_item { id: <lastId> }` (legacy) still returns the activity;
+  a **traversal** `ref` (`a/../b`) and an **unknown** `ref` → `isError`. In node, `getDoc`/
+  `resolveDoc` of a real ref == the `wc -c` re-count; a traversal/unknown → `null`. The existing
+  §8 `status_item { id }` assertions stay as regression.
+- **(d) `--http /doc/<ref>` over real `curl`.** `GET /doc/<conceptRef>` → `200`, renders (`<h1>`
+  /`<h2>`), **self-contained by resource reference** (no `<script src>` / `<link href>` /
+  `url(http…)` — it MAY carry external hyperlink hrefs, by design), two requests byte-identical;
+  `GET /doc/<traversal>` and `GET /doc/<unknown>` → `404`.
+- **(e) Multi-color.** `dashboardBodyHTML(model)` carries an op chip per timeline row; the op-chip
+  count **==** the §3.1 `activities` count (independent shell re-count); the five card tones are
+  present.
+- **(f) Bundle.** Each `dist/<app>.html` still has exactly one inline `<script type="module">`, is
+  self-contained by resource reference, carries the ext-apps traces + inline CSS + **no** baked-in
+  id, **and now also references** `status_item` + an `iframe` drill-down trace.
+- **(g) Regression.** Every §5/§6 tool assertion, the §10 `--http` checks, the §12 App-tool
+  `_meta.ui` + `resources/list`, and the §14 bundled-client-App + node-renderer checks still pass.
+
+`smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion count —
+never fabricated. The **honest boundary** (§15.7) stands: the server side + the pure renderers in
+node are proven; the host's actual click→render is user-verified.
