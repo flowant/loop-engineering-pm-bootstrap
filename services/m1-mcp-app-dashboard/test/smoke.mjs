@@ -24,8 +24,8 @@
 import { spawn, execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildModel, getDoc, resolveDoc } from '../src/wiki-stats.js';
-import { dashboardBodyHTML, listBodyHTML, renderDashboardHTML } from '../src/render-html.js';
+import { buildModel, getDoc, resolveDoc, listCategory } from '../src/wiki-stats.js';
+import { dashboardBodyHTML, listBodyHTML, renderDashboardHTML, sortCategoryItems } from '../src/render-html.js';
 import { renderMarkdown } from '../src/md-render.js';
 import { mermaidToSvg } from '../src/mermaid-svg.js';
 
@@ -309,6 +309,8 @@ try {
       tools.every((t) => html.includes(t)));
     check(`${name} resource references status_item + an iframe drill-down runtime (loop #12)`,
       html.includes('status_item') && /iframe/i.test(html));
+    check(`${name} resource references status_category + a category-nav/sort/refresh runtime (loop #13)`,
+      html.includes('status_category') && /data-cat/.test(html) && /data-sort/.test(html) && /data-refresh/.test(html));
     check(`${name} resource carries NO baked-in activity id (data is fetched live — the inversion of loop #10)`,
       !html.includes(firstId) && !html.includes(lastId));
   }
@@ -410,6 +412,52 @@ try {
   check('multi-color: every rendered op == the independent first-slug-segment',
     JSON.stringify(renderedOps) === JSON.stringify(opTruth));
 
+  // ---- loop #13 (a): status_category over real JSON-RPC — the count<->list DRIFT gate ----
+  // listCategory is a SECOND view of what status_dashboard counts, so for EVERY category
+  // count == items.length == status_dashboard.<category> == the independent shell re-count
+  // (`truth`, computed a different way). A drift between the two views is caught, not mirrored.
+  const CATS = ['activities', 'concepts', 'sources', 'skills', 'sprints'];
+  check('tools/list now includes all FOUR tools',
+    ['status_dashboard', 'status_list', 'status_item', 'status_category'].every((nm) => tools.some((t) => t.name === nm)));
+  const catTool = tools.find((t) => t.name === 'status_category');
+  check('status_category is a plain tool (no _meta.ui)',
+    !!(catTool && (!catTool._meta || !catTool._meta.ui)));
+  for (const cat of CATS) {
+    const r = await srv.request('tools/call', { name: 'status_category', arguments: { category: cat } });
+    const csc = (r.result && r.result.structuredContent) || {};
+    const items = csc.items || [];
+    check(`status_category ${cat}: count == items.length == dashboard == shell (${csc.count}==${items.length}==${sc[cat]}==${truth[cat]})`,
+      csc.count === items.length && csc.count === sc[cat] && csc.count === truth[cat]);
+    check(`status_category ${cat}: every item ref resolves (clickable-through)`,
+      items.length > 0 && items.every((it) => getDoc(wikiRoot, it.ref) !== null));
+  }
+  // A category item ref round-trips through status_item over the real interface (the drill path).
+  const concItems = ((await srv.request('tools/call', { name: 'status_category', arguments: { category: 'concepts' } }))
+    .result.structuredContent.items) || [];
+  const rt = await srv.request('tools/call', { name: 'status_item', arguments: { ref: concItems[0].ref } });
+  check('status_category item ref round-trips through status_item (the drill path)',
+    !!(rt.result && !rt.result.isError && rt.result.structuredContent && rt.result.structuredContent.ref === concItems[0].ref));
+  const badCat = await srv.request('tools/call', { name: 'status_category', arguments: { category: 'nope' } });
+  check('status_category unknown category yields isError', !!(badCat.result && badCat.result.isError === true));
+
+  // ---- loop #13 (b): sortCategoryItems in node (spec §18b), by equivalence ----
+  const actItems = listCategory(wikiRoot, 'activities');
+  const sName = sortCategoryItems(actItems, 'name');
+  const sRec = sortCategoryItems(actItems, 'recency');
+  const labelsAsc = actItems.map((i) => i.label).slice().sort();
+  check('sortCategoryItems name == label ascending',
+    JSON.stringify(sName.map((i) => i.label)) === JSON.stringify(labelsAsc));
+  check('sortCategoryItems recency == order descending',
+    JSON.stringify(sRec.map((i) => i.order)) === JSON.stringify(actItems.map((i) => i.order).slice().sort().reverse()));
+  const setKey = (a) => JSON.stringify(a.map((i) => i.ref).slice().sort());
+  check('sortCategoryItems is a permutation (same set + length, both modes)',
+    setKey(sName) === setKey(actItems) && setKey(sRec) === setKey(actItems)
+      && sName.length === actItems.length && sRec.length === actItems.length);
+  check('sortCategoryItems deterministic (two sorts identical)',
+    JSON.stringify(sortCategoryItems(actItems, 'recency')) === JSON.stringify(sRec));
+  check('sortCategoryItems name != recency for activities (a real differing order)',
+    JSON.stringify(sName.map((i) => i.ref)) !== JSON.stringify(sRec.map((i) => i.ref)));
+
   // Negative: an unknown resource uri -> JSON-RPC error -32602 (per the SDK).
   const badRes = await srv.request('resources/read', { uri: 'ui://m1-dashboard/nope.html' });
   check('unknown resource uri yields JSON-RPC error -32602',
@@ -467,6 +515,32 @@ try {
   // it to `a/../../CLAUDE` and getDoc confines it.
   const docTrav = curl(`'${base}/doc/a%2F..%2F..%2FCLAUDE'`);
   check(`GET /doc/<encoded traversal> -> 404 (got ${docTrav.status})`, docTrav.status === 404);
+
+  // ---- loop #13 (c): the --http /category/<cat>?sort= route over REAL curl (spec §18c) ----
+  const catResp = curl(`'${base}/category/concepts'`);
+  check(`GET /category/concepts -> 200 (got ${catResp.status})`, catResp.status === 200);
+  check(`GET /category renders a table + carries the count (${truth.concepts} items)`,
+    /<table>/.test(catResp.body) && catResp.body.includes(`${truth.concepts} item`));
+  // Self-contained by RESOURCE REFERENCE (a list MAY carry https:// text in an escaped title,
+  // so the §9 "no http(s)://" test is the wrong test here — spec §17.6, loop #11's correction).
+  check('GET /category is self-contained by resource reference (no <script src>/<link href>/url(http))',
+    !/<script\b[^>]*\bsrc=/i.test(catResp.body)
+      && !/<link\b[^>]*\bhref=/i.test(catResp.body)
+      && !/url\(\s*['"]?https?:/i.test(catResp.body));
+  // A sort switch reorders the SAME set: extract the per-row <tr> refs (each ref also appears
+  // in the row's <a>, so anchor on the <tr> to get one per item).
+  const trRefs = (body) => [...body.matchAll(/<tr class="row" data-ref="([^"]+)"/g)].map((m) => m[1]);
+  const nameOrder = trRefs(curl(`'${base}/category/activities?sort=name'`).body);
+  const recOrder = trRefs(curl(`'${base}/category/activities?sort=recency'`).body);
+  check(`GET /category sort: name vs recency = SAME set (${nameOrder.length} items)`,
+    nameOrder.length > 0 && nameOrder.length === recOrder.length
+      && JSON.stringify(nameOrder.slice().sort()) === JSON.stringify(recOrder.slice().sort()));
+  check('GET /category sort: name vs recency = DIFFERENT order',
+    JSON.stringify(nameOrder) !== JSON.stringify(recOrder));
+  const catUnknown = curl(`'${base}/category/nope'`);
+  check(`GET /category/<unknown> -> 404 (got ${catUnknown.status})`, catUnknown.status === 404);
+  const catResp2 = curl(`'${base}/category/concepts'`);
+  check('GET /category is deterministic (two requests byte-identical)', catResp2.body === catResp.body);
 } catch (e) {
   check(`no exception during run (${e && e.message})`, false);
 } finally {
