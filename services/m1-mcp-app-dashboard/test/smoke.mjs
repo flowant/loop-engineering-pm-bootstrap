@@ -8,20 +8,26 @@
 // on any failure.
 //
 // Coverage: the three tools (loop #8/#9), the `--http` view over real curl (loop #9), the
-// ext-apps App-tool metadata + `resources/list` (loop #10), AND the loop-#11 bundled
-// CLIENT App surface — each `ui://` resource is the bundled client App (one inline module
-// script, ext-apps traces, inline CSS, ZERO external resource references, referencing the
-// tools it calls, NO baked-in wiki data, deterministic) PLUS the shared renderer run in
-// node over the live model. The smoke BUILDS the bundles first (node build.mjs) so the
-// verify_command stays a single `node test/smoke.mjs`. NOTE (honest boundary): this proves
-// the SERVER-SIDE bundled-client-App contract + the node renderer; it does NOT prove a host
-// actually opens the App session and paints the DOM (no host/browser in the loop).
+// ext-apps App-tool metadata + `resources/list` (loop #10), the loop-#11 bundled CLIENT
+// App surface + the shared renderer in node, AND the loop-#12 INTERACTIVE MULTI-COLOR
+// VIEWER: the hand-rolled `md-render` + `mermaid-svg` asserted in node (every block/inline
+// rule, escaping, a real wiki doc, the mermaid graceful fallback) AND over `--http /doc`
+// via curl; `getDoc`/`resolveDoc`/`status_item`-by-ref by equivalence (== a `wc -c`
+// re-count) + path-confine negatives; the multi-color chips/tones (chip count == the
+// activity count, every op == the independent first-slug-segment); and the bundle now
+// referencing `status_item` + an iframe drill-down runtime. The smoke BUILDS the bundles
+// first (node build.mjs) so the verify_command stays a single `node test/smoke.mjs`. NOTE
+// (honest boundary): this proves the SERVER-SIDE contract + the pure renderers in node; it
+// does NOT prove a host opens the App session, handles a click, swaps the iframe, and
+// paints (no host/browser in the loop — that is user-verified).
 
 import { spawn, execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildModel } from '../src/wiki-stats.js';
+import { buildModel, getDoc, resolveDoc } from '../src/wiki-stats.js';
 import { dashboardBodyHTML, listBodyHTML, renderDashboardHTML } from '../src/render-html.js';
+import { renderMarkdown } from '../src/md-render.js';
+import { mermaidToSvg } from '../src/mermaid-svg.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serviceDir = path.resolve(here, '..');         // services/m1-mcp-app-dashboard
@@ -59,6 +65,15 @@ const truth = {
 const firstId = sh(`${ACT_GREP} | sort | head -1`).replace(/\.md$/, '');
 const lastId = sh(`${ACT_GREP} | sort | tail -1`).replace(/\.md$/, '');
 const lastBytes = n(`wc -c < wiki/activities/${lastId}.md`);
+
+// loop #12 ground truth (spec §16): a stable doc ref (the first concept) + its byte size,
+// computed a DIFFERENT way than getDoc, for the status_item-by-ref / getDoc / --http /doc
+// equivalence; and the op of each activity (the first '-'-segment of the slug, by shell
+// sed — independent of render-html.opOf) in ascending (chronological) order.
+const conceptStem = sh(`ls wiki/concepts | sort | head -1`).replace(/\.md$/, '');
+const conceptRef = `concepts/${conceptStem}`;
+const conceptBytes = n(`wc -c < wiki/${conceptRef}.md`);
+const opTruth = sh(`${ACT_GREP} | sort | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}-([a-z]+).*/\\1/'`).split('\n');
 
 // ---- curl helper (loop #9 --http check): returns { status, body } ----
 function curl(url) {
@@ -223,6 +238,27 @@ try {
   check('status_item unknown id yields isError',
     !!(itemUnknown.result && itemUnknown.result.isError === true));
 
+  // ---- loop #12: status_item generalized by ref (spec §15.2/§16c), by equivalence ----
+  const itemByRef = await srv.request('tools/call', { name: 'status_item', arguments: { ref: conceptRef } });
+  const refSc = (itemByRef.result && itemByRef.result.structuredContent) || {};
+  check(`status_item by ref bytes == wc -c (${refSc.bytes} == ${conceptBytes})`, refSc.bytes === conceptBytes);
+  check('status_item by ref carries ref/path/stem',
+    refSc.ref === conceptRef && typeof refSc.path === 'string' && refSc.stem === conceptStem);
+  check('status_item by ref content text == structuredContent.content',
+    !!(itemByRef.result && itemByRef.result.content[0].text === refSc.content));
+  const itemSkill = await srv.request('tools/call', { name: 'status_item', arguments: { ref: 'skills/lint' } });
+  check('status_item by ref resolves a skill <name>/SKILL.md',
+    !!(itemSkill.result && itemSkill.result.structuredContent && itemSkill.result.structuredContent.path === 'skills/lint/SKILL.md'));
+  const itemRefTraversal = await srv.request('tools/call', { name: 'status_item', arguments: { ref: 'a/../../CLAUDE' } });
+  check('status_item traversal ref yields isError (path-confined)',
+    !!(itemRefTraversal.result && itemRefTraversal.result.isError === true));
+  const itemRefUnknown = await srv.request('tools/call', { name: 'status_item', arguments: { ref: 'concepts/__nope__' } });
+  check('status_item unknown ref yields isError',
+    !!(itemRefUnknown.result && itemRefUnknown.result.isError === true));
+  const itemNeither = await srv.request('tools/call', { name: 'status_item', arguments: {} });
+  check('status_item with neither id nor ref yields isError',
+    !!(itemNeither.result && itemNeither.result.isError === true));
+
   // ---- loop #10: the ext-apps App surface (spec §11) over JSON-RPC ----
   const UI_DASH = 'ui://m1-dashboard/status_dashboard.html';
   const UI_LIST = 'ui://m1-dashboard/status_list.html';
@@ -271,6 +307,8 @@ try {
       html.includes('grid-template-columns') && html.includes('#0f1115'));
     check(`${name} resource references the server tools it calls (${tools.join(', ')})`,
       tools.every((t) => html.includes(t)));
+    check(`${name} resource references status_item + an iframe drill-down runtime (loop #12)`,
+      html.includes('status_item') && /iframe/i.test(html));
     check(`${name} resource carries NO baked-in activity id (data is fetched live — the inversion of loop #10)`,
       !html.includes(firstId) && !html.includes(lastId));
   }
@@ -310,6 +348,68 @@ try {
   check('node renderer: deterministic (two renders identical)',
     dashboardBodyHTML(model) === dashBody);
 
+  // ---- loop #12 (a): the hand-rolled md-render in node (spec §16a) ----
+  check('md-render: # H1 -> <h1>', renderMarkdown('# Hi').includes('<h1>Hi</h1>'));
+  const mdTable = renderMarkdown('| a | b |\n| --- | --- |\n| 1 | 2 |');
+  check('md-render: pipe table -> <table>/<th>/<td>',
+    mdTable.includes('<table>') && mdTable.includes('<th>a</th>') && mdTable.includes('<td>2</td>'));
+  check('md-render: unordered list -> <ul><li>', renderMarkdown('- a\n- b').includes('<ul><li>a</li><li>b</li></ul>'));
+  check('md-render: ordered list -> <ol><li>', renderMarkdown('1. a\n2. b').includes('<ol><li>a</li>'));
+  check('md-render: code fence -> <pre><code>', renderMarkdown('```\nx\n```').includes('<pre class="code"><code>'));
+  check('md-render: blockquote -> <blockquote>', renderMarkdown('> q').includes('<blockquote>'));
+  check('md-render: hr -> <hr>', renderMarkdown('---\n').includes('<hr>'));
+  const mdFm = renderMarkdown('---\nname: foo\n---\n# B');
+  check('md-render: frontmatter -> a frontmatter table', mdFm.includes('frontmatter') && mdFm.includes('<th>name</th>'));
+  const mdEm = renderMarkdown('a **b** *c* `d`');
+  check('md-render: **bold** / *italic* / `code`',
+    mdEm.includes('<strong>b</strong>') && mdEm.includes('<em>c</em>') && mdEm.includes('<code>d</code>'));
+  check('md-render: [[ref]] -> a data-ref anchor', renderMarkdown('see [[concepts/llm-wiki]]').includes('data-ref="concepts/llm-wiki"'));
+  check('md-render: snake_case NOT italicized', !renderMarkdown('call status_dashboard now').includes('<em>'));
+  const mdEsc = renderMarkdown('<script>alert(1)</script>');
+  check('md-render: HTML-escapes injected text (<script>)', mdEsc.includes('&lt;script&gt;') && !mdEsc.includes('<script>'));
+  check('md-render: deterministic', renderMarkdown('# A\ntext') === renderMarkdown('# A\ntext'));
+  const realDoc = getDoc(wikiRoot, conceptRef);
+  check('md-render: a REAL wiki doc renders (has <h1>)',
+    renderMarkdown(realDoc.content, { renderMermaid: mermaidToSvg }).includes('<h1>'));
+
+  // ---- loop #12 (b): the hand-rolled mermaid-svg in node (spec §16b) ----
+  const flow = mermaidToSvg('flowchart TD\n  A[Start] --> B[End]');
+  check('mermaid: flowchart -> <svg> + node labels + edge + <marker> arrowhead',
+    flow.includes('<svg') && flow.includes('>Start</text>') && flow.includes('>End</text>') &&
+    flow.includes('<line') && flow.includes('<marker'));
+  check('mermaid: all directions TD/TB/LR/RL/BT -> <svg>',
+    ['TD', 'TB', 'LR', 'RL', 'BT'].every((d) => mermaidToSvg(`graph ${d}\n A-->B`).includes('<svg')));
+  check('mermaid: edge label rendered', mermaidToSvg('graph LR\n A -->|yes| B').includes('>yes</text>'));
+  let mermThrew = false;
+  let mermFb = '';
+  try { mermFb = mermaidToSvg('sequenceDiagram\n A->>B: hi'); } catch { mermThrew = true; }
+  check('mermaid: unsupported type -> graceful fallback (no throw, names type, not a graph svg)',
+    !mermThrew && /Unsupported/.test(mermFb) && mermFb.includes('sequenceDiagram') && !mermFb.includes('<svg'));
+  check('mermaid: labels HTML-escaped', mermaidToSvg('flowchart TD\n A["x<y>&z"] --> B').includes('x&lt;y&gt;&amp;z'));
+  check('mermaid: deterministic', mermaidToSvg('flowchart LR\n A-->B-->C') === mermaidToSvg('flowchart LR\n A-->B-->C'));
+  check('mermaid: self-contained (no <script src>/<link href>/url(http))',
+    !/<script\b[^>]*\bsrc=/i.test(flow) && !/<link\b[^>]*\bhref=/i.test(flow) && !/url\(\s*['"]?https?:/i.test(flow));
+
+  // ---- loop #12 (c): getDoc / resolveDoc in node, by equivalence (spec §16c) ----
+  check(`getDoc(${conceptRef}).bytes == wc -c (${getDoc(wikiRoot, conceptRef).bytes} == ${conceptBytes})`,
+    getDoc(wikiRoot, conceptRef).bytes === conceptBytes);
+  check('getDoc skill resolves <name>/SKILL.md',
+    (() => { const d = getDoc(wikiRoot, 'skills/lint'); return !!d && d.path === 'skills/lint/SKILL.md'; })());
+  check('resolveDoc/getDoc confine traversal/leading-slash/unknown -> null',
+    resolveDoc(wikiRoot, 'a/../../CLAUDE') === null &&
+    resolveDoc(wikiRoot, '/etc/passwd') === null &&
+    getDoc(wikiRoot, 'concepts/__nope__') === null);
+
+  // ---- loop #12 (e): multi-color (spec §16e), by equivalence ----
+  const dashChips = (dashBody.match(/class="chip /g) || []).length;
+  check(`multi-color: one op chip per timeline row (chips ${dashChips} == activities ${truth.activities})`,
+    dashChips === truth.activities);
+  check('multi-color: all 5 card tones present',
+    ['activities', 'concepts', 'sources', 'skills', 'sprints'].every((k) => dashBody.includes(`tone-${k}`)));
+  const renderedOps = [...dashBody.matchAll(/class="chip op-([a-z]+)"/g)].map((m) => m[1]).reverse();
+  check('multi-color: every rendered op == the independent first-slug-segment',
+    JSON.stringify(renderedOps) === JSON.stringify(opTruth));
+
   // Negative: an unknown resource uri -> JSON-RPC error -32602 (per the SDK).
   const badRes = await srv.request('resources/read', { uri: 'ui://m1-dashboard/nope.html' });
   check('unknown resource uri yields JSON-RPC error -32602',
@@ -348,6 +448,25 @@ try {
     !!apiJson && JSON.stringify(apiJson.activities) === JSON.stringify(listed));
   const notFound = curl(`${base}/nope`);
   check(`GET /nope -> 404 (got ${notFound.status})`, notFound.status === 404);
+
+  // ---- loop #12 (d): the --http /doc/<ref> route over REAL curl (spec §16d) ----
+  const docResp = curl(`${base}/doc/${conceptRef}`);
+  check(`GET /doc/${conceptRef} -> 200 (got ${docResp.status})`, docResp.status === 200);
+  check('GET /doc renders the doc (has <h1>/<h2>)', /<h1>|<h2>/.test(docResp.body));
+  // Self-contained by RESOURCE REFERENCE (not "no http(s)://": a rendered wiki doc
+  // legitimately carries external hyperlink hrefs — spec §15.6, loop #11's correction).
+  check('GET /doc is self-contained by resource reference (no <script src>/<link href>/url(http))',
+    !/<script\b[^>]*\bsrc=/i.test(docResp.body) &&
+    !/<link\b[^>]*\bhref=/i.test(docResp.body) &&
+    !/url\(\s*['"]?https?:/i.test(docResp.body));
+  const docResp2 = curl(`${base}/doc/${conceptRef}`);
+  check('GET /doc is deterministic (two requests byte-identical)', docResp2.body === docResp.body);
+  const docUnknown = curl(`${base}/doc/concepts/__nope__`);
+  check(`GET /doc/<unknown> -> 404 (got ${docUnknown.status})`, docUnknown.status === 404);
+  // An ENCODED traversal so curl cannot normalize it away client-side — the server decodes
+  // it to `a/../../CLAUDE` and getDoc confines it.
+  const docTrav = curl(`'${base}/doc/a%2F..%2F..%2FCLAUDE'`);
+  check(`GET /doc/<encoded traversal> -> 404 (got ${docTrav.status})`, docTrav.status === 404);
 } catch (e) {
   check(`no exception during run (${e && e.message})`, false);
 } finally {
