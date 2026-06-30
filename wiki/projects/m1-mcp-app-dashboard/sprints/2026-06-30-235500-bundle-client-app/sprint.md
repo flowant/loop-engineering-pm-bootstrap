@@ -179,7 +179,7 @@ the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing product
 - [x] T1 — `spec.md` extended (§13 bundled client App + §14 extended `verify_command`) **before** any code. [spec]
 - [x] T2 — `render.js` → `render-html.js` (pure, browser-bundlable; `STYLE_CSS` + body/document builders); `--http` unchanged. [build: render-html]
 - [x] T3 — `ui/` client Apps + `build.mjs` + devDeps/`build` script/`0.4.0`; bundles produced + verified self-contained. [build: client App + bundler]
-- [ ] T4 — `server.js` App resources serve `readFileSync(dist/<app>.html)`; `--http` server-rendered; README updated. [build: server]
+- [x] T4 — `server.js` App resources serve `readFileSync(dist/<app>.html)`; `--http` server-rendered; README updated. [build: server]
 - [ ] T5 — `smoke.mjs` builds the bundles + asserts the new contract + regression; **smoke PASS N/N, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #11 registered in [[index]] Activities.
 - [ ] Retro — loop #11 closed; **[[skills/build-mcp-tool]] dogfooded → v3** (no new skill); honest host-render boundary recorded.
@@ -251,6 +251,18 @@ _(filled as tasks complete; newest at the bottom)_
   wiki data is fetched **live** through the App session, not baked into the bundle. `dist/`
   stays gitignored (verified `git check-ignore`); only `ui/`, `build.mjs`, `package.json`,
   `package-lock.json` committed.
+- T4 done [build: server] — `src/server.js`: each `registerAppResource` `resources/read`
+  now returns `readBundle('<app>')` = `readFileSync(dist/<app>.html)` (the bundled client
+  App), MIME `text/html;profile=mcp-app` unchanged; a clear error if the bundle is missing
+  (`npm run build` not run). Dropped the now-unused `renderListHTML` import (only
+  `renderDashboardHTML` remains, for `--http`); added `node:fs`; bumped `SERVER_VERSION`
+  `0.3.0`→`0.4.0`. The `--http` view, the App tools' `_meta.ui.resourceUri`, and the plain
+  `status_item` are **unchanged**. **Verified by real JSON-RPC before commit:**
+  `resources/read` of the dashboard `ui://` returns the bundle (mcp-app MIME, one inline
+  module script, 0 `src=`, `callServerTool` present, **no** baked-in last-id), unknown
+  resource → `-32602`. Code `README.md` refreshed (the App UI is now a **bundled client
+  App**; the Layout/Run/honest-boundary sections updated; the "why a client App, not static
+  HTML" note added).
 
 ## Result
 

@@ -3,14 +3,18 @@
 //   - default: an ext-apps MCP App server over newline-delimited JSON-RPC 2.0 on
 //     stdin/stdout, built on @modelcontextprotocol/sdk (McpServer + StdioServerTransport)
 //     + @modelcontextprotocol/ext-apps. It exposes three tools — status_dashboard /
-//     status_list (App tools with a UI), status_item (plain) — and two App UI resources
-//     (spec §11);
-//   - `--http [port]`: a local HTTP view (GET / self-contained HTML, GET /api/status
-//     JSON) so the wiki can be eyeballed in a plain browser (spec §9).
-// Both modes are backed by the SAME pure read-only data layer (wiki-stats.js) and the
-// SAME pure renderers (render.js). The data layer takes no dependency; only the stdio
-// MCP transport does (the App contract is the SDK's job, not hand-rolled).
+//     status_list (App tools with a UI), status_item (plain) — and two App UI resources.
+//     Each UI resource is a BUNDLED ext-apps CLIENT App (dist/<app>.html, built by
+//     `npm run build`), NOT server-rendered HTML: the host opens an App session, the
+//     client App connect()s + fetches the data via the tools, and renders (spec §13);
+//   - `--http [port]`: a local HTTP view (GET / self-contained server-rendered HTML,
+//     GET /api/status JSON) so the wiki can be eyeballed in a plain browser (spec §9) —
+//     a plain browser has no MCP host to connect() to, so this view stays server-rendered.
+// Both modes are backed by the SAME pure read-only data layer (wiki-stats.js); the --http
+// view and the client App share the SAME pure renderer (render-html.js). The data layer
+// takes no dependency; only the stdio MCP transport (the SDK) and the build step (vite) do.
 
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,10 +23,10 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { computeStats, listActivities, readActivity, buildModel } from './wiki-stats.js';
-import { renderDashboardHTML, renderListHTML } from './render-html.js';
+import { renderDashboardHTML } from './render-html.js';
 
 const SERVER_NAME = 'm1-mcp-app-dashboard';
-const SERVER_VERSION = '0.3.0';
+const SERVER_VERSION = '0.4.0';
 
 // Wiki root: WIKI_ROOT env override, else ../../../wiki relative to this file
 // (services/m1-mcp-app-dashboard/src/server.js -> repo wiki/).
@@ -31,7 +35,21 @@ const WIKI_ROOT = process.env.WIKI_ROOT
   ? path.resolve(process.env.WIKI_ROOT)
   : path.resolve(here, '../../../wiki');
 
-// The two UI resource URIs the App tools point at (spec §11.2/§11.3).
+// The bundled client Apps live at services/m1-mcp-app-dashboard/dist/<app>.html (built by
+// `npm run build`; gitignored — spec §13.3). Read the bundle for an App resource; a clear
+// error if the build has not been run.
+const DIST = path.resolve(here, '../dist');
+function readBundle(app) {
+  const file = path.join(DIST, `${app}.html`);
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    throw new Error(`UI bundle not built: ${file} — run \`npm run build\` first (spec §13.3).`);
+  }
+}
+
+// The two UI resource URIs the App tools point at (spec §11.2/§13). Each maps to a bundled
+// client App in dist/.
 const UI_DASHBOARD = 'ui://m1-dashboard/status_dashboard.html';
 const UI_LIST = 'ui://m1-dashboard/status_list.html';
 
@@ -102,27 +120,29 @@ function buildMcpServer() {
     },
   );
 
-  // App resource: the dashboard UI (spec §11.3). Rendered from the LIVE wiki at read
-  // time; self-contained (inline CSS, no external resource), so no CSP allowlist needed.
-  // Byte-identical to the `--http` GET / body (same renderer over the same model).
+  // App resource: the dashboard UI (spec §13.4) — the BUNDLED ext-apps client App
+  // (dist/dashboard.html). Self-contained (one inline module script, inline CSS, no
+  // external resource → no CSP allowlist needed). It carries NO baked-in wiki data: the
+  // client App connect()s an App session and fetches the counts/timeline via the tools.
   registerAppResource(
     server,
     'm1 — Wiki Dashboard',
     UI_DASHBOARD,
-    { description: 'Self-contained dashboard UI: the five counts + the activity timeline, rendered from the live wiki.' },
+    { description: 'Bundled ext-apps client App: connects an App session and renders the five counts + the activity timeline, fetched live from the tools.' },
     async () => ({
-      contents: [{ uri: UI_DASHBOARD, mimeType: RESOURCE_MIME_TYPE, text: renderDashboardHTML(buildModel(WIKI_ROOT)) }],
+      contents: [{ uri: UI_DASHBOARD, mimeType: RESOURCE_MIME_TYPE, text: readBundle('dashboard') }],
     }),
   );
 
-  // App resource: the activity-timeline UI (spec §11.3).
+  // App resource: the activity-timeline UI (spec §13.4) — the bundled client App
+  // (dist/list.html).
   registerAppResource(
     server,
     'm1 — Activity Timeline',
     UI_LIST,
-    { description: 'Self-contained activity-timeline UI, rendered from the live wiki.' },
+    { description: 'Bundled ext-apps client App: connects an App session and renders the activity timeline, fetched live from the tools.' },
     async () => ({
-      contents: [{ uri: UI_LIST, mimeType: RESOURCE_MIME_TYPE, text: renderListHTML(buildModel(WIKI_ROOT)) }],
+      contents: [{ uri: UI_LIST, mimeType: RESOURCE_MIME_TYPE, text: readBundle('list') }],
     }),
   );
 

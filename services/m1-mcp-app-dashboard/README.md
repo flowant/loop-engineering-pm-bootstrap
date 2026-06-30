@@ -9,16 +9,21 @@ It runs in two modes:
 - **stdio MCP App** (default) — three tools: `status_dashboard` (counts) and
   `status_list` (the activity timeline) are **App tools** carrying
   `_meta.ui.resourceUri = ui://m1-dashboard/<name>.html`; `status_item` (open one
-  activity by id) is a plain tool. Two **App resources** serve each UI HTML
-  (`resources/read`, MIME `text/html;profile=mcp-app`), rendered from the live wiki — so
-  a host (e.g. Claude Desktop) can render the dashboard from the tool.
+  activity by id) is a plain tool. Each UI resource is a **bundled ext-apps client App**
+  (`dist/<app>.html`, built by `npm run build`) — **not** server-rendered HTML: the host
+  opens an **App session**, the client App `connect()`s, fetches the data from the tools
+  via `callServerTool`, and renders into the DOM. That client bootstrap is what makes the
+  host render the UI (a static HTML blob does not — see the honest boundary).
 - **`--http` view** — a fully **self-contained** inline-HTML dashboard (no external
-  CDN/library) you can eyeball in a plain browser, no host required.
+  CDN/library), **server-rendered**, you can eyeball in a plain browser — no host
+  required (a plain browser has no MCP host to `connect()` to).
 
-> **Honest boundary.** The smoke proves the **server side** of the ext-apps App
-> contract (the UI is advertised, the resource is served, the bytes are self-contained
-> and live). It does **not** prove a host actually *renders* that resource — there is no
-> host in the test loop.
+> **Honest boundary.** The smoke proves the **server side**: each UI resource is a
+> **bundled client App** (one inline module script, ext-apps traces, inline CSS, zero
+> external resource references, referencing the tools it calls), served with the mcp-app
+> MIME; and the **shared renderer** is correct in node. It does **not** prove a host
+> (Claude Desktop) actually opens the App session and *paints* the DOM — that needs a real
+> host + browser and is **user-verified** (rebuild + restart the host).
 
 This is the code tree; it lives **outside** the wiki by design (schema §9). The
 project's wiki artifacts (overview, the authoritative spec, the build sprint) live
@@ -29,30 +34,43 @@ contract this code is built to).
 
 ```
 services/m1-mcp-app-dashboard/
-├── package.json        # "type":"module"; deps: @modelcontextprotocol/{sdk,ext-apps};
-│                       #   scripts: start, http, smoke  (node_modules is gitignored)
+├── package.json        # "type":"module"; deps @modelcontextprotocol/{sdk,ext-apps};
+│                       #   devDeps vite + vite-plugin-singlefile; scripts: start, http,
+│                       #   build, smoke   (node_modules + dist are gitignored)
+├── build.mjs           # bundles each ui/<app>.html into one self-contained dist/<app>.html
+│                       #   (vite + vite-plugin-singlefile)
+├── ui/                 # the ext-apps CLIENT App source (authored, not bundled)
+│   ├── dashboard.{html,js}  # imports App -> ontoolresult -> connect -> callServerTool ->
+│   └── list.{html,js}       #   render into the DOM (the bundle the host actually renders)
 ├── src/
 │   ├── wiki-stats.js   # pure read-only data layer — computeStats / listActivities /
 │   │                   #   readActivity (path-confined) / buildModel  (NO dependency)
-│   ├── render.js       # pure, self-contained HTML renderers (dashboard + list views)
-│   └── server.js       # mode dispatch: ext-apps MCP App server (stdio)  OR  --http view
+│   ├── render-html.js  # pure, browser-bundlable renderer: STYLE_CSS + body builders
+│   │                   #   (client App) + document wrappers (--http). NO node:fs.
+│   └── server.js       # mode dispatch: ext-apps MCP App server (stdio, serves the
+│                       #   bundled client Apps)  OR  --http server-rendered view
+├── dist/               # BUILD ARTIFACT (gitignored): dist/<app>.html, rebuilt by the
+│                       #   verify_command — never committed
 └── test/
-    └── smoke.mjs       # spawns the server, speaks real JSON-RPC (tools + App resources)
-                        # AND curls the --http view; asserts vs an independent re-count;
-                        # prints `smoke PASS N/N`
+    └── smoke.mjs       # builds the bundles, spawns the server, speaks real JSON-RPC
+                        # (tools + App resources) AND curls the --http view; asserts vs an
+                        # independent re-count; prints `smoke PASS N/N`
 ```
 
 ## Run
 
 ```sh
+# Build the bundled client Apps into dist/ (required before the server serves them):
+npm run build
+
 # stdio ext-apps MCP App server (reads JSON-RPC from stdin, writes to stdout):
 node src/server.js
 
-# Local browser view (self-contained HTML; default port 8717, or pass one):
+# Local browser view (self-contained server-rendered HTML; default port 8717, or pass one):
 node src/server.js --http 8717        # then open http://127.0.0.1:8717/
 # (npm run http  also works)
 
-# Run the smoke test (the spec's verify_command):
+# Run the smoke test (the spec's verify_command — it builds the bundles itself):
 node test/smoke.mjs      # or: npm run smoke
 ```
 
@@ -78,21 +96,30 @@ The wiki root defaults to `../../../wiki` (the repo's wiki). Override with the
 (Numbers are whatever the wiki currently holds — computed live from the files, never
 hard-coded. The exact contracts are in `spec.md` §3.1 / §7 / §8.)
 
-## The App UI resources (ext-apps)
+## The App UI resources (ext-apps client Apps)
 
 `status_dashboard` and `status_list` are **App tools**: each carries
-`_meta.ui.resourceUri` pointing at a UI resource the host can render. Two App resources
-serve that HTML (`resources/list` / `resources/read`, MIME `text/html;profile=mcp-app`):
+`_meta.ui.resourceUri` pointing at a UI resource the host renders. Two App resources serve
+that UI (`resources/list` / `resources/read`, MIME `text/html;profile=mcp-app`):
 
-| resource uri | content |
-| --- | --- |
-| `ui://m1-dashboard/status_dashboard.html` | the five counts + the activity timeline |
-| `ui://m1-dashboard/status_list.html` | the activity timeline as a list |
+| resource uri | bundle | what it does |
+| --- | --- | --- |
+| `ui://m1-dashboard/status_dashboard.html` | `dist/dashboard.html` | connects an App session, fetches `status_dashboard` + `status_list`, renders the five counts + the timeline |
+| `ui://m1-dashboard/status_list.html` | `dist/list.html` | connects an App session, fetches `status_list`, renders the timeline |
 
-Each is rendered from the **live wiki** at read time by the same pure renderers as the
-`--http` view, so the dashboard resource is **byte-identical to `GET /`**, fully
-self-contained (inline CSS, no external CDN/library → no CSP allowlist needed), and
-byte-identical between reads. The exact contract is `spec.md` §11.
+Each resource is a **bundled ext-apps client App**, not server-rendered HTML: the source
+under `ui/` imports `App` from `@modelcontextprotocol/ext-apps`, registers `ontoolresult`,
+`connect()`s, fetches the model via `callServerTool`, and renders into the DOM with the
+shared `render-html.js`. `npm run build` (vite + `vite-plugin-singlefile`) bundles each into
+**one self-contained file** `dist/<app>.html` — one inline `<script type="module">`, inline
+CSS, **zero external resource references** (no `<script src>` / `<link href>` / `url(http…)`,
+so no CSP allowlist is needed). The bundle carries **no** baked-in wiki data — the counts and
+timeline are fetched **live** through the App session. The exact contract is `spec.md` §13.
+
+> **Why a client App and not static HTML?** Loop #10 served these resources as
+> server-rendered static HTML and they did not open in Claude Desktop. A host renders a UI
+> resource by opening an **App session** with a client App inside it — a static blob gives
+> the host nothing to `connect()` to. The client bootstrap is the fix (`spec.md` §13.1).
 
 ## The `--http` view
 
