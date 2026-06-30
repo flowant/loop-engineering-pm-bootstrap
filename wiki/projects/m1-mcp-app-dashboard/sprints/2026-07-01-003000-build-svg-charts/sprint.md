@@ -168,7 +168,7 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 ## Checkpoint
 
 - [x] Plan — sprint scaffold created (this file + 5 task files).
-- [ ] T1 — `spec.md` extended (§19 charts + §20 `verify_command`) **before** any code. [spec]
+- [x] T1 — `spec.md` extended (§19 charts + §20 `verify_command`) **before** any code. [spec]
 - [ ] T2 — `src/wiki-stats.js` + aggregates + `computeDashboard` (data-access functions unchanged); three Σ drift gates green in node. [build: data]
 - [ ] T3 — `src/render-html.js` + chart renderers + `chartsHtml` + CSS (node probe). [build: chart renderers]
 - [ ] T4 — `server.js` payload + `--http` charts; bundles rebuilt; versions bumped; README; `ui/` untouched. [build: server + bundles]
@@ -198,6 +198,13 @@ _(filled as tasks complete; newest at the bottom)_
   aggregates; `ui/` is untouched (the charts render through the shared `render-html.js`); and the
   honest boundary up front — the smoke proves the **server side + the pure functions/renderers in
   node + the `--http` curl**, **not** whether a host paints the charts (user-verified).
+- T1 done [spec] — extended [[projects/m1-mcp-app-dashboard/spec]] **before any code** (spec-first,
+  schema §9). Added **§19** (§19.1 the three aggregates `sprintStatusCounts`/`activitiesByDay`/
+  `opCounts` + `computeDashboard` + the **Σ drift gate in three shapes**; §19.2 the chart renderers
+  `donutSvg`/`sparklineSvg`/`hbarsSvg` with graceful degradation + CSP-safe inline SVG; §19.3 the
+  extended `status_dashboard` payload + `dashboardBodyHTML`/`--http` carrying the charts + `ui/`
+  unchanged; §19.4 the honest boundary) + **§20** the extended `verify_command`; §1 history note
+  updated. Committed before the code (provable from `git log`).
 
 ## Result
 

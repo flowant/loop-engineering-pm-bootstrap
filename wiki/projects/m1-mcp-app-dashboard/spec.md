@@ -43,6 +43,17 @@ A **local stdio MCP server** over a **pure, read-only data layer over the wiki f
 > tool + a `--http /category/<cat>` route. The new honest gate: `listCategory` is a second
 > view of what `computeStats` counts, so `count == list length == a shell re-count` (a
 > count↔list **drift gate**). Still **READ-ONLY**.
+> §19–§20 are the **loop-#14 delta** — the dashboard's flat counts gain **three
+> hand-rolled inline-SVG charts** of the wiki's distributions: a **DONUT** of the
+> sprint-status split (done vs in-progress), a **SPARKLINE** of activity count per day,
+> and **HORIZONTAL BARS** of the op distribution (the op palette reused). Adds three pure
+> read-only **aggregates** (`sprintStatusCounts`/`activitiesByDay`/`opCounts`) + a
+> `computeDashboard` layering on the existing functions; the `status_dashboard` payload is
+> **extended** via `computeDashboard` (the five counts stay at top level + a `charts` key).
+> Still **4 tools**, the #13 drift gate **unchanged**, the client App (`ui/`) **unchanged**.
+> The new honest gate generalizes #13's: each aggregate is a **partition of a scalar/list
+> count**, so **Σ aggregate == that count == a shell re-count** (the **drift gate in three
+> shapes** — zero faked chart numbers). Still **READ-ONLY**.
 > Each delta is added spec-first (committed **before** the code that satisfies
 > it). Everything stays a **pure function of the wiki files**, so the smoke can assert by
 > equivalence.
@@ -894,4 +905,165 @@ equivalence**, never a hard-coded number:
 `smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion
 count — never fabricated. The **honest boundary** (§17.7) stands: the server side + the pure
 functions in node + the `--http` curl are proven; the host's actual click/sort/refresh is
+user-verified.
+
+---
+
+# Loop-#14 delta — three inline-SVG charts of the wiki's distributions
+
+_Added **spec-first**: this section is committed **before** the code that satisfies it
+(provable from `git log`). Loops #8–#13 presented the wiki's numbers as a flat row of count
+**cards** + a timeline — totals, no sense of **distribution**. This delta turns those flat
+counts into **three hand-rolled, inline-SVG charts** (zero chart library, CSP-safe inline
+SVG/CSS only) of the underlying distributions, and adds the **read-only aggregates** that feed
+them. It is **READ-ONLY** (editing is the next loop). The **data layer stays pure** (§4): the
+data-access functions (`computeStats`/`listActivities`/`readActivity`/`buildModel`/`getDoc`/
+`resolveDoc`/`listCategory`) are **unchanged** except `buildModel`, whose `stats` is rewired to
+the new `computeDashboard`; the three new aggregates are pure (derive op/day from
+`listActivities` — the single source the timeline already uses — and status from the sprint
+files); the chart numbers are **the aggregates** (never fabricated); the colors are a
+**deterministic function of the data** (status→a fixed map, op→`OP_COLORS`). So §6's
+equivalence principle applies to every new surface, with the count↔list drift gate (§17.1)
+**generalized to a Σ-drift gate in three shapes**._
+
+## 19. Three inline-SVG charts + the read-only aggregates
+
+### 19.1 The data layer — three aggregates + `computeDashboard` (the Σ drift gate, three shapes)
+
+The data-access functions are **unchanged** (except `buildModel`, §19.3). **Three new**, pure,
+read-only exports are added, each a **partition of a count the product already derives**:
+
+- **`sprintStatusCounts(wikiRoot) → [{ status, count }]`.** Walks **every** `sprint.md` under
+  `wiki/` (the same domain `countSprints`/§3.1 `sprints` counts — real dirs only). A sprint is
+  classified **in-progress** iff its content has **≥1 unchecked checkbox** — a line matching
+  `^\s*- \[ \]` (anchored at line start, leading whitespace allowed, so an inline `- [ ]` in
+  prose is **not** matched) — **else done** (including the degenerate no-checkbox case). The
+  result is the **fixed-order** array `[{status:'done', count:D}, {status:'in-progress',
+  count:P}]` (a 0-count status is still listed, so the shape is stable). **Σ count == D+P ==
+  `computeStats(wikiRoot).sprints`** (shape 1: a scalar-count partition).
+- **`activitiesByDay(wikiRoot) → [{ date, count }]`.** Groups `listActivities(wikiRoot)` by its
+  `date` field (the leading `YYYY-MM-DD`), **sorted by `date` ascending** (chronological). **Σ
+  count == `listActivities.length` == `computeStats.activities`** (shape 2: a list-by-day
+  partition).
+- **`opCounts(wikiRoot) → [{ op, count }]`.** Groups `listActivities(wikiRoot)` by **`opOf(slug)`**
+  = the first `-`-segment of the activity `slug` (the **same** derivation the renderer's per-row
+  chip uses — both are `slug.split('-')[0]`; the data `slug` has a single source, `listActivities`).
+  **Sorted by `count` descending, then `op` ascending** (a deterministic tiebreak; biggest bar
+  first, good for the hbars). **Σ count == `computeStats.activities`** (shape 3: a list-by-op
+  partition).
+- **`computeDashboard(wikiRoot) → { activities, concepts, sources, skills, sprints, charts }`** —
+  `{ ...computeStats(wikiRoot), charts: { sprintStatus: sprintStatusCounts(wikiRoot),
+  activitiesByDay: activitiesByDay(wikiRoot), opCounts: opCounts(wikiRoot) } }`. It **layers on**
+  the existing functions and is the **single source** for the status/op chart data. The five
+  counts stay at the **top level** (so every §3.1/§7.1 invariant and every prior assertion holds
+  unchanged); the aggregates live under `charts`.
+- **Pure / deterministic.** `node:fs`/`node:path` only — **no `Date`, no `Math.random`, no
+  network, no write**. Each aggregate is sorted into a canonical order, so two calls on an
+  unchanged wiki return **byte-identical** arrays.
+- **The Σ drift gate, in three shapes (the load-bearing new invariant).** Each aggregate
+  enumerates a partition of a count `computeStats` already derives, by an **independent code
+  path**. Therefore: **`Σ sprintStatusCounts == sprints`**, **`Σ activitiesByDay == activities`**,
+  **`Σ opCounts == activities`**. The smoke (§20) asserts each Σ-equivalence **and** each
+  aggregate `== an independent shell re-count` (grep/sed/uniq) **and** that the **numbers the
+  charts render** equal those aggregates — so a chart cannot display a fabricated number. This is
+  the §17.1 count↔list drift gate **generalized**: a count and a Σ-reducible aggregate of it must
+  agree, in three shapes, and stay correct as the wiki grows (including this loop's own writes —
+  the sprint-status donut tracks the loop's own sprint flipping in-progress→done as its checkpoint
+  completes).
+
+### 19.2 The chart renderers (`donutSvg` / `sparklineSvg` / `hbarsSvg`) — pure, CSP-safe
+
+Three **new** pure renderers in `render-html.js` (browser-bundlable — **no `node:fs`/`Date`/
+`Math.random`/network**; injected text HTML-escaped; **deterministic**; **self-contained** — the
+`<svg>` carries **no `xmlns`** [an inline SVG in an HTML document needs none], so the output holds
+**no `http(s)://` literal**, and uses **no** `<script src>`/`<link href>`/`url(http…)`):
+
+- **`donutSvg(segments, opts) → HTML`.** `segments = [{ label, value, color }]`. A background ring
+  + one **`stroke-dasharray`** arc per **non-zero** segment (colored by `color`, a presentation
+  attribute — CSP-safe) + a **center total** (`Σ value`) + a **legend** (swatch + label + value).
+  **Graceful degradation:** `total == 0` → the background ring + a `0` total (no division by zero);
+  **exactly one non-zero segment → a full ring** (a single arc spanning the whole circle, **never a
+  NaN**).
+- **`sparklineSvg(points, opts) → HTML`.** `points = [{ label, value }]`. A `<polyline>` of the
+  values scaled to the SVG box + a filled **area** under it + a **dot** per point. **Graceful
+  degradation:** 0 points → an honest placeholder (no crash); **1 point → a single dot** (no line);
+  `max == 0` → a flat baseline (no division by zero).
+- **`hbarsSvg(items, opts) → HTML`.** `items = [{ label, value, color }]`. One **horizontal bar**
+  per item, width ∝ `value / max`, `fill` = the item's `color` (**reused from `OP_COLORS`**), +
+  the label + the value. **Graceful degradation:** 0 items → a placeholder; `max == 0` → zero-width
+  bars with labels (no crash).
+- **`chartsHtml(charts) → HTML`.** A `.charts` section of three titled chart cards: maps
+  `charts.sprintStatus`→donut segments (a fixed `STATUS_COLORS` map: done / in-progress),
+  `charts.activitiesByDay`→sparkline points, `charts.opCounts`→hbars items (op→`OP_COLORS`, with the
+  `OP_FALLBACK` hue for an unknown op). Returns `''` when `charts` is falsy (graceful — a crafted
+  model without charts renders no chart section, no crash). Chart markup uses **distinct** classes
+  (never the `chip` class, which the multi-color smoke counts).
+
+The chart CSS is added to `STYLE_CSS` (still self-contained — system fonts, no `url()`, no external;
+keeps `grid-template-columns` + `#0f1115`). Colors that vary per datum are **presentation attributes**
+(`fill`/`stroke`), not the `style` attribute — CSP-safe.
+
+### 19.3 The extended `status_dashboard` payload (+ `dashboardBodyHTML` + `--http`)
+
+- **`status_dashboard`** now returns **`computeDashboard(WIKI_ROOT)`**: `structuredContent` =
+  `{ activities, concepts, sources, skills, sprints, charts }` (the five counts **unchanged at top
+  level** + the `charts` object), `content[0].text` = its pretty-printed JSON. Every §3/§4 guarantee
+  holds (deterministic, read-only, content==structuredContent, two calls byte-identical). It stays a
+  **plain count tool** with a UI (§11.2) — **no new tool** (still **4**: `status_dashboard`,
+  `status_list`, `status_item`, `status_category`).
+- **`dashboardBodyHTML(model)`** renders `chartsHtml(model.stats.charts)` (after the refresh toolbar,
+  before the count cards), so the home view shows the three charts above the (still-clickable, #13)
+  navigation cards + the timeline. The **client App (`ui/`) is unchanged**: its `fetchModel` already
+  sets `model.stats = status_dashboard.structuredContent` (now carrying `charts`) and passes the
+  model to `dashboardBodyHTML` — so the charts flow through with **zero `ui/` edits** (`git diff`
+  proves `ui/` byte-identical).
+- **`buildModel(wikiRoot)`** is rewired so its `stats` is `computeDashboard(wikiRoot)` (was
+  `computeStats`). Consequently the **`--http GET /`** view (`renderDashboardHTML(buildModel)`) and
+  **`/api/status`** (the JSON model) both carry the charts. `GET /` stays **self-contained** by the
+  §9 strict test (no `http(s)://` — the chart SVGs carry no xmlns/URL); `/api/status.stats ==
+  status_dashboard` output. `GET /category`/`/doc` (§17.6/§15.6) are **unchanged**.
+
+### 19.4 Honest boundary (what this delta does and does not prove)
+
+The smoke proves the **server side + the pure functions/renderers in node + the `--http` curl**:
+the three aggregates' **Σ == their counts (three ways)** and each **== a shell re-count**; the chart
+renderers produce the right SVG markup carrying the **real** aggregate numbers (donut total == Σ
+segments; hbar values == `opCounts`), render **deterministically**, **HTML-escape** injected text,
+are **self-contained**, and **degrade gracefully** (1-segment donut / 1-point sparkline / empty input
+→ no throw, no NaN); `dashboardBodyHTML` + `--http GET /` carry the three charts and stay
+self-contained; the bundle is **unchanged in shape**. It does **NOT** prove that **Claude Desktop
+opens the App session and paints the charts** — that needs a real host + browser, neither in a `node`
+smoke. That is **user-verified** (rebuild + restart). This persists loop #10–#13's boundary one
+notch: the bytes now carry chart markup, but the host's actual render is still the human's part.
+
+## 20. `verify_command` (loop-#14 — extends §5/§10/§12/§14/§16/§18)
+
+The `verify_command` is unchanged in form (`node test/smoke.mjs`, equivalently `npm run smoke`; it
+still builds the bundles first). The smoke now also asserts — **all by equivalence**, never a
+hard-coded number:
+
+- **(a) The three Σ drift gates over real JSON-RPC.** `status_dashboard.structuredContent.charts`
+  carries `sprintStatus`/`activitiesByDay`/`opCounts`; for each:
+  - `Σ sprintStatus.count == sc.sprints == an independent shell sprint count`, and **done** /
+    **in-progress** each `== a shell re-count` (grep the unchecked-checkbox pattern per `sprint.md`);
+  - `Σ activitiesByDay.count == sc.activities == shell`, and the per-day counts `== ls|sed|sort|uniq -c`;
+  - `Σ opCounts.count == sc.activities == shell`, and the per-op counts `== the shell op extraction`.
+- **(b) The chart renderers in node.** `donutSvg`/`sparklineSvg`/`hbarsSvg`: each emits `<svg`; the
+  donut has a `stroke-dasharray` arc + a center **total that == Σ segments**; the hbars carry the
+  **`opCounts` values** with the op colors; the sparkline has a `<polyline>` + dots == the number of
+  days. **Graceful degradation:** a **1-segment** donut → a full ring (no NaN, no throw); a
+  **1-point** sparkline → a dot, no line; **empty** input to each → an honest placeholder, **no
+  throw**. Injected `<&">` text is **HTML-escaped**; two renders are **byte-identical**;
+  self-contained (no `<script src>`/`<link href>`/`url(http…)`/`http(s)://`).
+- **(c) The live charts are rendered with real numbers.** `dashboardBodyHTML(buildModel)` carries the
+  three charts and the **donut total == sc.sprints**, the **hbar values sum == sc.activities**; the
+  `--http GET /` body (real curl) carries the three charts and stays self-contained by the §9 strict
+  test; `/api/status.stats == status_dashboard` output (now including `charts`).
+- **(d) Regression.** Every §5/§6/§10/§12/§14/§16/§18 assertion still passes — the five counts at top
+  level == the shell re-count; the #13 count↔list drift gate (4 tools, each category) unchanged; the
+  bundle still a self-contained client App referencing its tools + runtime; `ui/` untouched.
+
+`smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion count —
+never fabricated. The **honest boundary** (§19.4) stands: the server side + the pure
+functions/renderers in node + the `--http` curl are proven; the host's actual paint of the charts is
 user-verified.
