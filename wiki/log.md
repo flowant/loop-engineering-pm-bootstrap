@@ -233,3 +233,17 @@ serving the human curator [[concepts/workspace-as-agent]] §2.4 named). Wired
 **bidirectionally** to the six pages it drew on; registered in [[index]]; 5W1H at
 [[activities/2026-06-30-201957-query-honesty-as-ground-truth]]. Lint + evolve + retro
 entries deferred until each step actually runs.
+
+## [2026-06-30] lint | Post-query health-check (loop #5) — wiki clean; the grep -P watch-item bit
+
+Re-ran the v2 link-checker + Hangul check (re-run, not asserted). **Broken links:** of
+55 distinct targets, 48 OK / 7 MISS → **0 genuine** — 6 MISS are the documented
+false-positive class (backtick-wrapped illustrative syntax + the `[[^]]` regex +
+the `[[skills/<name>]]` placeholder), and the 7th (`skills/query-synthesize`) is the
+**legit within-loop forward link** to the skill the evolve step mints next (re-verified
+after evolve, below). **Orphans:** 0 — [[concepts/honesty-as-ground-truth]] has **10**
+inbound links. **Stale placeholders:** 0 (only legit Projects `(none yet)`).
+**English-only:** clean. **Honest first:** the carried portability watch-item **bit** —
+`command grep` (BSD grep) **errored on `-P`** for the Hangul scan and only the harness's
+**ugrep** wrapper supplied it; the watch-item is confirmed real, and the query skill
+must not hard-code `grep -P`.

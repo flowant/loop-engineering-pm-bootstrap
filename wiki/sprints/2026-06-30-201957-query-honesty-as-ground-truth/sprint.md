@@ -91,11 +91,11 @@ activities, retros) + the existing concept pages this query synthesizes over:
 
 ## Checkpoint
 
-- [ ] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
-- [ ] T1 — synthesize the answer → new concept page (outbound-wired with citations). [query: synthesize]
-- [ ] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
-- [ ] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
-- [ ] T4 — lint the query output (reuse the v2 link-checker) + record result. [query: lint]
+- [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
+- [x] T1 — synthesize the answer → new concept page (outbound-wired with citations). [query: synthesize]
+- [x] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
+- [x] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
+- [x] T4 — lint the query output (reuse the v2 link-checker) + record result. **PASS — wiki clean** (one legit forward link to the not-yet-minted skill).
 - [ ] Evolve — **mint [[skills/query-synthesize]]** (twice-rule fires) with a PASS/FAIL section; expose it. [the climax]
 - [ ] Capstone retro — close loop #5 + the five-sprint arc; honest gap accounting; sprint closed.
 
@@ -115,6 +115,36 @@ _(filled as tasks complete; newest at the bottom)_
   query skill to this second query); sprint-open entry appended to [[log]]. This is
   the **second query**, so this loop carries an **evolve** step the first query could
   not (the twice-rule).
+- T1 done [query: synthesize] — wrote [[concepts/honesty-as-ground-truth]]: the
+  question, the lens (the honesty invariant as a schema guardrail), a 6-row mapping
+  table (every cell cited — **yes**: honesty = anchor the loop in ground truth, not the
+  model's claims), a 4-part **"where it breaks"** synthesis (the agent **authors its
+  own memory** → honesty is a self-imposed substitute for an external ground-truth
+  oracle / broader than failure-recovery / "none" has no clean analogue / ChemCrow →
+  honesty outside self-assessment, for the human curator), and a verdict. Draws on all
+  six cited pages + spine.
+- T2 done [query: file-back] — wired all **6** cited pages back to
+  [[concepts/honesty-as-ground-truth]] with one surgical Related line each, contextual
+  to each page's role. Bidirectional; the new page is reachable from its sources +
+  spine ⇒ not an orphan. No source prose rewritten beyond the added line.
+- T3 done [query: spine + record] — registered in the spine: [[index]] gained the new
+  concept (flagged as the loop-#5 query synthesis), the loop-#5 activity, and the
+  loop-#5 sprint; [[log]] gained the **second `query`** op entry. 5W1H activity
+  [[activities/2026-06-30-201957-query-honesty-as-ground-truth]] written (human prompt
+  verbatim, actions summarized). Lint/evolve/retro log entries deferred.
+- T4 done [query: lint] — **PASS, wiki clean.** Re-ran the v2 link-checker + Hangul
+  check (re-run, not asserted): of 55 distinct `[[...]]` targets, **48 OK / 7 MISS**;
+  **0 genuine broken links** — 6 MISS are the documented false-positive class
+  (`` `[[...]]` `` / the `[[^]]` regex / `` `[[links]]` `` / `` `[[page]]` `` /
+  `` `[[skills/<name>]]` `` placeholder / `` `[[wiki-links]]` ``), and the 7th,
+  `skills/query-synthesize`, is the **legit within-loop forward link** to the skill the
+  evolve step mints next (to be re-verified after evolve). **Orphans:** 0 —
+  [[concepts/honesty-as-ground-truth]] has **10** inbound links. **Stale placeholders:**
+  0 (only legit Projects `(none yet)`). **English-only:** clean (0 Hangul).
+  **Portability watch-item BIT this loop (honest):** `command grep` (BSD grep) **errored
+  on `-P`** for the Hangul scan; it ran only via the harness's **ugrep** wrapper. The
+  watch-item carried since loop #3 is therefore **confirmed real**, not hypothetical —
+  a query skill should not hard-code `grep -P`.
 
 ## Result
 
