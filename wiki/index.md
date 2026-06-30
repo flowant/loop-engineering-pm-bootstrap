@@ -35,6 +35,7 @@ folder is the symlink target the CLI tool discovers skills through._
 - [[skills/ingest-source]] — **v3** · ingest one external source into the wiki (source page → concept page(s) → cross-source enrichment → spine → lint), with a PASS/FAIL verification section. Minted in loop #2 (first skill — the "twice → skill" trigger); **dogfooded in loop #3, which exposed a checker bug and fixed it to v2** (the link-checker now resolves skill/namespace pages, not just `<name>.md`); **v3 in loop #7** — its record step no longer writes the abolished `log.md` (now the Activities timeline + `index.md`).
 - [[skills/query-synthesize]] — **v2** · answer one cross-cutting question from the wiki **alone** (no new source), with citations → file the valuable finding back as a page wired bidirectionally → spine → lint. With a PASS/FAIL verification section. **The second skill — minted in loop #5 by the same "twice → skill" rule, on the second `query`** (loop #4 deferred it); its verification section closes the query-operation gaps G5–G7 (done-criteria · citation-faithfulness · value/non-redundancy) and refuses to hard-code `grep -P`. **v2 in loop #7** — its record step no longer writes the abolished `log.md`.
 - [[skills/lint]] — **v2** · run a deterministic **whole-wiki** health check across six dimensions (broken links · orphans · **spine-registration completeness** · stale placeholders · **format/vocabulary consistency** · English-only), report, and fix-or-honestly-record. With a PASS/FAIL verification section. **The third skill — minted in loop #6 via the OPERATOR-INSTRUCTED path** (schema §7 path 2), **not** the twice-rule (this was the first standalone lint, so the rule had not fired). The canonical owner of the wiki's link-checker, which [[skills/ingest-source]] §D and [[skills/query-synthesize]] §E embed as a subset; it adds the two whole-wiki dimensions those sub-steps never ran. **v2 in loop #7** — its **second dogfood** surfaced that dim 5 grepped the now-abolished `log.md`; the log-header sub-check was retired (dogfood-surfaced *fix*, like `ingest-source` v1→v2).
+- [[skills/build-mcp-tool]] — **v1** · build (or extend) a local MCP tool/server as a code product **outside** the wiki, **spec-first** (contract + `verify_command` committed before code), over a **pure read-only** data layer (no LLM/clock/random), proven by a **deterministic equivalence smoke** over the real interface (output == an independent re-count, never hard-coded) that reports an honest PASS count. With a PASS/FAIL verification section. **The fourth skill — minted in loop #9 by the AUTONOMOUS twice-rule** (schema §7 path 1), on the **second** build (loop #8, the first build, deferred it) — the exact symmetry of [[skills/ingest-source]] (2nd ingest) and [[skills/query-synthesize]] (2nd query). The `build` counterpart of the three wiki-operation skills, generalized from loops #8–#9.
 
 ## Concepts
 _Common concept pages under `concepts/`. (Folder created in loop #1.)_
@@ -67,8 +68,11 @@ _Common sprint records under `sprints/<time-slug>/`. (Folder created in loop #1.
 _Per-project isolated namespaces under `projects/<project-id>/` (WIKI artifacts
 only — README, spec, sprints). Each project's **code** lives outside the wiki at
 repo-root `services/<project-id>/` (schema §9)._
-- [[projects/m1-mcp-app-dashboard/README]] — **the first project** (loop #8): a local
-  **stdio MCP server** exposing `status_dashboard`, a deterministic read-only data
-  layer over THIS wiki (counts of activities · concepts · sources · skills · sprints;
-  no LLM). Contract: [[projects/m1-mcp-app-dashboard/spec]]; code at
-  `services/m1-mcp-app-dashboard/`.
+- [[projects/m1-mcp-app-dashboard/README]] — **the first project** (loop #8, extended
+  loop #9): a local **MCP server** over a deterministic read-only data layer for THIS
+  wiki. **Three tools** — `status_dashboard` (counts), `status_list` (the activity
+  timeline), `status_item` (open one activity, path-confined) — plus a **`--http`**
+  self-contained browser view (no external CDN/library). Contract:
+  [[projects/m1-mcp-app-dashboard/spec]] (§1–§6 m1 counts; §7–§10 the loop-#9 views
+  delta); code at `services/m1-mcp-app-dashboard/`. Smoke over JSON-RPC + curl:
+  **`smoke PASS 36/36`**.

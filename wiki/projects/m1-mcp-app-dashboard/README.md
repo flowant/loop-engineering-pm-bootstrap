@@ -57,3 +57,10 @@ asset (`wiki/skills`, `wiki/concepts`) until **two or more** projects use it.
   sources · skills · sprints, over real JSON-RPC, **smoke PASS 14/14**. Built spec-first;
   deterministic read-only data layer (no LLM). See
   [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/sprint]].
+- **Views (loop #9) — done.** Grew it into a **usable minimal view**: two more read-only
+  tools — `status_list` (the activity timeline) and `status_item` (open one activity by
+  id, **path-confined**) — plus a **`--http`** local-view mode serving a **fully
+  self-contained** inline-HTML dashboard (no external CDN/library). Spec delta first
+  ([[projects/m1-mcp-app-dashboard/spec]] §7–§10), smoke over real JSON-RPC **+ a `curl`**
+  of the view: **smoke PASS 36/36**. See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-223000-build-dashboard-views/sprint]].
