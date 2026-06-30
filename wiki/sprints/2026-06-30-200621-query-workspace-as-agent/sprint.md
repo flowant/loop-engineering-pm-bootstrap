@@ -73,7 +73,7 @@ retros) + the existing concept pages this query will synthesize over:
 ## Checkpoint
 
 - [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
-- [ ] T1 — synthesize the answer → new concept page (outbound-wired with citations). [query: synthesize]
+- [x] T1 — synthesize the answer → new concept page (outbound-wired with citations). [query: synthesize]
 - [ ] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
 - [ ] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
 - [ ] T4 — lint the query output (reuse the v2 link-checker) + record result.
@@ -95,6 +95,13 @@ _(filled as tasks complete; newest at the bottom)_
   [[log]]. This is the **first query** in the run; each task below maps to a clause
   of the gist's one-line query definition (search → synthesize-with-citations →
   file valuable findings back).
+- T1 done [query: synthesize] — wrote [[concepts/workspace-as-agent]]: the question,
+  the lens (Weng, cited), a 6-row mapping table (every cell cited), a 5-part **"where
+  it breaks"** section (labeled synthesis: skills≠tools / wiki rejects the MIPS fill /
+  sprint⊋planning / no slot for the human / brain-portability), and a verdict. Draws
+  genuinely on all 5 primary concept pages + [[skills/ingest-source]] + spine. Answer
+  in one line: wiki=long-term memory is the strongest leg, skills/ACI=tool-use the
+  loosest, and the lens has no component for the human curation the methodology prizes.
 
 ## Result
 

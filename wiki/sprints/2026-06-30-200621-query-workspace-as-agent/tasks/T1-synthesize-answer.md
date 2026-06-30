@@ -44,4 +44,14 @@ and capture the answer as **one new concept page**:
 
 ## Result
 
-_(filled on completion)_
+**Done.** Wrote `concepts/workspace-as-agent.md`. Structure: the question → the lens
+(Weng, cited [[concepts/agent-components]]) → **§1 mapping table** (6 rows, every cell
+cited) → **§2 where it breaks** (5 subsections, explicitly labeled synthesis) → §3
+verdict → Related. Genuinely draws on all **5** primary concept pages (the
+three-layer page woven into §2.1 as the schema/operating-instructions point, not a
+forced link) + [[skills/ingest-source]] (as an example of procedural memory) + the
+spine. Headline answers: wiki = long-term memory = **strongest** leg; sprint = planning
+= partly right (scale error, §2.3); skills/ACI = tool-use = **loosest** (conflates a
+tool, a memory, a principle, §2.1). Honesty: every factual claim cites a page; the
+four corrections + the missing-human-component finding (§2.4) are marked as the
+query's own synthesis, not smuggled in as sourced.
