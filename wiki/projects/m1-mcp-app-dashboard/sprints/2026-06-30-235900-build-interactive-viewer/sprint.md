@@ -180,15 +180,15 @@ product (`services/m1-mcp-app-dashboard/` + [[projects/m1-mcp-app-dashboard/spec
 
 ## Checkpoint
 
-- [ ] Plan — sprint scaffold created (this file + 6 task files).
-- [ ] T1 — `spec.md` extended (§15 viewer + §16 extended `verify_command`) **before** any code. [spec]
-- [ ] T2 — `src/md-render.js` (pure, `node:fs`-free hand-rolled markdown). [build: md-render]
-- [ ] T3 — `src/mermaid-svg.js` (pure, `node:fs`-free hand-rolled mermaid→SVG). [build: mermaid-svg]
-- [ ] T4 — `wiki-stats.js` +`resolveDoc`/`getDoc`; `render-html.js` +colors/doc renderers. [build: data + colors]
-- [ ] T5 — client runtime (drill-down/iframe/back-stack) + `server.js` `status_item`-by-ref + `/doc`; bundles rebuilt; README. [build: client App + server]
-- [ ] T6 — `smoke.mjs` extended + `verify_command` run; **smoke PASS N/N, exit 0**. [smoke]
-- [ ] Record — 5W1H activity + loop #12 registered in [[index]] Activities.
-- [ ] Retro — loop #12 closed; **[[skills/build-mcp-tool]] dogfooded** (fix-or-no-change, honest; no new skill); host-render boundary recorded.
+- [x] Plan — sprint scaffold created (this file + 6 task files).
+- [x] T1 — `spec.md` extended (§15 viewer + §16 extended `verify_command`) **before** any code (`spec(T1)` precedes every `build(T*)` in `git log`). [spec]
+- [x] T2 — `src/md-render.js` (pure, `node:fs`-free hand-rolled markdown; 30/30 node probe + all 97 wiki docs render). [build: md-render]
+- [x] T3 — `src/mermaid-svg.js` (pure, `node:fs`-free hand-rolled mermaid→SVG; flowchart + 5 dirs + graceful fallback). [build: mermaid-svg]
+- [x] T4 — `wiki-stats.js` +`resolveDoc`/`getDoc` (existing fns `+52/-0`); `render-html.js` +multi-color +doc renderers. [build: data + colors]
+- [x] T5 — client runtime (drill-down/single iframe/back-stack/event delegation) + `server.js` `status_item`-by-ref + `/doc`; bundles rebuilt; README. [build: client App + server]
+- [x] T6 — `smoke.mjs` extended (+42 assertions) + `verify_command` run; **smoke PASS 107/107, exit 0**. [smoke]
+- [x] Record — 5W1H activity [[activities/2026-06-30-235900-build-interactive-viewer]] + loop #12 registered in [[index]] Activities; re-ran the smoke after the record write (activities 12→13) → still **107/107** (equivalence held).
+- [x] Retro — loop #12 closed; **[[skills/build-mcp-tool]] dogfooded → v4** (no new skill — fifth build); host click→render boundary recorded.
 
 ## Task index
 
@@ -215,11 +215,210 @@ _(filled as tasks complete; newest at the bottom)_
   front — the smoke proves the **server side + the pure renderers in node + the
   `--http /doc` curl**, **not** whether a host handles a click, swaps the iframe,
   and paints (that is user-verified).
+- T1 done [spec] — extended [[projects/m1-mcp-app-dashboard/spec]] **before any code**
+  (spec-first, schema §9 — `spec(T1)` precedes every `build(T*)` in `git log`). Added **§15**
+  (§15.1 multi-color: op→chip + card tones, derived deterministically, equivalence-safe;
+  §15.2 `resolveDoc`/`getDoc` + `status_item` by stem+ref, confined; §15.3 the hand-rolled
+  `md-render` subset + graceful degradation; §15.4 the hand-rolled `mermaid-svg` + graceful
+  unsupported; §15.5 the interactive client App — single iframe, back-stack, event
+  delegation; §15.6 `--http /doc/<ref>`, self-contained **by resource reference**; §15.7 the
+  honest boundary) + **§16** the extended `verify_command`. §1 history note updated.
+- T2 done [build: md-render] — `src/md-render.js`, a pure leaf module (imports nothing,
+  `node:fs`-free). Escape-first; code spans fenced behind **PUA sentinels via
+  `String.fromCharCode`** (caught + fixed a first-draft bug where the sentinels were stripped
+  on write → would have wrapped every digit in `<code>`; the rewrite keeps the source
+  grep-clean — verified **0** PUA/NUL chars in source). `_italic_` only free-standing so
+  `snake_case` survives. **Verified by node:** 30/30 probe (every rule, escaping, frontmatter,
+  determinism, the mermaid hook) + **all 97 wiki `.md` render without throwing**.
+- T3 done [build: mermaid-svg] — `src/mermaid-svg.js`, pure. `flowchart`/`graph` TD/TB/LR/RL/BT
+  → a layered layout → inline SVG (inline `<marker>` arrowhead = a fragment ref; **no `xmlns`**
+  → zero `http(s)://` literal). Unsupported types → a graceful fallback (names the type +
+  escaped source), the whole render wrapped so it **never throws**. **Verified by node:** the
+  flowchart shape, all 5 directions, edge labels, every unsupported type degrading without a
+  throw (the source is escaped), escaping, determinism, self-containment.
+- T4 done [build: data + colors] — `wiki-stats.js` **+`resolveDoc`/`getDoc`** (charset
+  allowlist + `..`/empty-segment ban + containment backstop), the four existing functions
+  **byte-identical** (`git diff`: `+52/-0`). `render-html.js` gained `opOf` + `OP_COLORS`
+  (+fallback) + `CARD_TONES` (CSS generated from the maps) + `docBodyHTML`/`renderDocHTML`
+  (md-render + mermaid-svg), staying pure + browser-bundlable; existing exports kept.
+  **Verified by node:** 25/25 (getDoc bytes == `wc -c`, skill `SKILL.md` resolution,
+  confinement → null, chip count 12 == activities 12, every op == first slug segment, the
+  doc document self-contained by resource reference + deterministic + not-found graceful).
+- T5 done [build: client App + server] — a shared `ui/client-runtime.js` (browser-only) wires
+  the interactive viewer: multi-color home + **drill-down via event delegation** into **one
+  reusable sandboxed `<iframe>`** (no `allow-scripts` → no `eval`) with a **home↔item
+  back-stack** ("Back"); `dashboard.js`/`list.js` became thin entries. `server.js`:
+  `status_item` generalized (`{id}` legacy **or** `{ref}` getDoc) + a **`--http /doc/<ref>`**
+  route; versions → `0.5.0`. **Verified before commit:** the two bundles are self-contained +
+  now reference `status_item` + an iframe trace (16/16); `status_item`-by-ref over real
+  JSON-RPC (8/8); `/doc` over real curl (renders, self-contained, traversal/unknown → 404).
+  README refreshed.
+- T6 done [smoke] — extended `test/smoke.mjs` with **42** assertions, all by **equivalence**
+  (ground truth recomputed by shell `ls`/`wc`/`sed`), ran the `verify_command`: **`smoke PASS
+  107/107`, exit 0** (literal output) — md-render + mermaid-svg in node, `status_item`-by-ref
+  + `getDoc`/`resolveDoc`, `--http /doc` curl, multi-color, the bundle, all prior as
+  regression. The negative/confine cases fire (unknown tool/method/resource, traversal
+  ref/id, unsupported-mermaid graceful, `/doc` traversal → 404).
+- Record done — wrote [[activities/2026-06-30-235900-build-interactive-viewer]] (human prompt
+  verbatim) + registered loop #12 in [[index]] (Activities + Skills v4 + Projects). **Re-ran
+  the smoke after the activity write** (activities 12→13): the chip count tracked to 13, the
+  timeline count to 13, **still `107/107`** — the equivalence assertion (never hard-coded)
+  survived the loop's own write, the fifth time this gate has held across a wiki change.
+- Retro done — **[[skills/build-mcp-tool]] dogfooded → v4** (no new skill — fifth build); the
+  honest boundary recorded (host click→render is user-verified). Sprint closed.
 
 ## Result
 
-_(filled at close)_
+**Goal met, in full — every clause.** The m1 App UI is now an interactive, multi-color,
+**read-only** viewer: (1) [[projects/m1-mcp-app-dashboard/spec]] gained **§15–§16**, committed
+**before** the code (`spec(T1)` `0c50a37` precedes every `build(T*)` in `git log`); (2)
+**multi-color** — per-op chips (`opOf(slug)` + `OP_COLORS`+fallback) + per-card tones,
+generated from the maps, **pure presentation derived from the data** (the §6 equivalence gate
+untouched; chip count == activities); (3) **drill-down** — a shared client runtime renders any
+wiki doc in a **single sandboxed `<iframe>`** with a **home↔item back-stack** ("Back") via
+**event delegation** (home view + in-iframe), calling `status_item`; (4) **`src/md-render.js`**
+— a pure, **zero-library, `node:fs`-free** hand-rolled markdown renderer (the §15.3 subset +
+graceful degradation; all 97 wiki docs render without throwing); (5) **`src/mermaid-svg.js`** —
+a pure, `node:fs`-free hand-rolled flowchart/graph→SVG renderer (TD/TB/LR/RL/BT; **unsupported
+types fall back gracefully, no crash**); (6) data layer **`getDoc`/`resolveDoc`** added (the
+four existing functions **unchanged**, `+52/-0`), **`status_item` generalized** by stem+ref
+(confined), a **`--http /doc/<ref>`** route (self-contained **by resource reference**); (7) the
+deterministic smoke **builds the bundles** then asserts the renderers (node + `/doc` curl) +
+the data layer + the multi-color + the bundle + every prior assertion over **real JSON-RPC +
+node + curl**: **`smoke PASS 107/107`, exit 0**, every value cross-checked against an
+**independent re-count**, re-verified green after the loop's own activity write (12→13); (8)
+5W1H activity recorded + spine updated; (9) **no new skill** (fifth build) —
+[[skills/build-mcp-tool]] **dogfooded and fixed to v4**. Everything stays **CSP-safe** (inline
+SVG/CSS only, zero external CDN/library) and **read-only**. Final inventory: **3 sources · 7
+concepts · 4 skills · 13 activities · 12 sprints (7 common + 5 project) · 1 project · 1 code
+product** (an ext-apps App: 2 App tools + 1 plain tool + 2 **interactive** bundled client-App
+UIs + the `--http` view incl. `/doc`).
 
 ## Retro
 
-_(filled at close)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+
+- **Goal:** every clause satisfied (see Result). Spec delta committed before code · multi-color
+  (chips + tones, equivalence-safe) · drill-down (single iframe + back-stack + event
+  delegation) · two hand-rolled pure renderers (markdown + mermaid, graceful) · `getDoc`/
+  `resolveDoc` + `status_item` by stem+ref + `--http /doc` · smoke `107/107` over the real
+  interface · 5W1H activity (human prompt verbatim) · spine updated · **build-mcp-tool
+  dogfooded → v4** (no new skill).
+- **Deliverables checked (by count, not asserted):** **1** spec delta (§15–§16); **3** new code
+  files (`md-render.js`, `mermaid-svg.js`, `ui/client-runtime.js`); **4** edited
+  (`wiki-stats.js` +getDoc/resolveDoc, `render-html.js` +color/doc, `server.js`,
+  `test/smoke.mjs`) + the thinned `ui/{dashboard,list}.js` + `package.json`/README; **1** skill
+  **fixed** (`build-mcp-tool` v3→v4); **1** activity; [[index]] (Activities + Skills + Projects).
+  Smoke: **107/107** real PASS (up from 65/65 — +42 assertions), exit 0, re-verified green as
+  the wiki grew within the loop (activities 12→13). `dist/` is a gitignored build artifact
+  (rebuilt by the verify_command, never committed).
+
+**What worked (loop #12):**
+1. **Pure, leaf, hand-rolled renderers were the right shape for the CSP constraint — and stayed
+   deterministically provable.** `md-render`/`mermaid-svg` import nothing, touch no `node:fs`,
+   and are unit-testable in **node** — so the heaviest new logic (a markdown parser, a flowchart
+   layout) is asserted directly + over `--http /doc` via curl, even though the host's actual
+   click→paint is not. The CSP/`eval` ban that **forced** hand-rolling also kept the renderers
+   in the deterministic-smoke's reach. All **97** wiki docs render without throwing — graceful
+   degradation made real, not claimed.
+2. **The equivalence machinery survived a THIRD kind of surface — an interactive one.** From
+   counts (#8) → views (#9) → App resource (#10) → bundled client App (#11) → an interactive
+   viewer (#12), the gate held: the data layer + renderers stayed pure, the new colors are
+   deterministic functions of the data, and the smoke stayed green through the loop's own writes
+   at `107/107`. The single loop-#8 choice (assert by equivalence, never a hard-coded number)
+   has now held across **five** builds.
+3. **The third dogfood of `build-mcp-tool` found a real, NEW gap (not a re-find).** v2/v3 were
+   about the App/bundle surface; v4 is about a different axis entirely — **how to hand-roll a
+   renderer honestly when a library is forbidden**. The skill had no rule for it, and the build
+   exercised it heavily, so the fix (bounded subset + graceful-degradation testing + grep-clean
+   source + the interaction boundary) is genuinely additive. The **fix-path** compounding
+   reproduced a **third** time on `build`, on a fresh axis.
+4. **The honest boundary got one layer deeper AND more precise.** #11 said "host render not
+   proven (the App session + paint)". #12 says: even granting the paint, **handling a click —
+   the delegated listener, the iframe swap, the back-stack pop — is also unproven by a `node`
+   smoke**. The smoke proves the renderers + the bundle's *shape* (it references `status_item` +
+   an iframe runtime); the interaction is the human's part. Stated plainly in spec §15.7, the
+   activity, the README, and skill §F.
+
+**What didn't / honest caveats (loop #12):**
+1. **Host interaction still NOT proven — the persistent, now-deeper caveat.** The smoke runs no
+   DOM: it cannot click a row, swap an iframe, or pop the back-stack. The client-runtime's event
+   delegation + single-iframe drill-down is **authored to the contract and unit-reasoned, but
+   its live behavior is user-verified** (rebuild + restart Claude Desktop). This is the boundary
+   the operator asked to state plainly, one layer past #11.
+2. **The hand-rolled renderers are a BOUNDED subset, by design — said out loud.** `md-render` is
+   not CommonMark (setext headings, reference links, HTML blocks, deep-nesting edge cases degrade
+   to escaped text); `mermaid-svg` renders **only** flowchart/graph with a **heuristic** layout
+   (shapes approximated; sequence/class/gantt/… → an honest fallback). The value is that the
+   boundary is **documented and tested** (graceful, no crash), not that the renderers are
+   complete. A future loop could widen either subset.
+3. **A real first-draft bug, caught by node before commit (honest).** The first `md-render` draft
+   used bare numeric placeholders for code spans (the PUA sentinels were silently stripped on
+   write) — which would have wrapped **every digit** in the text in `<code>`. The node probe's
+   "digits NOT wrapped" check caught it; the fix builds the sentinels with `String.fromCharCode`
+   and the source was verified **0** PUA/NUL chars. The verify-before-commit discipline did its
+   job; the lesson is now in skill v4 (grep-clean source).
+4. **Carry-overs, unchanged (honest):** [[skills/ingest-source]]'s D.4 still uses `grep -rlP` (a
+   standing item for the next *ingest* dogfood); **G-cross-skill-dedup** (the link-checker living
+   in multiple skill copies) is neither widened nor closed; the project's `{concepts,sources}/`
+   remain intentionally empty; no wiki doc actually contains a `mermaid` fence yet, so the
+   mermaid renderer is proven on **crafted** input + graceful real-doc rendering, not on a live
+   wiki diagram (honest — the renderer is ready for when one appears).
+
+**Gap accounting (honest — the point of this validation run).**
+- **G-build-dogfood-fixes-skill (headline) — the fix mechanism reproduces a THIRD time on
+  `build`, on a NEW axis.** Loops #10/#11 fixed the App/bundle surface (v2/v3); loop #12 fixes a
+  *different* dimension — **hand-rolling a renderer honestly under a CSP/`eval` ban** (bounded
+  subset + graceful degradation + grep-clean source) and the **interaction** boundary. Three
+  dogfoods, three real fixes, each on a distinct axis — the compounding `build` skill keeps
+  surfacing latent assumptions the moment a build exercises new ground. The loop's positive
+  finding.
+- **G-renderer-under-CSP (NEW) — a genuinely new build pattern the methodology had not met.**
+  Every build #8–#11 either took no UI-rendering dep or rendered with its own tiny string
+  templates. #12 is the first to need a **real renderer** (markdown, a graph layout) where the
+  obvious library is **forbidden** (the host blocks `eval`). The honest practice — hand-roll a
+  pure, leaf, `node:fs`-free renderer with a **documented bounded subset** and a **graceful-
+  degradation smoke** — is now in skill v4 / spec §15.3–§15.4, but **not** in schema §9, which
+  says nothing about UI-rendering under a CSP constraint. Flagged for §9 to consider.
+- **G-interaction-boundary (NEW) — the deterministic-smoke boundary, characterized one layer
+  deeper.** #10 found a `node` smoke can't drive a host renderer; #11 characterized "served ≠
+  rendered"; #12 characterizes "**rendered ≠ interactive**": even a host that paints the bundle
+  must still run the delegated click handlers + iframe swap, which a `node` smoke never
+  exercises. The honest practice — prove the renderers + the bundle's *shape* (it references the
+  tools + an iframe runtime), then hand the click→paint to user verification — is in v4/§15.7
+  but not schema §9. Flagged.
+- **G-verify-grep-source-hygiene (NEW, minor but sharp) — a verification-hygiene rule the PUA
+  bug surfaced.** A smoke/verify that greps source for forbidden tokens is only honest if the
+  source is **grep-clean**: an in-band sentinel must be built with `String.fromCharCode`, never
+  a **literal NUL or raw PUA char** (invisible, uneditable, and it would defeat the grep). And
+  build-only tokens must be asserted on the **built artifact**, not the source. Fixed in v4 §3/§C;
+  recorded so it does not recur.
+
+**Evolve (skill) — DOGFOODED + FIXED [[skills/build-mcp-tool]] v3→v4 (no new skill; honest).**
+The **fifth** build, so the skill already exists (minted loop #9; v2 #10, v3 #11); the §7 evolve
+step is a **dogfood**, and it surfaced a real gap (no discipline for a hand-rolled renderer under
+a CSP/`eval` ban), so the skill was **fixed to v4**: step 3 gained the hand-rolled-renderer rule
+(bounded subset · graceful degradation · don't-claim-a-full-engine · grep-clean source), §C the
+renderer smoke gate (node + real transport + graceful degradation + assert-on-built-artifact), §E
+the rendered-doc self-containment-by-resource-reference note, and §F the **interaction** boundary
+(click→iframe→paint is user-verified). The data layer / spec-first / equivalence-smoke core is
+**unchanged** — the fifth consecutive build with it intact. **Zero skills minted, one fixed** —
+the truthful state, the schema §7 **FIX** path, the **third** time it has fired on `build`.
+
+**Close.** Loop #12 is the methodology's fifth `build` and the one that makes the read-only m1
+App **interactive and legible**: per-op color chips + card tones make the six wiki operations
+visible at a glance, and a click on any row / link / `[[ref]]` opens that doc — rendered by two
+**hand-rolled, dependency-free, pure** renderers (markdown + mermaid→SVG, forced hand-rolled by
+the host's `eval` ban) — in a **single sandboxed iframe** with a home↔item back-stack, all via
+event delegation. It did so while keeping every surface a **deterministic, read-only** function
+of the wiki files (the four existing data-layer functions untouched), proven by an equivalence
+smoke that survived a **third kind of surface** (interactive) and the loop's own writes at
+**107/107**. The honest signature: a spec **delta** committed before the code; a real first-draft
+bug **caught by node before commit**; the **third dogfood** of the build skill fixing a genuinely
+**new** axis to **v4**; and — the load-bearing caveat, now deeper — a smoke that proves the
+**renderers + the bundle shape** while stating plainly that **whether the host handles a click,
+swaps the iframe, and paints is user-verified**. The workspace now holds **3 sources · 7
+concepts · 4 skills · 13 activities · 12 sprints · 1 project · 1 code product** (an ext-apps App
+with **interactive** bundled client-App UIs), **0 genuine** lint issues, and a methodology whose
+**fix**-path compounding has now reproduced **three times** on a code-build op — each on a
+distinct axis.
