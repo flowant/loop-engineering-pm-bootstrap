@@ -129,8 +129,8 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 
 ## Checkpoint
 
-- [ ] Plan — sprint scaffold created (this file + 4 task files).
-- [ ] T1 — `spec.md` extended (§11 App surface + §12 extended `verify_command`) **before** any code. [spec]
+- [x] Plan — sprint scaffold created (this file + 4 task files).
+- [x] T1 — `spec.md` extended (§11 App surface + §12 extended `verify_command`) **before** any code. [spec]
 - [ ] T2 — `render.js` gains `renderListHTML` + a shared shell (pure, self-contained). [build: render]
 - [ ] T3 — `server.js` stdio mode rebuilt on `McpServer` + ext-apps (App tools + App resources); deps added; `--http` kept. [build: server + deps]
 - [ ] T4 — `smoke.mjs` extended (App contract over JSON-RPC); **smoke PASS N/N, exit 0**. [smoke]
@@ -159,6 +159,18 @@ _(filled as tasks complete; newest at the bottom)_
   [[skills/build-mcp-tool]] and fixes it to v2** for the App-surface case. Honest boundary
   fixed up front: the smoke proves the **server-side** ext-apps contract, **not** whether
   a host actually renders the resource.
+- T1 done [spec] — extended [[projects/m1-mcp-app-dashboard/spec]] **before any code**
+  (spec-first, schema §9 — this commit precedes the `services/` edits in `git log`).
+  Added **§11 the ext-apps MCP App surface** (§11.1 stack & transport: `McpServer` +
+  `StdioServerTransport` + ext-apps, still newline JSON-RPC over stdio, now also
+  `resources/list`/`resources/read`; §11.2 the two **App tools** with
+  `_meta.ui.resourceUri = ui://m1-dashboard/<name>.html` + the normalized
+  `_meta["ui/resourceUri"]`, `status_item` plain; §11.3 the two **App resources** served
+  with MIME `text/html;profile=mcp-app`, rendered from the **live** wiki, self-contained /
+  CSP-safe, deterministic — the dashboard resource **byte-identical to `--http` `GET /``**;
+  §11.4 the **honest boundary** — server side proven, host render not) and **§12 the
+  extended `verify_command`** (the App contract by equivalence + the unknown-resource
+  `-32602` negative). §1 history note updated; §1–§10 left intact.
 
 ## Result
 

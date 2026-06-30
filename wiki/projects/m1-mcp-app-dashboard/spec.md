@@ -20,9 +20,12 @@ A **local stdio MCP server** over a **pure, read-only data layer over the wiki f
 | `--http` view (§9) | a **fully self-contained** inline-HTML dashboard to eyeball in a browser |
 
 > **History.** §1–§6 are the loop-#8 m1 contract (one tool, counts). §7–§10 are the
-> **loop-#9 delta** — two more read-only tools + the `--http` view, added spec-first
-> (this delta is committed **before** the code that satisfies it). Everything stays a
-> **pure function of the wiki files**, so the smoke can assert by equivalence.
+> **loop-#9 delta** — two more read-only tools + the `--http` view. §11–§12 are the
+> **loop-#10 delta** — the **ext-apps MCP App surface** (the two App tools' UI metadata +
+> the two `ui://` resources, served from the live wiki, so a host can render the
+> dashboard). Each delta is added spec-first (committed **before** the code that satisfies
+> it). Everything stays a **pure function of the wiki files**, so the smoke can assert by
+> equivalence.
 
 ## 2. Transport & protocol
 
@@ -208,3 +211,101 @@ adds, **all by equivalence** (never a hard-coded number):
 
 `smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal
 assertion count — never fabricated.
+
+---
+
+# Loop-#10 delta — the ext-apps MCP App surface
+
+_Added **spec-first**: this section is committed **before** the code that satisfies it
+(provable from `git log`). The product gains a **host-facing** surface — an
+[ext-apps](https://github.com/modelcontextprotocol) MCP **App** — so an MCP host (e.g.
+Claude Desktop) can render the dashboard UI from the tool itself. The loop-#9 `--http`
+view (§9) is a **local** HTTP server and does **not** open inside such a host; this delta
+adds the surface that does. The **data layer (§3.1/§4) is unchanged** — still a pure,
+read-only function of the wiki files — so §6's equivalence principle applies to the App
+surface too._
+
+## 11. The ext-apps MCP App surface
+
+### 11.1 Stack & transport
+
+- The default (stdio) mode is now built on the **official MCP SDK**: `McpServer` +
+  `StdioServerTransport` from `@modelcontextprotocol/sdk`, plus
+  `@modelcontextprotocol/ext-apps` for the App helpers. (Loops #8–#9 hand-rolled the
+  JSON-RPC loop; this is the first build to take a dependency — see the project README /
+  the loop-#10 retro for why: the App contract is the SDK's job, not hand-rolled.)
+- The wire protocol is unchanged in kind: **newline-delimited JSON-RPC 2.0 over stdio**.
+  The methods `initialize` / `notifications/initialized` / `tools/list` / `tools/call`
+  keep their §2 semantics; the SDK additionally serves `resources/list` / `resources/read`
+  (used by §11.3). The server advertises `tools` **and** `resources` capabilities.
+
+### 11.2 App tools (`registerAppTool`)
+
+`status_dashboard` (§3) and `status_list` (§7) are registered as **App tools**. Each is
+identical in input/result to its §3/§7 contract **plus** a UI pointer in `_meta`:
+
+| tool | `_meta.ui.resourceUri` |
+| --- | --- |
+| `status_dashboard` | `ui://m1-dashboard/status_dashboard.html` |
+| `status_list` | `ui://m1-dashboard/status_list.html` |
+
+- `registerAppTool` normalizes the metadata: `tools/list` carries **both**
+  `_meta.ui.resourceUri` **and** the legacy `_meta["ui/resourceUri"]` (same value), for
+  host backward-compatibility.
+- `status_item` (§8) stays a **plain** tool (`server.registerTool`) — **no** `_meta.ui`.
+  (A deliberate contrast: not every tool needs a view.)
+- Tool **results** are exactly as in §3/§7/§8 (counts twice; raw markdown; in-band
+  `isError`). Unknown **tool** → `isError` (in-band, per the SDK); unknown **method** →
+  JSON-RPC `-32601` (§2 unchanged).
+
+### 11.3 App resources (`registerAppResource`)
+
+Two **App resources** serve the UI HTML the tools point at:
+
+| resource uri | rendered by | content |
+| --- | --- | --- |
+| `ui://m1-dashboard/status_dashboard.html` | `renderDashboardHTML` | the five counts (§3.1) + the activity timeline (§7) |
+| `ui://m1-dashboard/status_list.html` | `renderListHTML` | the activity timeline (§7) as a focused list |
+
+- **`resources/read` result:** `{ contents: [ { uri, mimeType, text } ] }` where
+  `mimeType` = **`text/html;profile=mcp-app`** (`RESOURCE_MIME_TYPE`) and `text` = the
+  rendered HTML. `resources/list` lists both with the same MIME type.
+- **Live render.** Each read renders from the **live wiki** — `renderHTML(buildModel(WIKI_ROOT))`
+  at read time — so the UI reflects the wiki as it is now, not a snapshot.
+- **Self-contained / CSP-safe (no external CDN/library).** The served HTML contains **no**
+  `<script src=…>`, **no** `<link rel="stylesheet" href=…>`, and **no** `http(s)://`
+  resource URL — all CSS inlined. No `_meta.ui.csp` domain allowlist is needed because the
+  page loads **zero** external resources.
+- **Determinism.** The text is a **pure function of the wiki files** (no `Date`, no
+  `Math.random`), so two `resources/read` of the same uri return **byte-identical** text,
+  and the `status_dashboard` resource is **byte-identical to the §9 `--http` `GET /`** body
+  (the same renderer over the same model). All injected wiki text is HTML-escaped.
+
+### 11.4 Honest boundary (what this delta does and does not prove)
+
+This delta makes the product expose the **server side** of the ext-apps App contract:
+the tool advertises its UI (`_meta.ui.resourceUri`), the UI resource is served
+(`resources/read`, mcp-app MIME), and the served bytes are self-contained and live. It
+does **not** prove that an MCP **host** actually *renders* that resource — there is no
+host in the verification loop. "Opens inside Claude Desktop" is therefore asserted only up
+to **the bytes the server returns**, not the pixels a host draws (§12 reflects this).
+
+## 12. `verify_command` (loop-#10 — extends §5/§10)
+
+The smoke (`node test/smoke.mjs`) keeps every §5/§6/§10 assertion as **regression** and
+adds the App contract, **all by equivalence** (never a hard-coded number):
+
+- **App tool metadata** over JSON-RPC: `status_dashboard` and `status_list` carry
+  `_meta.ui.resourceUri` == the §11.2 `ui://` uri (and the normalized
+  `_meta["ui/resourceUri"]`); `status_item` carries **no** `_meta.ui`.
+- **`resources/list`** includes both §11.3 uris with MIME `text/html;profile=mcp-app`.
+- **`resources/read`** of each uri → `contents[0].mimeType` is the mcp-app MIME; `text` is
+  **self-contained** (no `http(s)://` / `<script src` / `<link `) and carries the **live**
+  timeline count + ≥1 real activity id; two reads are **byte-identical**.
+- **Cross-surface equivalence:** the `status_dashboard` resource `text` == the `--http`
+  `GET /` body (same renderer, same wiki).
+- **Negative:** `resources/read` of an unknown `ui://` uri → JSON-RPC `-32602`.
+
+`smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion
+count — never fabricated. The **honest boundary** (§11.4) stands: the server side is
+proven; the host render is not.
