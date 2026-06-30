@@ -15,7 +15,7 @@ description: >-
 
 # Skill — build-mcp-tool
 
-_Common skill · **v3** · minted in loop #9 after the **second** build, when the schema
+_Common skill · **v4** · minted in loop #9 after the **second** build, when the schema
 §7 "same kind of work twice → make a skill" rule fired — the **autonomous twice-rule**
 (path 1), the exact symmetry of [[skills/ingest-source]] (minted on the 2nd *ingest*)
 and [[skills/query-synthesize]] (minted on the 2nd *query*). Loop #8, the **first**
@@ -48,7 +48,21 @@ URLs. Step 4 + §C/§E/§F were generalized for the **bundled client App** (vite
 → one self-contained `dist/<app>.html`, served as static bytes via `readFileSync`; data fetched
 live, **not** baked in); the data layer / spec-first / equivalence-smoke remain **unchanged**.
 Generalized from the fourth build,
-[[activities/2026-06-30-235500-build-bundle-client-app]]._
+[[activities/2026-06-30-235500-build-bundle-client-app]]. **v4 (loop #12, the third dogfood —
+the fifth build):** dogfooding the **interactive multi-color viewer** exposed that the skill
+named no discipline for a **hand-rolled renderer forced by a CSP/`eval` ban** — when the host
+iframe blocks `eval`, the obvious library (`marked`, `mermaid`) **cannot** be bundled, so a rich
+UI must hand-roll its renderers. A hand-rolled renderer is honest **only** if it (a) documents
+its **bounded** supported subset, (b) **tests graceful degradation** — unsupported input renders
+as escaped text / an honest fallback, **never a crash** — and (c) does not claim a full engine.
+Two verification-hygiene notes came with it: keep the **source grep-clean** (no literal NUL/PUA
+sentinels — build them with `String.fromCharCode`, or a verify-grep trips), and assert
+**runtime-generated tokens on the built artifact**, not the source. And the host boundary
+extended from "renders" to **"handles interaction"**: a read-only **drill-down** (a click → a
+single iframe swap → paint, via event delegation) is **user-verified**, one layer deeper than a
+static render. Step 3 + §C/§E/§F were generalized; the **data layer / spec-first /
+equivalence-smoke core is unchanged** — the **fifth** consecutive build with it intact.
+Generalized from the fifth build, [[activities/2026-06-30-235900-build-interactive-viewer]]._
 
 ## When to use
 
@@ -105,6 +119,17 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
    `Math.random`, no LLM, no network, never a write**. Keep **representation separate
    from data** (e.g. a `render.js` that takes a model and returns HTML, importing no
    `fs`). Two calls on an unchanged wiki must return byte-identical results.
+   **Hand-rolled renderers under a CSP/`eval` ban (v4).** When the UI renders inside a host
+   iframe that blocks `eval` (an ext-apps App), a bundled `marked`/`mermaid`/CDN is **not an
+   option** — render rich content (markdown, mermaid, …) with **hand-rolled, pure, leaf
+   modules** (`node:fs`-free, so they bundle into the client App and are unit-testable in
+   node). A hand-rolled renderer is honest **only** if it: **documents its bounded supported
+   subset**; **degrades gracefully** — unsupported input becomes escaped text or an honest
+   "unsupported — showing source" fallback, **never a crash/throw**; and **does not claim a
+   full engine** (say "a heuristic layout", "a subset", not "CommonMark"). Keep the **source
+   grep-clean**: if you need an in-band sentinel, build it with `String.fromCharCode(0xE000)`
+   (a Private-Use-Area char) — **never a literal NUL or a raw PUA char in the source**, which
+   would trip a verify-grep and is invisible/uneditable.
 4. **Wrap it in the real interface.** A **stdio newline-delimited JSON-RPC 2.0** server:
    `initialize` / `notifications/initialized` (no reply) / `tools/list` / `tools/call`.
    Report **tool** errors in-band (`isError: true`); **protocol** errors as JSON-RPC
@@ -213,6 +238,14 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       the client App runs is asserted **separately in node** over the live model (live values
       by equivalence + escaping + determinism) — that, not the bundle, is where the live data
       is checked. → else FAIL.
+- [ ] **Hand-rolled renderer (only when one is built, v4).** The smoke imports the **pure
+      renderer in node** and asserts each supported construct produces the right markup,
+      injected text is **HTML-escaped**, output is **deterministic**, and — the load-bearing
+      honesty check — **unsupported input degrades gracefully** (escaped text / a fallback,
+      **no throw**); it also renders a **real wiki doc** without throwing. The same renderer
+      is exercised over the real transport too (e.g. a `--http /doc/<ref>` curl). Tokens that
+      exist only **after** a build (bundle contents) are asserted on the **built artifact**,
+      not the source. → else FAIL.
 - [ ] The run prints **`smoke PASS N/N`** with the two numbers **equal**, exits **0**,
       and the reported `N` is the **literal program output** — never fabricated. → else
       FAIL.
@@ -230,7 +263,10 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       library URL strings, so a bare-URL test gives false failures. Injected wiki text is
       **HTML-escaped** (asserted in the *server-rendered* surface against its body, and in the
       *pure renderer in node* for a bundled client App, whose bundle carries no rendered data).
-      → else FAIL.
+      A **server-rendered doc page** (e.g. `--http /doc/<ref>` rendering wiki markdown) is judged
+      self-contained by **resource reference** too, **not** by "no `http(s)://`": rendered content
+      legitimately carries external **hyperlink hrefs** (`<a href="https://…">`), which load nothing
+      (v4). → else FAIL.
 
 **F. Honesty.** Report the real `smoke PASS N/N`; record **no-skill** (first instance of
 a kind) / **no-change** / **estimates-as-estimates** as-is. State the **honest boundary**
@@ -245,11 +281,33 @@ session** and **paints the DOM** (running the client App's `connect()` + `callSe
 render needs a real host + browser, neither in a `node` smoke). Say so plainly — *exposing a
 bundled client App* is not *the host rendering it*; that is **user-verified** (rebuild +
 restart the host). Note too that "exposed but not rendered" already bit once: loop #10 served
-the resource as static HTML and it did not open, which is why v3 makes it a client App. → else
+the resource as static HTML and it did not open, which is why v3 makes it a client App. **For
+an interactive client App (v4):** the boundary goes one layer deeper than *renders* — a
+read-only **drill-down** (a click → a single-iframe swap → paint, via event delegation) is
+**user-verified** too: the smoke proves the **pure renderers** (in node + over the real
+transport) and the **bundle shape** (it references the tools + the drill-down runtime), but a
+`node` smoke drives no DOM, so *handling a click* is the human's part, stated plainly. → else
 FAIL.
 
 ## Changelog
 
+- **v4** (loop #12, the **third dogfood** — the fifth build) — running the **interactive
+  multi-color viewer** build *through* this skill exposed that it named **no discipline for a
+  hand-rolled renderer forced by a CSP/`eval` ban**. A host iframe that blocks `eval` cannot
+  bundle `marked`/`mermaid`, so a rich UI must hand-roll its renderers; the skill must say a
+  hand-rolled renderer is honest only if it **documents its bounded subset**, **tests graceful
+  degradation** (unsupported input → escaped/fallback, never a crash), and **does not claim a
+  full engine**. Generalized **step 3** (the hand-rolled-renderer-under-CSP rule + keep the
+  **source grep-clean**: `String.fromCharCode` sentinels, never a literal NUL/PUA char), the
+  **§C** smoke gate (assert the pure renderer in node — supported constructs + escaping +
+  determinism + **graceful degradation** + a real wiki doc — and over the real transport; assert
+  build-only tokens on the **built artifact**), **§E** (a server-rendered doc page is
+  self-contained by **resource reference**, since rendered content carries external hyperlink
+  hrefs), and **§F** (the host boundary extends from *renders* to **handles interaction** — a
+  read-only drill-down's click→iframe→paint is **user-verified**). The data layer / spec-first /
+  equivalence-smoke core is **unchanged** — the **fifth** consecutive build with it intact; a
+  dogfood-surfaced **fix**, like this skill's v1→v2→v3. Generalized from the fifth build,
+  [[activities/2026-06-30-235900-build-interactive-viewer]].
 - **v3** (loop #11, the **second dogfood** — the fourth build) — running the build *through*
   this skill exposed that v2 still described the App UI resource as **server-rendered
   self-contained HTML** (its `text` rendered live by the pure renderer) and tested
@@ -305,4 +363,5 @@ FAIL.
   [[activities/2026-06-30-221500-build-status-dashboard]] · loop #9
   [[activities/2026-06-30-233000-build-dashboard-views]] · loop #10 (first dogfood → v2)
   [[activities/2026-06-30-234500-build-ext-apps-app]] · loop #11 (second dogfood → v3)
-  [[activities/2026-06-30-235500-build-bundle-client-app]]. Spine: [[index]].
+  [[activities/2026-06-30-235500-build-bundle-client-app]] · loop #12 (third dogfood → v4)
+  [[activities/2026-06-30-235900-build-interactive-viewer]]. Spine: [[index]].
