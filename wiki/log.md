@@ -27,3 +27,17 @@ Schema `/CLAUDE.md` written and skill discovery wired
 (`.claude/skills → ../wiki/skills`). Bootstrap recorded in 5W1H at
 [[activities/2026-06-30-190842-bootstrap-setup-complete]]. Setup ends here; the
 first loop (sprint) starts only once a user goal is given.
+
+## [2026-06-30] sprint | Loop #1 opened — ingest the "LLM Wiki" source
+
+First operating loop. Common sprint
+[[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]] created; goal = ingest
+the lone `raw/` source into the wiki.
+
+## [2026-06-30] ingest | "LLM Wiki" (Karpathy) → source page + 3 concepts
+
+Ingested `raw/llm-wiki-gist.md` into [[sources/llm-wiki-karpathy]] plus
+[[concepts/llm-wiki]], [[concepts/three-layer-architecture]],
+[[concepts/wiki-operations]]; registered all in [[index]]. Created the lazy
+folders `sources/` and `concepts/` on first use. Detailed 5W1H:
+[[activities/2026-06-30-192056-ingest-llm-wiki-gist]].

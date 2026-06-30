@@ -16,4 +16,10 @@ detailed record.
 
 **Output.** Updated `index.md`, `log.md`; new activity file.
 
-**Result.** _(filled on completion.)_
+**Result.** DONE. `index.md`: added the ingest activity; filled the Concepts /
+Sources / Sprints sections (previously lazy-folder placeholders, now falsified by
+the real folders). `log.md`: appended the `sprint` and `ingest` entries (the
+`lint` entry is deferred to T4, so the log never claims a check that has not run
+yet). Wrote the activity `activities/2026-06-30-192056-ingest-llm-wiki-gist.md`
+with the human prompt verbatim, actions summarized, linked to the prior activity
+and all new pages.
