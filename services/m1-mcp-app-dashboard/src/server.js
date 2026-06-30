@@ -2,8 +2,10 @@
 // m1 MCP server with two run modes (see wiki/projects/m1-mcp-app-dashboard/spec.md):
 //   - default: an ext-apps MCP App server over newline-delimited JSON-RPC 2.0 on
 //     stdin/stdout, built on @modelcontextprotocol/sdk (McpServer + StdioServerTransport)
-//     + @modelcontextprotocol/ext-apps. It exposes three tools — status_dashboard /
-//     status_list (App tools with a UI), status_item (plain) — and two App UI resources.
+//     + @modelcontextprotocol/ext-apps. It exposes four READ-ONLY tools — status_dashboard /
+//     status_list (App tools with a UI), status_item / status_category (plain) — and two App
+//     UI resources, plus (loop #15) ONE gated WRITE tool, status_page_save, registered ONLY
+//     under ALLOW_WRITE=1 (G1, deny-by-default); read-only is the default.
 //     Each UI resource is a BUNDLED ext-apps CLIENT App (dist/<app>.html, built by
 //     `npm run build`), NOT server-rendered HTML: the host opens an App session, the
 //     client App connect()s + fetches the data via the tools, and renders (spec §13);
@@ -24,9 +26,17 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { computeDashboard, listActivities, readActivity, buildModel, getDoc, listCategory } from './wiki-stats.js';
 import { renderDashboardHTML, renderDocHTML, renderCategoryHTML } from './render-html.js';
+import { savePage } from './save.js';
 
 const SERVER_NAME = 'm1-mcp-app-dashboard';
-const SERVER_VERSION = '0.7.0';
+const SERVER_VERSION = '0.8.0';
+
+// G1 — the WRITE registration gate (spec §21.1). The gated writer status_page_save is
+// registered ONLY when ALLOW_WRITE=1. The --http mode never builds the MCP server, so the
+// writer is inherently stdio-only; this env check makes READ-ONLY the default even on stdio.
+// To enable the editor, run the stdio server with `"env": { "ALLOW_WRITE": "1" }` (then
+// rebuild the bundles + restart the host).
+const ALLOW_WRITE = process.env.ALLOW_WRITE === '1';
 
 // Wiki root: WIKI_ROOT env override, else ../../../wiki relative to this file
 // (services/m1-mcp-app-dashboard/src/server.js -> repo wiki/).
@@ -158,6 +168,43 @@ function buildMcpServer() {
       return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out };
     },
   );
+
+  // Gated WRITE tool (spec §21.1) — status_page_save, the SOLE writer. DENY-BY-DEFAULT:
+  // registered ONLY when ALLOW_WRITE=1 (G1), so with the default (read-only) config it is
+  // ABSENT from tools/list. It is a PLAIN tool (no _meta.ui — the editor is rendered
+  // client-side into the existing viewer, §21.3). All the guards live in save.js
+  // (G2 realpath confine · G3 server-authoritative frontmatter · G4 sha conflict · G6
+  // explicit-pathspec git + audit); the server just maps {ok:false} to an in-band isError.
+  if (ALLOW_WRITE) {
+    server.registerTool(
+      'status_page_save',
+      {
+        title: 'Save one wiki page (gated write)',
+        description:
+          'Save a markdown body back to ONE existing wiki page by `ref` (a wiki path with the ' +
+          '.md omitted). DENY-BY-DEFAULT and the SOLE writer: path-confined by realpathSync ' +
+          '(rejects ../symlink/outside), frontmatter is server-authoritative (the on-disk ' +
+          'frontmatter is re-attached; a client body\'s metadata is ignored), and writes use ' +
+          'sha256 optimistic concurrency (`baseSha256` must match the current file or the save ' +
+          'is rejected as a conflict). `commit:true` makes a real git commit (explicit ' +
+          'pathspec + audit). Returns {ref, path, bytes, sha256, committed}; any rejection -> isError.',
+        inputSchema: {
+          ref: z.string(),
+          body: z.string(),
+          baseSha256: z.string(),
+          commit: z.boolean().optional(),
+        },
+      },
+      async ({ ref, body, baseSha256, commit }) => {
+        const r = savePage({ wikiRoot: WIKI_ROOT, ref, body, baseSha256, commit: !!commit });
+        if (!r.ok) {
+          return { content: [{ type: 'text', text: `Save rejected: ${r.error}` }], isError: true };
+        }
+        const out = { ref: r.ref, path: r.path, bytes: r.bytes, sha256: r.sha256, committed: r.committed };
+        return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }], structuredContent: out };
+      },
+    );
+  }
 
   // App resource: the dashboard UI (spec §13.4) — the BUNDLED ext-apps client App
   // (dist/dashboard.html). Self-contained (one inline module script, inline CSS, no

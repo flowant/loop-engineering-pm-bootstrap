@@ -1,9 +1,9 @@
 {
   "name": "m1-mcp-app-dashboard",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
-  "description": "Local ext-apps MCP App server over a deterministic, read-only data layer for the LLM wiki: App tools status_dashboard (counts + three inline-SVG charts: sprint-status donut, activities-per-day sparkline, op-distribution bars) / status_list (each backed by a BUNDLED ext-apps client App UI resource) + plain tools status_item / status_category, plus a self-contained --http view (/, /category/<cat>, /doc/<ref>) with card→category navigation, sort, and refresh.",
+  "description": "Local ext-apps MCP App server over a read-only data layer for the LLM wiki PLUS a gated editor: four read-only tools — status_dashboard (counts + three inline-SVG charts: sprint-status donut, activities-per-day sparkline, op-distribution bars) / status_list (each backed by a BUNDLED ext-apps client App UI resource) + status_item / status_category — and ONE gated WRITE tool status_page_save (the sole writer in src/save.js, DENY-BY-DEFAULT: registered only under ALLOW_WRITE=1 + stdio, realpathSync path-confine, server-authoritative frontmatter, sha256 optimistic concurrency, explicit-pathspec git + audit), plus a self-contained --http view (/, /category/<cat>, /doc/<ref>).",
   "bin": {
     "m1-mcp-app-dashboard": "src/server.js"
   },

@@ -7,15 +7,27 @@ this methodology to building a **software product**. Per-project namespace under
 
 ## What this is
 
-A **minimal local stdio MCP server** that exposes one tool, **`status_dashboard`**,
-returning **deterministic** counts about THIS wiki — how many activities, concepts,
-sources, skills, and sprints it holds. It is a **pure, read-only data layer over the
-wiki files**: no LLM, no clock, no random — its output is a function of the files
-alone, so it can be smoke-tested by equivalence.
+A **local ext-apps MCP App server** for THIS wiki. It began (loop #8) as a single
+read-only `status_dashboard` tool over a **pure data layer over the wiki files** (no LLM,
+no clock, no random — smoke-tested by equivalence) and grew, loop by loop, into a charted,
+navigable, interactive **viewer**. As of loop #15 it exposes **five tools** — four
+**read-only** (`status_dashboard` counts + three inline-SVG charts; `status_list` the
+timeline; `status_item` opens any wiki doc; `status_category` lists one category) and **one
+gated WRITE** (`status_page_save`, the **sole writer**, isolated in `src/save.js`,
+**DENY-BY-DEFAULT**: registered only under `ALLOW_WRITE=1` + stdio).
 
-"m1" is milestone 1: the smallest honest slice — one tool, one set of counts, proven
-over real JSON-RPC. Later milestones may add views and more tools; each is a separate
-`build` loop with its own `spec.md` delta and smoke test.
+"m1" was milestone 1: the smallest honest slice — one tool, one set of counts. The arc
+reaches **m1 PARITY** at loop #15: the same surface that *shows* the wiki can now *edit*
+it, behind a deny-by-default gate. Each milestone is a separate `build` loop with its own
+`spec.md` delta and smoke test.
+
+### Enabling the editor (read-only is the default)
+
+The write tool is **absent** from `tools/list` unless the stdio server is run with
+`ALLOW_WRITE=1`. In a host (e.g. Claude Desktop) set it in the server config —
+`"env": { "ALLOW_WRITE": "1" }` — then **rebuild** the bundles (`npm run build`) and
+**restart** the host. With no `ALLOW_WRITE` the product is exactly the loop-#8–#14
+read-only App.
 
 ## Where things live (the code-vs-wiki separation, schema §9)
 
@@ -89,3 +101,22 @@ asset (`wiki/skills`, `wiki/concepts`) until **two or more** projects use it.
   second view of what `computeStats` counts, so `count == list length == a shell re-count`. Spec
   §17–§18. Still **READ-ONLY**, CSP-safe, hand-rolled. See
   [[projects/m1-mcp-app-dashboard/sprints/2026-07-01-001500-build-category-nav/sprint]].
+- **Three inline-SVG charts (loop #14) — done.** The flat counts gained three hand-rolled
+  inline-SVG charts of the wiki's distributions — a sprint-status **donut**, an
+  activities-per-day **sparkline**, op-distribution **horizontal bars** — fed by three pure
+  read-only aggregates (`sprintStatusCounts`/`activitiesByDay`/`opCounts`) + `computeDashboard`.
+  The honest gate generalized to **`Σ aggregate == the count == a shell re-count`** (the drift
+  gate in three shapes; zero faked chart numbers). Spec §19–§20, **smoke PASS 158/158**,
+  **dogfood → v6**. Still **READ-ONLY**. See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-07-01-003000-build-svg-charts/sprint]].
+- **Gated editor — the first WRITE (loop #15) — done · m1 PARITY.** Ended the read-only era:
+  added **`status_page_save`** (now **5 tools**), the **sole writer** isolated in `src/save.js`,
+  a **DENY-BY-DEFAULT** gate — **G1** registered only under `ALLOW_WRITE=1` + stdio · **G2**
+  `realpathSync` path-confine · **G3** server-authoritative frontmatter · **G4** sha256 optimistic
+  concurrency · **G6** explicit-pathspec git + an append-only audit log — each **smoke-tested
+  negatively against a temp fixture wiki**. The client viewer gained an in-place **✎ Edit**
+  (probe + textarea + debounced live preview + dirty guard + reload-after-save). The read-only
+  data layer (`wiki-stats.js`) stays **unchanged**. A write has no equivalence twin, so the
+  verification is **adapted** (gate negatives + a lossless round-trip; a real `commit:true` is
+  unit-tested, not asserted live; the host editor is user-verified). Spec §21–§22. See
+  [[projects/m1-mcp-app-dashboard/sprints/2026-07-01-010000-build-gated-editor/sprint]].
