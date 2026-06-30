@@ -22,11 +22,11 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
-import { computeStats, listActivities, readActivity, buildModel } from './wiki-stats.js';
-import { renderDashboardHTML } from './render-html.js';
+import { computeStats, listActivities, readActivity, buildModel, getDoc } from './wiki-stats.js';
+import { renderDashboardHTML, renderDocHTML } from './render-html.js';
 
 const SERVER_NAME = 'm1-mcp-app-dashboard';
-const SERVER_VERSION = '0.4.0';
+const SERVER_VERSION = '0.5.0';
 
 // Wiki root: WIKI_ROOT env override, else ../../../wiki relative to this file
 // (services/m1-mcp-app-dashboard/src/server.js -> repo wiki/).
@@ -96,22 +96,30 @@ function buildMcpServer() {
     },
   );
 
-  // Plain tool (no UI): status_item — open one activity by id (spec §8). Path-confined
-  // in the data layer; an invalid/unknown id yields an in-band isError.
+  // Plain tool (no UI): status_item — open ONE wiki doc and return its raw markdown
+  // (spec §8 generalized by §15.2). Resolve by `ref` (any wiki doc, getDoc) or the legacy
+  // `id` (an activity, readActivity — UNCHANGED). Path-confined in the data layer; an
+  // invalid/unknown id/ref (or neither given) yields an in-band isError.
   server.registerTool(
     'status_item',
     {
-      title: 'Open one activity',
+      title: 'Open one wiki doc',
       description:
-        'Open one activity by id and return its raw markdown (id/title/bytes/lines/content). ' +
-        'Read-only and path-confined to wiki/activities/. Unknown/invalid id -> isError.',
-      inputSchema: { id: z.string() },
+        'Open one wiki doc by `ref` (a wiki path with the .md omitted, e.g. concepts/llm-wiki, ' +
+        'skills/lint, activities/<id>) or the legacy `id` (an activity), returning its raw ' +
+        'markdown (ref/path/stem/title/bytes/lines/content). Read-only and path-confined to ' +
+        'wiki/. Unknown/invalid id/ref -> isError.',
+      inputSchema: { id: z.string().optional(), ref: z.string().optional() },
     },
-    async ({ id }) => {
-      const item = typeof id === 'string' ? readActivity(WIKI_ROOT, id) : null;
+    async ({ id, ref }) => {
+      let item = null;
+      if (typeof ref === 'string' && ref.length) item = getDoc(WIKI_ROOT, ref);
+      else if (typeof id === 'string' && id.length) item = readActivity(WIKI_ROOT, id);
       if (!item) {
         return {
-          content: [{ type: 'text', text: `No such activity (invalid or unknown id): ${String(id)}` }],
+          content: [
+            { type: 'text', text: `No such document (invalid or unknown id/ref): ${String(ref ?? id)}` },
+          ],
           isError: true,
         };
       }
@@ -155,11 +163,13 @@ async function runStdio() {
   await server.connect(new StdioServerTransport());
 }
 
-// --- mode 2: local HTTP view (`--http [port]`, spec §9) ---
-// GET /            -> self-contained HTML dashboard
+// --- mode 2: local HTTP view (`--http [port]`, spec §9/§15.6) ---
+// GET /            -> self-contained HTML dashboard (server-rendered)
+// GET /doc/<ref>   -> self-contained server-rendered HTML of one wiki doc (md-render +
+//                     mermaid-svg over the confined getDoc); unknown/invalid ref -> 404
 // GET /api/status  -> JSON { stats, activities }  (the model the HTML renders from)
 // anything else    -> 404
-// Both routes recompute from the wiki files per request; the body is a pure function
+// Every route recomputes from the wiki files per request; the body is a pure function
 // of those files (no clock/random), so two requests return byte-identical output.
 function runHttp(argv) {
   const i = argv.indexOf('--http');
@@ -169,6 +179,20 @@ function runHttp(argv) {
     if (req.method === 'GET' && url === '/') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       res.end(renderDashboardHTML(buildModel(WIKI_ROOT)));
+    } else if (req.method === 'GET' && url.startsWith('/doc/')) {
+      // The ref is the URL path after /doc/ (decoded; slashes kept). getDoc confines it;
+      // a missing/invalid ref -> 404. Self-contained by RESOURCE REFERENCE (the rendered
+      // doc MAY carry external hyperlink hrefs, by design — spec §15.6).
+      let ref = '';
+      try { ref = decodeURIComponent(url.slice('/doc/'.length)); } catch { ref = ''; }
+      const doc = getDoc(WIKI_ROOT, ref);
+      if (!doc) {
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end('Not found\n');
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(renderDocHTML(doc));
     } else if (req.method === 'GET' && url === '/api/status') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(buildModel(WIKI_ROOT), null, 2));

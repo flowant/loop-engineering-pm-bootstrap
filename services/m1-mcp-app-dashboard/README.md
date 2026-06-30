@@ -8,21 +8,27 @@ It runs in two modes:
 
 - **stdio MCP App** (default) — three tools: `status_dashboard` (counts) and
   `status_list` (the activity timeline) are **App tools** carrying
-  `_meta.ui.resourceUri = ui://m1-dashboard/<name>.html`; `status_item` (open one
-  activity by id) is a plain tool. Each UI resource is a **bundled ext-apps client App**
-  (`dist/<app>.html`, built by `npm run build`) — **not** server-rendered HTML: the host
-  opens an **App session**, the client App `connect()`s, fetches the data from the tools
-  via `callServerTool`, and renders into the DOM. That client bootstrap is what makes the
-  host render the UI (a static HTML blob does not — see the honest boundary).
+  `_meta.ui.resourceUri = ui://m1-dashboard/<name>.html`; `status_item` (open one wiki
+  doc by `ref` or legacy `id`) is a plain tool. Each UI resource is a **bundled ext-apps
+  client App** (`dist/<app>.html`, built by `npm run build`) — **not** server-rendered
+  HTML: the host opens an **App session**, the client App `connect()`s, fetches the data
+  from the tools via `callServerTool`, and renders into the DOM. As of loop #12 the UI is
+  an **interactive, multi-color VIEWER**: per-op color chips + per-card tones, and
+  **drill-down** — click a timeline row / a related link / an in-doc `[[ref]]` and it
+  opens that doc (rendered by the hand-rolled markdown + mermaid renderers) in a **single
+  iframe** with a home↔item back-stack. Still **read-only**.
 - **`--http` view** — a fully **self-contained** inline-HTML dashboard (no external
   CDN/library), **server-rendered**, you can eyeball in a plain browser — no host
-  required (a plain browser has no MCP host to `connect()` to).
+  required (a plain browser has no MCP host to `connect()` to). A **`GET /doc/<ref>`**
+  route server-renders one wiki doc (markdown + mermaid).
 
-> **Honest boundary.** The smoke proves the **server side**: each UI resource is a
-> **bundled client App** (one inline module script, ext-apps traces, inline CSS, zero
-> external resource references, referencing the tools it calls), served with the mcp-app
-> MIME; and the **shared renderer** is correct in node. It does **not** prove a host
-> (Claude Desktop) actually opens the App session and *paints* the DOM — that needs a real
+> **Honest boundary.** The smoke proves the **server side + the pure renderers in node**:
+> each UI resource is a **bundled client App** (one inline module script, ext-apps traces,
+> inline CSS, zero external resource references, referencing the tools it calls) served with
+> the mcp-app MIME; the hand-rolled `md-render`/`mermaid-svg` produce the right strings (in
+> node and over `--http /doc` via `curl`); the data layer resolves + confines correctly. It
+> does **not** prove a host (Claude Desktop) actually opens the App session, **handles a
+> click, swaps the iframe, and paints** the DOM — the interactive drill-down needs a real
 > host + browser and is **user-verified** (rebuild + restart the host).
 
 This is the code tree; it lives **outside** the wiki by design (schema §9). The
@@ -40,15 +46,19 @@ services/m1-mcp-app-dashboard/
 ├── build.mjs           # bundles each ui/<app>.html into one self-contained dist/<app>.html
 │                       #   (vite + vite-plugin-singlefile)
 ├── ui/                 # the ext-apps CLIENT App source (authored, not bundled)
-│   ├── dashboard.{html,js}  # imports App -> ontoolresult -> connect -> callServerTool ->
-│   └── list.{html,js}       #   render into the DOM (the bundle the host actually renders)
+│   ├── client-runtime.js    # shared: connect, multi-color home, drill-down via event
+│   │                        #   delegation into a SINGLE iframe + home<->item back-stack
+│   ├── dashboard.{html,js}  # thin entry: App + fetchModel -> mountViewer
+│   └── list.{html,js}       # thin entry (timeline only) -> mountViewer
 ├── src/
 │   ├── wiki-stats.js   # pure read-only data layer — computeStats / listActivities /
-│   │                   #   readActivity (path-confined) / buildModel  (NO dependency)
-│   ├── render-html.js  # pure, browser-bundlable renderer: STYLE_CSS + body builders
-│   │                   #   (client App) + document wrappers (--http). NO node:fs.
+│   │                   #   readActivity / buildModel + getDoc / resolveDoc  (NO dependency)
+│   ├── md-render.js    # pure HAND-ROLLED markdown -> HTML (zero libs, no node:fs)
+│   ├── mermaid-svg.js  # pure HAND-ROLLED mermaid (flowchart/graph) -> inline SVG
+│   ├── render-html.js  # pure, browser-bundlable renderer: STYLE_CSS (multi-color) + body
+│   │                   #   builders + document wrappers + doc renderer. NO node:fs.
 │   └── server.js       # mode dispatch: ext-apps MCP App server (stdio, serves the
-│                       #   bundled client Apps)  OR  --http server-rendered view
+│                       #   bundled client Apps)  OR  --http server-rendered view (+ /doc/<ref>)
 ├── dist/               # BUILD ARTIFACT (gitignored): dist/<app>.html, rebuilt by the
 │                       #   verify_command — never committed
 └── test/
@@ -89,12 +99,14 @@ The wiki root defaults to `../../../wiki` (the repo's wiki). Override with the
 - **`status_list`** — no input; returns the activity timeline as
   `{ count, activities: [{ id, date, time, slug, title }] }`, oldest first. `count`
   always equals `status_dashboard.activities`.
-- **`status_item`** — input `{ id }`; opens one activity and returns
-  `{ id, title, bytes, lines, content }` (the raw markdown). **Read-only and
-  path-confined** to `wiki/activities/` — a traversal or unknown id returns `isError`.
+- **`status_item`** — input `{ ref }` (any wiki doc, e.g. `concepts/llm-wiki`,
+  `skills/lint`, `activities/<id>`) **or** legacy `{ id }` (an activity); opens the doc
+  and returns `{ ref, path, stem, title, bytes, lines, content }` (the raw markdown).
+  **Read-only and path-confined** to `wiki/` — a traversal or unknown id/ref returns
+  `isError`. (`spec.md` §8 generalized by §15.2.)
 
 (Numbers are whatever the wiki currently holds — computed live from the files, never
-hard-coded. The exact contracts are in `spec.md` §3.1 / §7 / §8.)
+hard-coded. The exact contracts are in `spec.md` §3.1 / §7 / §8 / §15.)
 
 ## The App UI resources (ext-apps client Apps)
 
@@ -124,7 +136,12 @@ timeline are fetched **live** through the App session. The exact contract is `sp
 ## The `--http` view
 
 `GET /` serves a **fully self-contained** HTML dashboard (the five counts + the activity
-timeline) — no `<script src>`, no `<link href>`, no CDN, so it renders with no network.
-`GET /api/status` returns the same model as JSON (`{ stats, activities }`). The page is a
-pure function of the wiki files (no clock/random), so it is byte-identical between
-requests on an unchanged wiki.
+timeline, multi-color) — no `<script src>`, no `<link href>`, no CDN, so it renders with no
+network. `GET /doc/<ref>` server-renders one wiki doc (markdown via the hand-rolled
+`md-render`, mermaid fences via `mermaid-svg`); an unknown/invalid ref → `404`. Unlike `GET
+/`, a rendered doc may contain external **hyperlink hrefs** (`<a href="https://…">`), so
+its self-containment is judged by **resource reference** (no `<script src>` / `<link href>`
+/ `url(http…)`), not by the absence of bare `http(s)://` (`spec.md` §15.6). `GET
+/api/status` returns the same model as JSON (`{ stats, activities }`). Every route is a
+pure function of the wiki files (no clock/random), so it is byte-identical between requests
+on an unchanged wiki.

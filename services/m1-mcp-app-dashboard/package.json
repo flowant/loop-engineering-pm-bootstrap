@@ -1,6 +1,6 @@
 {
   "name": "m1-mcp-app-dashboard",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Local ext-apps MCP App server over a deterministic, read-only data layer for the LLM wiki: App tools status_dashboard / status_list (each backed by a BUNDLED ext-apps client App UI resource) + plain tool status_item, plus a self-contained --http view.",
