@@ -357,3 +357,26 @@ sprint and does **not** flag `skills/lint` (T2 registered it) → the check is l
 vacuous. Honest limit: dogfooding the same loop that mints the skill tests the
 *commands*, not *generality across wikis* — that waits for a future run on a changed
 wiki. Detail: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T3-dogfood-lint-skill]].
+
+## [2026-06-30] sprint | Loop #6 closed — first standalone lint done; third skill minted; the three-op triangle is complete
+
+Retro done. Loop #6 goal met in full: the wiki's **first standalone `lint`** ran across
+**six dimensions** (two of them — spine-registration completeness, format/vocabulary
+consistency — new vs the embedded sub-step) and reported **0 genuine issues** (a clean
+wiki recorded as clean); the **third skill** [[skills/lint]] was minted with a PASS/FAIL
+section and exposed, then dogfooded (it runs; no checker bug). **Triangle complete:**
+ingest · query · **lint** each now has a hardened skill — the wiki holds 3 sources · 7
+concepts · **3 skills** · 7 activities · 6 sprints, lint-clean at close (56 OK / 7 MISS =
+0 genuine). **Honest gap accounting:** **G-skill-paths** (headline, new) — the manual
+names only the autonomous twice-rule; this loop used the **operator-instructed** path and
+closed the gap **in the schema §7** (the manual still lacks it); **G-lint-underspecified**
+— the manual defines no done-criteria for *lint* (as for ingest/query), so the skill's
+verification section supplies them — now demonstrated for all three ops, *the manual
+delegates every op's done-criteria to the skill that hardens it*; **G-cross-skill-dedup**
+(new) — minting the skill made the checker duplication **resolvable but not dissolved**
+(3 copies now, not 1); the sibling refactor is **deferred** (no unverified churn).
+**Honest framing:** the skill was **requested, not earned** by repetition — a legitimate
+path, but a weaker proficiency signal than the twice-rule loops #2/#5 demonstrated; the
+twice-rule for standalone lint **still has not fired**. Carry-overs: `ingest-source` v2's
+`grep -P` (now correctly avoided in [[skills/lint]]); `projects/` still `(none yet)` by
+design. Sprint [[sprints/2026-06-30-203000-lint-whole-wiki/sprint]].

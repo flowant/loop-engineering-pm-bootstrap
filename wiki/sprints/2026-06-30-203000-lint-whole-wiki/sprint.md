@@ -98,7 +98,7 @@ existing skills, whose embedded lint sub-steps this standalone lint generalizes:
 - [x] T2 — mint the `lint` skill (operator-instructed path) + schema §7 records both paths. **Minted [[skills/lint]]** v1 w/ PASS/FAIL section; exposed via the existing symlink (harness lists it). [evolve: skill — operator path]
 - [x] T3 — dogfood the `lint` skill (re-run its own codified commands) + record. **PASS — skill runs**; re-verified the T1 forward link now resolves; no checker bug (cf. loop #3 found one). [lint: dogfood]
 - [x] T4 — register in spine (index, log) + 5W1H activity. Both within-loop forward links/registration lag **closed** (re-run: 56 OK / 7 MISS = all false-positives → 0 genuine). [lint: spine + record]
-- [ ] Retro — close loop #6; honest gap accounting; the de-dup decision; sprint closed.
+- [x] Retro — closed loop #6; honest gap accounting (G-skill-paths headline · G-lint-underspecified · G-cross-skill-dedup); the de-dup decision recorded as resolvable-not-dissolved; sprint closed.
 
 ## Task index
 
@@ -156,8 +156,124 @@ _(filled as tasks complete; newest at the bottom)_
 
 ## Result
 
-_(filled at sprint close)_
+**Goal met, in full — all three parts.** (1) The wiki's **first standalone `lint`**
+ran as a deterministic **six-dimension** health check over the whole wiki, each
+dimension a runnable command, each result **read not asserted**; it reported **0
+genuine issues** (a clean wiki, recorded as clean — see T1). Two of the six
+dimensions (spine-registration completeness · format/vocabulary consistency) are
+**new** vs the embedded per-loop sub-step. (2) The **third skill** [[skills/lint]]
+was minted with a required PASS/FAIL verification section and exposed under
+`wiki/skills/` (the harness lists it) — via the **operator-instructed** path,
+**honestly recorded as such** (the §7 twice-rule did **not** fire: first standalone
+lint), and the schema **§7 now documents both creation paths**. (3) The skill was
+**dogfooded** once (its six command blocks re-run verbatim; the skill runs, no
+checker bug); the spine was updated, the 5W1H activity recorded
+([[activities/2026-06-30-204500-lint-whole-wiki]]), and this retro written. The
+**three-operation triangle is complete**: ingest · query · lint each now has a
+skill. Final lint at close: **56 OK / 7 MISS = 0 genuine broken links**, 0 orphans,
+0 stale placeholders, format/vocabulary clean, 0 Hangul.
 
 ## Retro
 
-_(filled at sprint close)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+
+- **Goal:** every clause of all three parts satisfied (see Result). Standalone
+  whole-wiki lint across six dimensions · short report · skill minted with a PASS/FAIL
+  section and exposed · **both creation paths documented in the schema** · skill
+  attributed honestly to the operator path · dogfooded · spine updated · 5W1H activity
+  (human prompt verbatim) · retro.
+- **Deliverables checked (by count, not asserted):** 1 standalone lint → **6
+  dimensions run**; **1** new skill (`skills/lint/SKILL.md`); **1** schema edit (§7);
+  **1** activity; **2** spine files; the sprint (sprint.md + 4 task files). Lint at
+  close: 62→**56 OK / 7 MISS**, all 7 the documented false-positive class ⇒ **0
+  genuine broken links**; **0** orphans; **0** stale placeholders; **0** format/vocab
+  violations; **0** Hangul. Re-run safety held (idempotent writes; checkpoint tracked;
+  both within-loop forward links re-verified to resolve by re-running).
+
+**What worked (loop #6):**
+1. **The standalone lint did something the embedded sub-step never could.** Two new
+   whole-wiki dimensions — spine-registration completeness (filesystem↔[[index]]
+   reconciliation) and format/vocabulary consistency ([[log]] header grammar +
+   op-vocabulary + activity filenames) — only make sense over the *whole* corpus, not
+   one loop's new pages. Running them is the standalone op's reason to exist, and it
+   surfaced a real, if telling, datum: **`lint` had already run 5× embedded** before
+   ever running once standalone.
+2. **The two skill-creation paths are now explicit, and that closed a manual gap.**
+   The manual (§2.5) names only the autonomous twice-rule. This loop exercised the
+   *other* path and had to **add it to the schema** (§7) — with the honesty obligation
+   to record which path each skill came from. The methodology is now truthful about
+   how it actually mints skills, not just how it ideally does.
+3. **The dogfood was a genuine test, recorded honestly either way.** Running the
+   skill's six command blocks verbatim confirmed they execute; it found **no bug**
+   (loop #3's ingest dogfood *did* — both outcomes are valid, and this one was not
+   dressed up to mimic that one). It also re-verified, by **re-running**, that the
+   T1 forward link resolved — the compounded "re-verify = re-run" discipline applied
+   without being told.
+
+**What didn't / honest caveats (loop #6):**
+1. **Minting the skill did not, by itself, dissolve the duplication the capstone
+   predicted — and arguably deepened it.** Loop #5's retro said a `lint` skill is "the
+   clean resolution" of the two siblings embedding the same checker. Honestly: there
+   are now **three** copies of the checker (the two siblings + this skill's canonical
+   one), not one. The skill makes the duplication *resolvable* (there is finally a
+   canonical home to delegate to) but **not yet dissolved** — that needs a follow-up
+   refactor of [[skills/ingest-source]] §D and [[skills/query-synthesize]] §E, which I
+   **deferred** to avoid unverified churn on skills that did not run this loop (the
+   discipline loop #5 itself used for the `grep -P` carry). So the capstone's
+   prediction was *half* right: the skill is necessary but not sufficient. Recorded,
+   not glossed.
+2. **An operator-requested skill is a weaker proficiency signal than an earned one.**
+   The twice-rule is what makes the methodology's headline claim — *proficiency
+   compounds* — verifiable: loops #2 and #5 each *earned* a skill by repetition. This
+   skill was **requested**, not earned by a second standalone lint. It is legitimate
+   and it closed real debt, but it should not be mistaken for evidence of compounding
+   the way the twice-rule skills are. Stated plainly so the arc's record stays honest.
+3. **Dogfooding the same loop that mints the skill tests the commands, not
+   generality.** The skill is unproven across a *different* wiki/loop; a future
+   standalone lint on a changed wiki is what would prove (or fix) it — the same limit
+   every first-dogfood carries.
+
+**Gap accounting (honest — the point of this validation run).**
+- **G-skill-paths (headline, NEW) — manual gap, closed in the schema.** MANUAL §2.5's
+  evolve step names **only** the autonomous "twice → skill" trigger; it is silent on a
+  human asking for a skill directly, and gives no rule for recording which path was
+  used. This loop hit that gap (the skill came from the operator, not the rule) and
+  closed it **in `/CLAUDE.md` §7** — the legitimate home for a repo decision the
+  read-only MANUAL does not cover. The manual itself still lacks this; recorded as a
+  standing manual gap for the validation summary.
+- **G-lint-underspecified — confirms the existing op-spec gap family, now for all
+  three ops.** Like ingest (G-family) and query (G5–G7) before it, the manual defines
+  **no** verification/done-criteria for the *lint* operation (the gist's lint spec is
+  one line). [[skills/lint]]'s PASS/FAIL section supplies them (all dimensions run ·
+  read-not-asserted · genuine-vs-false-positive · a verdict · honesty) — the **third**
+  time a skill's verification section has had to fill the manual's silence on a wiki
+  op. The pattern is now demonstrated for the whole ingest/query/lint triad: *the
+  manual delegates every op's done-criteria to the skill that hardens it.*
+- **G-cross-skill-dedup (NEW) — manual gap.** The evolve step says "create or fix a
+  skill" but gives no guidance on **consolidating logic duplicated across skills**
+  (here, one checker embedded in three places). The methodology has a per-skill
+  verification discipline but no cross-skill DRY discipline. Recorded; the deferred
+  refactor (caveat 1) is the concrete follow-up.
+- **Carry-overs (unchanged, honest):** `ingest-source` v2 still has the `grep -P`
+  form (now also *correctly avoided* in [[skills/lint]] dim 6, so the right pattern is
+  established in two of three skills; fix the old copy on the next ingest dogfood).
+  `projects/` is still `(none yet)` by design — all six loops have been common-asset
+  work; no project goal yet. Both are estimates of when they resolve, marked as
+  estimates.
+
+**Evolve (skill) — third skill minted (honest; operator path, NOT the twice-rule).**
+Done in T2: [[skills/lint]] v1, with the PASS/FAIL verification section the lint op
+lacked. The deferral loop #5's capstone tracked ("a future `lint` skill, once the
+twice-rule allows it") is **resolved early** — but by the operator's request, not the
+rule, which is recorded as the material difference. The twice-rule for standalone lint
+**still has not fired** (this is the first standalone lint); a *second* standalone lint
+would have fired it independently. Both facts kept on the record.
+
+**Close.** Loop #6 completes the three-operation triangle the gist names: ingest,
+query, and now lint each have a hardened skill with a verification section. The wiki
+now holds 3 sources · 7 concepts · **3 skills** · **7 activities** · **6 sprints**,
+all cross-linked, lint-clean at close. The loop's honest signature: it produced a real
+skill and closed real debt, while recording precisely **which** mechanism produced it
+(operator request, not earned repetition) and **what it did not** finish (the
+duplication is resolvable, not dissolved) — the methodology validating itself by
+refusing to overclaim.
