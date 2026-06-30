@@ -108,7 +108,7 @@ loops + the three skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing 
 ## Checkpoint
 
 - [x] Plan — sprint scaffold created (this file + 4 task files).
-- [ ] T1 — `spec.md` extended (two tools + `--http` view + extended `verify_command`)
+- [x] T1 — `spec.md` extended (two tools + `--http` view + extended `verify_command`)
       **before** any code. [spec]
 - [ ] T2 — `wiki-stats.js` gains `listActivities`/`readActivity` (pure, path-confined);
       `render.js` added (pure HTML, no fs/Date/external refs). [build: data+render]
@@ -137,6 +137,19 @@ _(filled as tasks complete; newest at the bottom)_
   (pure functions of the wiki files → equivalence smoke), the `status_item` path-safety
   obligation, and the honest skill verdict — **this is the second build, so the
   twice-rule FIRES and the retro mints `build-mcp-tool`**.
+- T1 done [spec] — extended [[projects/m1-mcp-app-dashboard/spec]] **before any code**
+  (spec-first, schema §9 — this commit precedes the `services/` edits in `git log`).
+  Added: §1 now lists **three tools + the `--http` view** (table) with a history note
+  marking §7–§10 as the loop-#9 delta; §2 `tools/list` returns a descriptor per tool;
+  **§7 `status_list`** (the `{ count, activities:[{id,date,time,slug,title}] }` contract,
+  sorted ascending, invariant `count === status_dashboard.activities`); **§8
+  `status_item`** (input `{ id }`, the `^…-[a-z0-9-]+$` regex + path-containment guard,
+  `{ id,title,bytes,lines,content }` result, invalid/unknown → `isError`, read-only);
+  **§9 the `--http` view** (routes `GET /` HTML + `GET /api/status` JSON + `404`; the
+  **self-contained** guarantee — no `<script src>`/`<link href>`/`http(s)://`; the
+  determinism guarantee — pure function of the files, no clock/random in output;
+  escaping); **§10** the extended `verify_command` (all three tools over JSON-RPC +
+  **curl** the view, all by equivalence). §1–§6 (the m1 counts contract) left intact.
 
 ## Result
 
