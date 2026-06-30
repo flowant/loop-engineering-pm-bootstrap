@@ -52,6 +52,12 @@ export const OP_COLORS = {
 };
 const OP_FALLBACK = '#7d8794';
 
+// --- loop #14 (spec §19.2): sprint-status -> a hue, for the donut. A fixed map (done /
+// in-progress) + a fallback, like OP_COLORS. Colors are a deterministic function of the data,
+// so they do not weaken §6's equivalence principle.
+const STATUS_COLORS = { done: '#36c692', 'in-progress': '#e9b14c' };
+const STATUS_FALLBACK = '#7d8794';
+
 // card key -> a tone (one per §3.1 count).
 const CARD_TONES = {
   activities: '#4d9bf5',
@@ -160,6 +166,29 @@ ${toneRulesCss()}
   .mermaid-svg .medge marker, .mermaid-svg marker path { fill: #6b7686; }
   .mermaid-svg .medge-label { fill: #c7cdd8; font: 11px system-ui, sans-serif; }
   .mermaid-fallback .mermaid-note { color: #e9b14c; font-size: 13px; }
+  /* loop #14 charts (spec §19.2) — colors that vary per datum are presentation attributes
+     (fill/stroke) on the SVG, not inline style; structural styling lives here. */
+  .charts { display: grid; grid-template-columns: 1.1fr 1.6fr 1.3fr; gap: 12px; margin: 4px 0 8px; }
+  .chart-card { background: #171a21; border: 1px solid #262a33; border-radius: 10px; padding: 12px 14px; }
+  .chart-title { margin: 0 0 10px; font-size: 12px; color: #9aa3b2; text-transform: uppercase; letter-spacing: .04em; }
+  .chart { display: block; max-width: 100%; height: auto; }
+  .donut-wrap { display: flex; align-items: center; gap: 14px; }
+  .donut-bg { stroke: #262a33; }
+  .donut-total { fill: #e6e6e6; font: 700 22px system-ui, sans-serif; }
+  .donut-cap { fill: #9aa3b2; font: 10px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+  .chart-legend { list-style: none; margin: 0; padding: 0; font-size: 12px; min-width: 0; }
+  .chart-legend li { display: flex; align-items: center; gap: 7px; padding: 3px 0; color: #c7cdd8; }
+  .chart-legend .swatch { flex: none; }
+  .chart-legend .leg-val { margin-left: auto; color: #e6e6e6; font-weight: 700; }
+  .spark-line { stroke: #4d9bf5; stroke-width: 2; }
+  .spark-area { fill: #4d9bf533; stroke: none; }
+  .spark-dot { fill: #7fb2ff; }
+  .spark-empty { fill: #9aa3b2; font: 12px system-ui, sans-serif; }
+  .chart-empty { color: #9aa3b2; font-size: 12px; padding: 8px 2px; }
+  .hbar-track { fill: #20242c; }
+  .hbar-label { fill: #c7cdd8; font: 12px system-ui, sans-serif; }
+  .hbar-val { fill: #e6e6e6; font: 700 12px ui-monospace, Menlo, monospace; }
+  @media (max-width: 720px) { .charts { grid-template-columns: 1fr; } }
   @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 `;
 
@@ -216,6 +245,161 @@ function timelineHtml(activities) {
   </table>`;
 }
 
+// --- loop #14: three hand-rolled inline-SVG charts (spec §19.2) ---
+// Pure, browser-bundlable (no node:fs/Date/Math.random/network), deterministic (float coords
+// are toFixed-formatted), HTML-escaped, self-contained: the <svg> carries NO `xmlns` (an inline
+// SVG in an HTML document needs none), so the output holds no `http(s)://` literal, and uses no
+// <script src>/<link href>/url(http…). Per-datum colors are presentation attributes (fill/stroke),
+// CSP-safe. Each renderer DEGRADES GRACEFULLY (empty / single-segment / single-point) — never a
+// throw, never a NaN. The numbers they draw are the data-layer aggregates (§19.1) — never faked.
+
+// A DONUT of `segments = [{label,value,color}]`: a background ring + a stroke-dasharray arc per
+// non-zero segment + a center total + a legend. total 0 -> ring + "0"; one non-zero -> a full ring.
+export function donutSvg(segments, opts = {}) {
+  const all = Array.isArray(segments) ? segments : [];
+  const total = all.reduce((t, s) => t + (Number(s.value) || 0), 0);
+  const cx = 60;
+  const cy = 60;
+  const r = 42;
+  const sw = 16;
+  const C = 2 * Math.PI * r; // circumference
+  let ring = `<circle class="donut-bg" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="${sw}" />`;
+  let acc = 0;
+  for (const s of all) {
+    const v = Number(s.value) || 0;
+    if (v <= 0 || total <= 0) continue; // skip zero segments (graceful)
+    const arc = (v / total) * C;
+    ring +=
+      `<circle class="donut-seg" cx="${cx}" cy="${cy}" r="${r}" fill="none" ` +
+      `stroke="${escapeHtml(s.color || '#7fb2ff')}" stroke-width="${sw}" ` +
+      `stroke-dasharray="${arc.toFixed(3)} ${(C - arc).toFixed(3)}" ` +
+      `stroke-dashoffset="${(-acc).toFixed(3)}" transform="rotate(-90 ${cx} ${cy})" />`;
+    acc += arc;
+  }
+  const cap = opts.caption
+    ? `<text class="donut-cap" x="${cx}" y="${cy + 16}" text-anchor="middle">${escapeHtml(opts.caption)}</text>`
+    : '';
+  const svg =
+    `<svg class="chart chart-donut" viewBox="0 0 120 120" width="120" height="120" ` +
+    `role="img" aria-label="${escapeHtml(opts.title || 'donut chart')}">${ring}` +
+    `<text class="donut-total" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">${escapeHtml(total)}</text>${cap}</svg>`;
+  const legend =
+    `<ul class="chart-legend">` +
+    all
+      .map(
+        (s) =>
+          `<li><svg class="swatch" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">` +
+          `<rect width="10" height="10" rx="2" fill="${escapeHtml(s.color || '#7fb2ff')}" /></svg>` +
+          `<span class="leg-label">${escapeHtml(s.label)}</span><b class="leg-val">${escapeHtml(s.value)}</b></li>`,
+      )
+      .join('') +
+    `</ul>`;
+  return `<div class="donut-wrap">${svg}${legend}</div>`;
+}
+
+// A SPARKLINE of `points = [{label,value}]`: a filled area + a polyline + per-point dots, scaled
+// to the box. 0 points -> "no data"; 1 point -> a single dot (no line/area); max 0 -> a flat base.
+export function sparklineSvg(points, opts = {}) {
+  const pts = Array.isArray(points) ? points : [];
+  const W = 280;
+  const H = 72;
+  const pad = 9;
+  const label = escapeHtml(opts.title || 'sparkline');
+  if (!pts.length) {
+    return (
+      `<div class="spark-wrap"><svg class="chart chart-spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ` +
+      `role="img" aria-label="${label}"><text class="spark-empty" x="${W / 2}" y="${H / 2}" ` +
+      `text-anchor="middle" dominant-baseline="central">no data</text></svg></div>`
+    );
+  }
+  const max = Math.max(1, ...pts.map((p) => Number(p.value) || 0));
+  const n = pts.length;
+  const innerW = W - 2 * pad;
+  const innerH = H - 2 * pad;
+  const x = (i) => (n === 1 ? W / 2 : pad + (i * innerW) / (n - 1));
+  const y = (v) => H - pad - ((Number(v) || 0) / max) * innerH;
+  const coords = pts.map((p, i) => `${x(i).toFixed(2)},${y(p.value).toFixed(2)}`);
+  const dots = pts
+    .map((p, i) => `<circle class="spark-dot" cx="${x(i).toFixed(2)}" cy="${y(p.value).toFixed(2)}" r="2.5" />`)
+    .join('');
+  const line = n === 1 ? '' : `<polyline class="spark-line" points="${coords.join(' ')}" fill="none" />`;
+  const area =
+    n === 1
+      ? ''
+      : `<polygon class="spark-area" points="${pad},${H - pad} ${coords.join(' ')} ${W - pad},${H - pad}" />`;
+  return (
+    `<div class="spark-wrap"><svg class="chart chart-spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ` +
+    `role="img" aria-label="${label}">${area}${line}${dots}</svg></div>`
+  );
+}
+
+// HORIZONTAL BARS of `items = [{label,value,color}]`: one bar per item, width proportional to
+// value/max, fill = the item color (op palette reused). 0 items -> "no data"; max 0 -> empty bars.
+export function hbarsSvg(items, opts = {}) {
+  const rows = Array.isArray(items) ? items : [];
+  if (!rows.length) return `<div class="hbars-wrap"><div class="chart-empty">no data</div></div>`;
+  const max = Math.max(1, ...rows.map((r) => Number(r.value) || 0));
+  const rowH = 22;
+  const gap = 7;
+  const labelW = 80;
+  const valW = 30;
+  const pad = 4;
+  const W = 280;
+  const barAreaW = W - labelW - valW - pad;
+  const H = rows.length * (rowH + gap) - gap + pad * 2;
+  const bars = rows
+    .map((r, i) => {
+      const y = pad + i * (rowH + gap);
+      const w = ((Number(r.value) || 0) / max) * barAreaW;
+      const color = escapeHtml(r.color || '#7fb2ff');
+      return (
+        `<text class="hbar-label" x="${labelW - 8}" y="${y + rowH / 2}" text-anchor="end" dominant-baseline="central">${escapeHtml(r.label)}</text>` +
+        `<rect class="hbar-track" x="${labelW}" y="${y}" width="${barAreaW}" height="${rowH}" rx="4" />` +
+        `<rect class="hbar-bar" x="${labelW}" y="${y}" width="${w.toFixed(2)}" height="${rowH}" rx="4" fill="${color}" />` +
+        `<text class="hbar-val" x="${labelW + barAreaW + 7}" y="${y + rowH / 2}" text-anchor="start" dominant-baseline="central">${escapeHtml(r.value)}</text>`
+      );
+    })
+    .join('');
+  return (
+    `<div class="hbars-wrap"><svg class="chart chart-hbars" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ` +
+    `role="img" aria-label="${escapeHtml(opts.title || 'bar chart')}">${bars}</svg></div>`
+  );
+}
+
+// The dashboard CHARTS section (spec §19.2/§19.3): maps the three §19.1 aggregates to renderable
+// segments/points/items (status->STATUS_COLORS, op->OP_COLORS, both with a fallback), then renders
+// the three chart cards. Returns '' when `charts` is falsy (a crafted model without charts renders
+// no chart section — graceful, no crash).
+export function chartsHtml(charts) {
+  if (!charts) return '';
+  const status = (charts.sprintStatus || []).map((s) => ({
+    label: s.status,
+    value: s.count,
+    color: Object.prototype.hasOwnProperty.call(STATUS_COLORS, s.status) ? STATUS_COLORS[s.status] : STATUS_FALLBACK,
+  }));
+  const days = (charts.activitiesByDay || []).map((d) => ({ label: d.date, value: d.count }));
+  const ops = (charts.opCounts || []).map((o) => ({
+    label: o.op,
+    value: o.count,
+    color: Object.prototype.hasOwnProperty.call(OP_COLORS, o.op) ? OP_COLORS[o.op] : OP_FALLBACK,
+  }));
+  return `
+  <section class="charts">
+    <div class="chart-card">
+      <h3 class="chart-title">Sprint status</h3>
+      ${donutSvg(status, { caption: 'sprints', title: 'sprint status distribution' })}
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">Activity by day</h3>
+      ${sparklineSvg(days, { title: 'activity count per day' })}
+    </div>
+    <div class="chart-card">
+      <h3 class="chart-title">Activities by op</h3>
+      ${hbarsSvg(ops, { title: 'activities by op' })}
+    </div>
+  </section>`;
+}
+
 // --- inner-body builders (spec §13.2/§15.5): the markup the CLIENT App injects ---
 
 // A REFRESH affordance for the home view (spec §17.5) — re-pulls the live model. Both a
@@ -228,16 +412,18 @@ function homeToolbar() {
   </div>`;
 }
 
-// The dashboard body: header + a refresh toolbar + the five (toned, CLICKABLE) counts + the
-// (multi-color) activity timeline.
+// The dashboard body: header + a refresh toolbar + the three charts (§19.3) + the five (toned,
+// CLICKABLE) counts + the (multi-color) activity timeline. The charts read model.stats.charts —
+// the §19.1 aggregates carried by computeDashboard; falsy charts render nothing (graceful).
 export function dashboardBodyHTML(model) {
   const stats = (model && model.stats) || {};
   const activities = (model && model.activities) || [];
+  const charts = stats.charts || null;
   return `${headerHtml(
     'm1 — LLM Wiki Dashboard',
-    'A deterministic, read-only view of this wiki. Click a card to list that category, or a timeline row to open it. No network, no clock.',
+    'A deterministic, read-only view of this wiki. Charts show the live distributions; click a card to list that category, or a timeline row to open it. No network, no clock.',
   )}
-<main>${homeToolbar()}${cardsHtml(stats)}${timelineHtml(activities)}
+<main>${homeToolbar()}${chartsHtml(charts)}${cardsHtml(stats)}${timelineHtml(activities)}
 </main>`;
 }
 

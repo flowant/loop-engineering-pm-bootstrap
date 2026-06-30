@@ -170,7 +170,7 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 - [x] Plan — sprint scaffold created (this file + 5 task files).
 - [x] T1 — `spec.md` extended (§19 charts + §20 `verify_command`) **before** any code. [spec]
 - [x] T2 — `src/wiki-stats.js` + aggregates + `computeDashboard` (data-access functions unchanged); three Σ drift gates green in node. [build: data]
-- [ ] T3 — `src/render-html.js` + chart renderers + `chartsHtml` + CSS (node probe). [build: chart renderers]
+- [x] T3 — `src/render-html.js` + chart renderers + `chartsHtml` + CSS (node probe 22/22). [build: chart renderers]
 - [ ] T4 — `server.js` payload + `--http` charts; bundles rebuilt; versions bumped; README; `ui/` untouched. [build: server + bundles]
 - [ ] T5 — `test/smoke.mjs` extended + `verify_command` run; **smoke PASS N/N, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #14 registered in [[index]]; re-ran the smoke after the record write.
@@ -213,6 +213,15 @@ _(filled as tasks complete; newest at the bottom)_
   **13 done / 1 in-progress**; per-day by `sed|uniq -c` = 2 days; per-op by shell extraction = 6 ops),
   canonical ordering, determinism, the 5 counts at top level + `charts`. Pure (no Date/random/
   network/write — grep clean).
+- T3 done [build: chart renderers] — `render-html.js` **+`donutSvg`/`sparklineSvg`/`hbarsSvg`/
+  `chartsHtml`** + a `STATUS_COLORS` map + chart CSS, rendered into `dashboardBodyHTML` (after the
+  toolbar, before the cards; reads `model.stats.charts`). Inline SVG with **no `xmlns`** (so no
+  `http(s)://` literal) and **presentation-attribute** colors (CSP-safe). Node probe **22/22**:
+  right markup (donut `stroke-dasharray` + center total; sparkline `<polyline>` + dots; hbars + op
+  colors + values); the **real numbers** (donut total == sprints; Σ hbar values == activities);
+  **graceful degradation** (1-segment donut full ring, 1-point sparkline single dot, empty input →
+  no throw / no NaN); HTML-escaping; determinism; self-containment; and the **chip count
+  unchanged** (14==14 — the charts did not pollute the `chip` count).
 
 ## Result
 
