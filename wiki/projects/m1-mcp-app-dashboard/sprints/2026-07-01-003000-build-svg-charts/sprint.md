@@ -172,7 +172,7 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 - [x] T2 — `src/wiki-stats.js` + aggregates + `computeDashboard` (data-access functions unchanged); three Σ drift gates green in node. [build: data]
 - [x] T3 — `src/render-html.js` + chart renderers + `chartsHtml` + CSS (node probe 22/22). [build: chart renderers]
 - [x] T4 — `server.js` payload + `--http` charts; bundles rebuilt; versions bumped; README; `ui/` untouched. [build: server + bundles]
-- [ ] T5 — `test/smoke.mjs` extended + `verify_command` run; **smoke PASS N/N, exit 0**. [smoke]
+- [x] T5 — `test/smoke.mjs` extended (+23) + `verify_command` run; **smoke PASS 158/158, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #14 registered in [[index]]; re-ran the smoke after the record write.
 - [ ] Retro — loop #14 closed; **[[skills/build-mcp-tool]] dogfood verdict** (fix-or-no-change, honest); host-render boundary recorded.
 
@@ -231,6 +231,15 @@ _(filled as tasks complete; newest at the bottom)_
   `render-html.js`). Regression: the existing smoke stayed **135/135**. E2E (JSON-RPC + curl):
   4 tools; `status_dashboard` carries the 3 charts with `Σ == count` for all three (14/14/14);
   `GET /` carries all 3 charts and is self-contained; `/api/status.stats` carries `charts`.
+- T5 done [smoke] — extended `test/smoke.mjs` with **23** assertions, all by **equivalence**
+  (ground truth recomputed by shell — a different code path), ran the `verify_command`:
+  **`smoke PASS 158/158`, exit 0** (literal output). The three **Σ drift gates** over real
+  JSON-RPC (`Σ sprintStatus == sprints == shell 14==14==14`, done/in-progress `13/1` == shell;
+  `Σ activitiesByDay == activities == shell 14==14==14`, 2 days; `Σ opCounts == activities ==
+  shell 14==14==14`, 6 ops); the chart renderers in node (right markup, the **real numbers**,
+  graceful degradation, escaping, determinism, self-containment); `dashboardBodyHTML` + `GET /`
+  carry the three charts with the donut total == sprints + Σ hbar == activities (zero faked
+  numbers); all prior 135 as **regression**.
 
 ## Result
 

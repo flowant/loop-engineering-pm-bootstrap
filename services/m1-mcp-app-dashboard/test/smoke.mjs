@@ -25,7 +25,10 @@ import { spawn, execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildModel, getDoc, resolveDoc, listCategory } from '../src/wiki-stats.js';
-import { dashboardBodyHTML, listBodyHTML, renderDashboardHTML, sortCategoryItems } from '../src/render-html.js';
+import {
+  dashboardBodyHTML, listBodyHTML, renderDashboardHTML, sortCategoryItems,
+  donutSvg, sparklineSvg, hbarsSvg,
+} from '../src/render-html.js';
 import { renderMarkdown } from '../src/md-render.js';
 import { mermaidToSvg } from '../src/mermaid-svg.js';
 
@@ -74,6 +77,27 @@ const conceptStem = sh(`ls wiki/concepts | sort | head -1`).replace(/\.md$/, '')
 const conceptRef = `concepts/${conceptStem}`;
 const conceptBytes = n(`wc -c < wiki/${conceptRef}.md`);
 const opTruth = sh(`${ACT_GREP} | sort | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}-([a-z]+).*/\\1/'`).split('\n');
+
+// loop #14 ground truth (spec §20): the three chart aggregates recomputed a DIFFERENT way.
+// (1) Sprint status — a sprint is in-progress iff its sprint.md has an UNCHECKED checkbox
+//     ("- [ ]", line-anchored); count the files that do (grep -c per file, a different code
+//     path than wiki-stats.js's readFileSync + JS regex).
+const sprintFilesTruth = sh('find wiki -name sprint.md').split('\n').filter(Boolean);
+let inProgressTruth = 0;
+for (const f of sprintFilesTruth) {
+  if (parseInt(sh(`grep -cE '^[[:space:]]*- \\[ \\]' "${f}" || true`), 10) > 0) inProgressTruth += 1;
+}
+const doneTruth = sprintFilesTruth.length - inProgressTruth;
+// (2) Activities per day — extract YYYY-MM-DD, sort | uniq -c -> a {date: count} map.
+const dayTruth = Object.fromEntries(
+  sh(`${ACT_GREP} | sed -E 's/^([0-9]{4}-[0-9]{2}-[0-9]{2}).*/\\1/' | sort | uniq -c | awk '{print $2"="$1}'`)
+    .split('\n').filter(Boolean).map((s) => { const [d, c] = s.split('='); return [d, parseInt(c, 10)]; }),
+);
+// (3) Op counts — extract the op, sort | uniq -c -> a {op: count} map.
+const opCountTruth = Object.fromEntries(
+  sh(`${ACT_GREP} | sort | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}-([a-z]+).*/\\1/' | sort | uniq -c | awk '{print $2"="$1}'`)
+    .split('\n').filter(Boolean).map((s) => { const [o, c] = s.split('='); return [o, parseInt(c, 10)]; }),
+);
 
 // ---- curl helper (loop #9 --http check): returns { status, body } ----
 function curl(url) {
@@ -458,6 +482,84 @@ try {
   check('sortCategoryItems name != recency for activities (a real differing order)',
     JSON.stringify(sName.map((i) => i.ref)) !== JSON.stringify(sRec.map((i) => i.ref)));
 
+  // ---- loop #14 (a): status_dashboard charts — the Σ DRIFT GATE in three shapes ----
+  // status_dashboard now returns computeDashboard: the five counts at top level (asserted
+  // above, regression) + a `charts` object. Each aggregate is a PARTITION of a count the
+  // layer already derives, so Σ aggregate == that count == an independent shell re-count —
+  // three different code paths, three shapes (scalar-partition / list-by-day / list-by-op).
+  const charts = sc.charts || {};
+  const sumCounts = (a) => (a || []).reduce((t, x) => t + (x.count || 0), 0);
+  check('status_dashboard carries charts {sprintStatus, activitiesByDay, opCounts}',
+    !!charts.sprintStatus && !!charts.activitiesByDay && !!charts.opCounts);
+  // shape 1 — sprint-status partition: Σ == sprints == shell, and each status == a shell re-count.
+  check(`Σ sprintStatus == sprints == shell (${sumCounts(charts.sprintStatus)}==${sc.sprints}==${truth.sprints})`,
+    sumCounts(charts.sprintStatus) === sc.sprints && sc.sprints === truth.sprints);
+  const segDone = (charts.sprintStatus.find((s) => s.status === 'done') || {}).count;
+  const segProg = (charts.sprintStatus.find((s) => s.status === 'in-progress') || {}).count;
+  check(`sprintStatus done/in-progress == shell re-count (${segDone}/${segProg} == ${doneTruth}/${inProgressTruth})`,
+    segDone === doneTruth && segProg === inProgressTruth);
+  // shape 2 — activities-by-day partition: Σ == activities == shell, every day matches, sorted asc.
+  check(`Σ activitiesByDay == activities == shell (${sumCounts(charts.activitiesByDay)}==${sc.activities}==${truth.activities})`,
+    sumCounts(charts.activitiesByDay) === sc.activities && sc.activities === truth.activities);
+  check(`activitiesByDay == shell per-day re-count (${charts.activitiesByDay.length} days, sorted ascending)`,
+    charts.activitiesByDay.length === Object.keys(dayTruth).length
+      && charts.activitiesByDay.every((d) => d.count === dayTruth[d.date])
+      && JSON.stringify(charts.activitiesByDay.map((d) => d.date))
+        === JSON.stringify(charts.activitiesByDay.map((d) => d.date).slice().sort()));
+  // shape 3 — op partition: Σ == activities == shell, every op matches, sorted by count desc.
+  check(`Σ opCounts == activities == shell (${sumCounts(charts.opCounts)}==${sc.activities}==${truth.activities})`,
+    sumCounts(charts.opCounts) === sc.activities && sc.activities === truth.activities);
+  check(`opCounts == shell per-op re-count (${charts.opCounts.length} ops, sorted by count desc)`,
+    charts.opCounts.length === Object.keys(opCountTruth).length
+      && charts.opCounts.every((o) => o.count === opCountTruth[o.op])
+      && charts.opCounts.every((o, i) => i === 0 || charts.opCounts[i - 1].count >= o.count));
+
+  // ---- loop #14 (b): the three chart renderers in node (spec §20b) ----
+  // Right markup carrying the REAL numbers; graceful degradation (1-seg / 1-pt / empty -> no
+  // throw, no NaN); HTML-escaping; determinism; self-containment.
+  const selfContainedSvg = (h) => !/<script\b[^>]*\bsrc=/i.test(h) && !/<link\b[^>]*\bhref=/i.test(h)
+    && !/url\(\s*['"]?https?:/i.test(h) && !/https?:\/\//.test(h);
+  const donutSeg = [{ label: 'done', value: 13, color: '#36c692' }, { label: 'in-progress', value: 1, color: '#e9b14c' }];
+  const donut = donutSvg(donutSeg, { caption: 'sprints' });
+  check('donutSvg: <svg + stroke-dasharray + center total == Σ segments (14) + legend',
+    donut.includes('<svg') && donut.includes('stroke-dasharray') && /donut-total[^>]*>14</.test(donut)
+      && donut.includes('>done<') && donut.includes('>in-progress<'));
+  check('donutSvg: 1-segment degrades gracefully (full ring, no NaN/throw)',
+    (() => { try { const d = donutSvg([{ label: 'done', value: 14, color: '#36c692' }, { label: 'in-progress', value: 0, color: '#e9b14c' }]); return d.includes('stroke-dasharray') && !/NaN/.test(d) && /donut-total[^>]*>14</.test(d); } catch { return false; } })());
+  check('donutSvg: empty degrades gracefully (total 0, no NaN/throw)',
+    (() => { try { const d = donutSvg([]); return /donut-total[^>]*>0</.test(d) && !/NaN/.test(d); } catch { return false; } })());
+  const spark = sparklineSvg([{ label: 'd1', value: 13 }, { label: 'd2', value: 1 }]);
+  check('sparklineSvg: <svg + <polyline + one dot per point',
+    spark.includes('<svg') && spark.includes('<polyline') && (spark.match(/spark-dot/g) || []).length === 2);
+  check('sparklineSvg: 1-point degrades gracefully (a dot, no polyline, no NaN)',
+    (() => { try { const s = sparklineSvg([{ label: 'x', value: 5 }]); return s.includes('spark-dot') && !s.includes('<polyline') && !/NaN/.test(s); } catch { return false; } })());
+  check('sparklineSvg: empty degrades gracefully (no data, no throw)',
+    (() => { try { return sparklineSvg([]).includes('no data'); } catch { return false; } })());
+  const hb = hbarsSvg([{ label: 'build', value: 6, color: '#ef6b78' }, { label: 'ingest', value: 3, color: '#36c692' }]);
+  check('hbarsSvg: <svg + bars + op colors + the real values',
+    hb.includes('<svg') && hb.includes('hbar-bar') && hb.includes('#ef6b78')
+      && /hbar-val[^>]*>6</.test(hb) && /hbar-val[^>]*>3</.test(hb));
+  check('hbarsSvg: empty / max-0 degrade gracefully (no throw, no NaN)',
+    (() => { try { return hbarsSvg([]).includes('no data') && !/NaN/.test(hbarsSvg([{ label: 'x', value: 0, color: '#fff' }])); } catch { return false; } })());
+  check('charts: HTML-escape injected labels (<, &, ")',
+    hbarsSvg([{ label: 'a<b>&"c', value: 1, color: '#fff' }]).includes('a&lt;b&gt;&amp;&quot;c'));
+  check('charts: deterministic (two renders identical, each renderer)',
+    donutSvg(donutSeg, { caption: 'sprints' }) === donut
+      && sparklineSvg([{ label: 'd1', value: 13 }, { label: 'd2', value: 1 }]) === spark
+      && hbarsSvg([{ label: 'build', value: 6, color: '#ef6b78' }, { label: 'ingest', value: 3, color: '#36c692' }]) === hb);
+  check('charts: self-contained (no <script src>/<link href>/url(http)/http(s)://)',
+    selfContainedSvg(donut) && selfContainedSvg(spark) && selfContainedSvg(hb));
+
+  // ---- loop #14 (c): the live charts in dashboardBodyHTML carry the real aggregate numbers ----
+  // `dashBody` is dashboardBodyHTML(buildModel) from the loop-#11 node-renderer section above.
+  check('dashboardBodyHTML carries all three charts (donut/spark/hbars)',
+    dashBody.includes('chart-donut') && dashBody.includes('chart-spark') && dashBody.includes('chart-hbars'));
+  check(`dashboardBodyHTML donut total == sprints (${truth.sprints}) — zero faked numbers`,
+    new RegExp(`donut-total[^>]*>${truth.sprints}<`).test(dashBody));
+  const liveHbarVals = [...dashBody.matchAll(/hbar-val[^>]*>(\d+)</g)].map((m) => Number(m[1]));
+  check(`dashboardBodyHTML Σ hbar values == activities (${liveHbarVals.reduce((a, b) => a + b, 0)} == ${truth.activities})`,
+    liveHbarVals.reduce((a, b) => a + b, 0) === truth.activities);
+
   // Negative: an unknown resource uri -> JSON-RPC error -32602 (per the SDK).
   const badRes = await srv.request('resources/read', { uri: 'ui://m1-dashboard/nope.html' });
   check('unknown resource uri yields JSON-RPC error -32602',
@@ -477,6 +579,12 @@ try {
     !/https?:\/\//.test(root.body) && !/<script\s+src/i.test(root.body) && !/<link\s/i.test(root.body));
   const root2 = curl(`${base}/`);
   check('GET / is deterministic (two requests byte-identical)', root2.body === root.body);
+  // loop #14 (c): GET / carries the three charts with the real numbers (and stays
+  // self-contained — covered by the "no http(s)://" check above, which the no-xmlns SVGs pass).
+  check('GET / carries all three charts (donut/spark/hbars)',
+    root.body.includes('chart-donut') && root.body.includes('chart-spark') && root.body.includes('chart-hbars'));
+  check(`GET / donut total == sprints (${truth.sprints}) — zero faked numbers`,
+    new RegExp(`donut-total[^>]*>${truth.sprints}<`).test(root.body));
   // Cross-surface equivalence (loop #11): the --http GET / body is the SERVER-RENDERED
   // document of the same shared renderer over the same wiki — `renderDashboardHTML(model)`.
   // (Loop #10's "App resource == GET / body" check is GONE: the App resource is now the
