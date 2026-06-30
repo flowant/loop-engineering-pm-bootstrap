@@ -13,4 +13,9 @@ distinct from the immutable `raw/` original.
 
 **Output.** `wiki/sources/llm-wiki-karpathy.md`.
 
-**Result.** _(filled on completion.)_
+**Result.** DONE. Created `wiki/sources/` (lazy folder, first use) and wrote
+`sources/llm-wiki-karpathy.md`: structured summary (core idea · three layers ·
+operations · spine · why-it-works · how this repo instantiates it), pointer to
+`raw/llm-wiki-gist.md` + canonical URL, flagged non-verbatim, with forward links
+to the three T2 concept pages (intentionally created next — they are dangling
+until T2 lands; resolved and checked in T4 lint).

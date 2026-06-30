@@ -35,7 +35,7 @@ lint**. End with an honest retro on skill genesis.
 ## Checkpoint
 
 - [x] Sprint scaffold created (this file + `tasks/`).
-- [ ] T1 — source-summary page under `sources/`.
+- [x] T1 — source-summary page under `sources/`.
 - [ ] T2 — concept page(s) under `concepts/`.
 - [ ] T3 — register in spine (index, log) + 5W1H activity.
 - [ ] T4 — pre-emptive lint + record result.
@@ -50,7 +50,7 @@ lint**. End with an honest retro on skill genesis.
 
 ## Log
 
-- _(filled as tasks complete; terse — see each task file + the activity record.)_
+- T1 done — `sources/` created (first use); `sources/llm-wiki-karpathy.md` written.
 
 ## Result
 
