@@ -4,6 +4,9 @@ dist/
 build/
 *.log
 *.tsbuildinfo
+# The gated-writer audit log (loop #15, spec §21.1 / G6) — append-only, never committed
+# (covered by *.log above; listed explicitly for clarity)
+m1-write-audit.log
 
 # Editor / OS / vault — keep any Obsidian vault and local editor state out
 .obsidian/
