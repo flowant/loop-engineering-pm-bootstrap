@@ -110,7 +110,7 @@ skills (which are the live consumers of the spine):
       `activities/` is now the chronological spine, `log.md` abolished. [refactor: schema · 3196fcb]
 - [x] T2 — repointed/de-linked **all 69** `[[log]]` references → **0 live `[[log]]`
       links remain**; sibling skills corrected (ingest-source→v3, query-synthesize→v2).
-      0 genuine broken links. [refactor: links · 7c71a04]
+      0 genuine broken links. [refactor: links · 8f6cf54]
 - [x] T3 — `git rm wiki/log.md` (382 lines; explicit pathspec, one staged deletion). [refactor: remove · 001f52c]
 - [x] T4 — dogfooded [[skills/lint]] on the new structure; dim 5 **surfaced** its own
       `log.md` dependency → **fixed to v2**; re-ran clean. [lint: dogfood + skill fix · 4347498]
