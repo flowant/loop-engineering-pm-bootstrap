@@ -20,6 +20,7 @@ _Single timeline of all activity records — common + project — under
 - [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]] — loop #3: ingested "LLM Powered Autonomous Agents" (Weng) as the **first dogfood** of the `ingest-source` skill — new source + 1 new concept (`agent-components`) + cross-source enrichment of 3 existing concepts (1 candidate skipped honestly); evolve verdict in the retro.
 - [[activities/2026-06-30-200621-query-workspace-as-agent]] — loop #4: the **first `query`** operation — asked one cross-cutting question (self-apply Weng's components to this workspace), answered it from the wiki with citations, and filed the finding back as [[concepts/workspace-as-agent]], wired bidirectionally; no new source, no skill (first query).
 - [[activities/2026-06-30-201957-query-honesty-as-ground-truth]] — loop #5 (**capstone**): the **second `query`** — asked whether the **honesty invariant** maps to agent design, answered from the wiki with citations, filed back as [[concepts/honesty-as-ground-truth]] (bidirectional); then — query being the **twice-repeated** op — **minted the second skill** [[skills/query-synthesize]], and closed the five-sprint arc.
+- [[activities/2026-06-30-204500-lint-whole-wiki]] — loop #6: the **first standalone `lint`** — a six-dimension whole-wiki health check (clean: 0 genuine issues), then — by the **operator-instructed** path, not the twice-rule — **minted the third skill** [[skills/lint]] and dogfooded it. Completes the three-operation triangle ingest · query · **lint**.
 
 ## Skills
 _Common, project-agnostic skills under `skills/` (each `<name>/SKILL.md`). This
@@ -52,6 +53,7 @@ _Common sprint records under `sprints/<time-slug>/`. (Folder created in loop #1.
 - [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]] — loop #3: ingest "LLM Powered Autonomous Agents" (Weng) + dogfood the `ingest-source` skill + (evolve) decide skill v2 or "no change". **Result: see sprint retro.**
 - [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]] — loop #4: the first **query** — ask one cross-cutting question, answer from the wiki with citations, file the finding back as a new concept page wired bidirectionally, lint; honest evolve = no skill (first query). **Result: see sprint retro.**
 - [[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]] — loop #5 (**capstone**): the second **query** (honesty invariant → agent design) + the **twice→skill** evolve firing for query → mint [[skills/query-synthesize]] + a retro that closes the five-sprint arc. **Result: see sprint retro.**
+- [[sprints/2026-06-30-203000-lint-whole-wiki/sprint]] — loop #6: the **first standalone `lint`** (six-dimension whole-wiki health check) + mint the third skill [[skills/lint]] via the **operator-instructed** path (schema §7 now documents both creation paths) + dogfood. **Result: see sprint retro.**
 
 ## Projects
 _Per-project isolated namespaces under `projects/<project-id>/`. Each holds its

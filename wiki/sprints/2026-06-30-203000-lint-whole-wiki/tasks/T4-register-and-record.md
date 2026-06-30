@@ -26,4 +26,23 @@ schema §3 / MANUAL §2.5.
 
 ## Result
 
-_(filled when the task completes)_
+**PASS.** Spine registered and the 5W1H activity written.
+
+- **[[index]]:** Activities gained the loop-#6 activity; Sprints gained the loop-#6
+  sprint. (The skill [[skills/lint]] was already registered in T2.)
+- **[[log]]:** carries the loop-#6 `sprint` (open), `lint` (T1 run), `skill` (T2
+  mint), `lint` (T3 dogfood) entries; the closing `sprint` entry is appended in the
+  retro step — each only **after** its step ran.
+- **Activity** `activities/2026-06-30-204500-lint-whole-wiki.md` written: 5W1H, the
+  **human prompt verbatim**, own actions **summarized**, linked to the previous
+  activity [[activities/2026-06-30-201957-query-honesty-as-ground-truth]] and every
+  page touched ([[skills/lint]], [[concepts/wiki-operations]], the spine, the sprint).
+- **Both within-loop transients closed (re-verified by re-running, not asserted):**
+  - the forward link to this activity now **resolves OK** (it exists on disk);
+  - the spine-registration gap is **gone** — every content page is now catalogued in
+    [[index]]. Dim 1 at close: **56 OK / 7 MISS, all 7 the documented false-positive
+    class → 0 genuine broken links and 0 pending forward links.** The wiki is fully
+    internally consistent at sprint close.
+- **Not an orphan:** this activity is reachable from [[index]] + [[log]] + the sprint
+  + [[skills/lint]].
+

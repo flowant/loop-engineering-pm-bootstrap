@@ -97,7 +97,7 @@ existing skills, whose embedded lint sub-steps this standalone lint generalizes:
 - [x] T1 — run the FIRST standalone whole-wiki lint (6 dimensions) → short report. **PASS — wiki clean** (0 genuine issues; 1 legit forward link to the not-yet-minted skill). [lint: run]
 - [x] T2 — mint the `lint` skill (operator-instructed path) + schema §7 records both paths. **Minted [[skills/lint]]** v1 w/ PASS/FAIL section; exposed via the existing symlink (harness lists it). [evolve: skill — operator path]
 - [x] T3 — dogfood the `lint` skill (re-run its own codified commands) + record. **PASS — skill runs**; re-verified the T1 forward link now resolves; no checker bug (cf. loop #3 found one). [lint: dogfood]
-- [ ] T4 — register in spine (index, log) + 5W1H activity. [lint: spine + record]
+- [x] T4 — register in spine (index, log) + 5W1H activity. Both within-loop forward links/registration lag **closed** (re-run: 56 OK / 7 MISS = all false-positives → 0 genuine). [lint: spine + record]
 - [ ] Retro — close loop #6; honest gap accounting; the de-dup decision; sprint closed.
 
 ## Task index
@@ -145,6 +145,14 @@ _(filled as tasks complete; newest at the bottom)_
   (the loop perturbing its own lint target). Dim 3 still flags only the in-flight
   sprint and does **not** flag `skills/lint` (T2 registered it) — proof the check is
   live. Task: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T3-dogfood-lint-skill]].
+- T4 done [lint: spine + record] — registered the loop-#6 activity + sprint in [[index]]
+  (skill registered in T2); wrote the 5W1H activity
+  [[activities/2026-06-30-204500-lint-whole-wiki]] (human prompt verbatim, actions
+  summarized, linked to the previous activity + every page touched). **Both within-loop
+  transients closed, re-verified by re-running:** the forward link to this activity now
+  resolves; the spine-registration gap is gone. Dim 1 at close: **56 OK / 7 MISS, all 7
+  the documented false-positive class → 0 genuine broken links, 0 pending forward
+  links.** Task: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T4-register-and-record]].
 
 ## Result
 
