@@ -220,3 +220,88 @@ export function getDoc(wikiRoot, ref) {
     content,
   };
 }
+
+// --- loop #13: enumerate ONE category's items (spec.md §17.1) ---
+// listCategory is NEW; everything above (computeStats / listActivities / readActivity /
+// buildModel / getDoc / resolveDoc) is UNCHANGED. It is a SECOND VIEW of exactly what
+// computeStats (§3.1) counts, computed by an independent code path — so the smoke can
+// assert the count<->list DRIFT gate: listCategory(cat).length === computeStats()[cat].
+// Pure read-only; the output is sorted by `label` (canonical order — no readdir-order
+// dependence), so two calls on an unchanged wiki return byte-identical arrays.
+
+// The five categories listCategory understands (== the §3.1 count keys).
+const CATEGORIES = ['activities', 'concepts', 'sources', 'skills', 'sprints'];
+
+// *.md stems (filename without ".md") directly under a wiki subfolder, sorted. Mirrors
+// countMarkdownFiles's domain (concepts/sources) as an enumeration.
+function listMarkdownStems(wikiRoot, sub) {
+  return safeReaddir(path.join(wikiRoot, sub))
+    .filter((e) => e.isFile() && e.name.endsWith('.md'))
+    .map((e) => e.name.slice(0, -3))
+    .sort();
+}
+
+// Immediate subdirs of wiki/skills/ that contain a SKILL.md, sorted. Mirrors countSkills's
+// domain EXACTLY (statSync follows symlinks, so reverse-linked project skills count) as an
+// enumeration — so the drift gate (list length == countSkills) holds.
+function listSkillNames(wikiRoot) {
+  const skillsDir = path.join(wikiRoot, 'skills');
+  return safeReaddir(skillsDir)
+    .filter((e) => {
+      const entry = path.join(skillsDir, e.name);
+      let isDir = e.isDirectory();
+      if (e.isSymbolicLink()) {
+        try { isDir = fs.statSync(entry).isDirectory(); } catch { isDir = false; }
+      }
+      return isDir && fs.existsSync(path.join(entry, 'SKILL.md'));
+    })
+    .map((e) => e.name)
+    .sort();
+}
+
+// Sort items by `label` ascending, with `ref` as a deterministic tiebreak (so two folders
+// that share a basename still order stably). The canonical order of listCategory.
+function byLabel(a, b) {
+  if (a.label !== b.label) return a.label < b.label ? -1 : 1;
+  return a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0;
+}
+
+export function listCategory(wikiRoot, category) {
+  if (!CATEGORIES.includes(category)) return null;
+  let items;
+  if (category === 'activities') {
+    // Reuse the (unchanged) timeline enumeration; id is both the label and the recency key.
+    items = listActivities(wikiRoot).map((a) => ({
+      ref: `activities/${a.id}`, label: a.id, title: a.title, order: a.id,
+    }));
+  } else if (category === 'concepts' || category === 'sources') {
+    const dir = path.join(wikiRoot, category);
+    items = listMarkdownStems(wikiRoot, category).map((stem) => ({
+      ref: `${category}/${stem}`,
+      label: stem,
+      title: firstHeading(path.join(dir, `${stem}.md`)),
+      // No content timestamp for a concept/source page -> recency degrades to the label
+      // (documented, spec §17.2). NEVER mtime (non-deterministic; would break §6).
+      order: stem,
+    }));
+  } else if (category === 'skills') {
+    const skillsDir = path.join(wikiRoot, 'skills');
+    items = listSkillNames(wikiRoot).map((name) => ({
+      ref: `skills/${name}`,
+      label: name,
+      title: firstHeading(path.join(skillsDir, name, 'SKILL.md')),
+      order: name, // a skill page has no content timestamp -> recency degrades to the name
+    }));
+  } else {
+    // sprints = every sprint.md under wiki/ (real dirs only) -> ref <reldir>/sprint; the
+    // folder basename is timestamp-prefixed, so it doubles as label AND recency key.
+    const root = path.resolve(wikiRoot);
+    items = collectFiles(root, 'sprint.md', []).map((file) => {
+      const dir = path.dirname(file);
+      const reldir = path.relative(root, dir).split(path.sep).join('/');
+      const folder = path.basename(dir);
+      return { ref: `${reldir}/sprint`, label: folder, title: firstHeading(file), order: folder };
+    });
+  }
+  return items.sort(byLabel);
+}
