@@ -51,7 +51,7 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 
 - [x] Sprint scaffold created (this file + `tasks/`).
 - [x] T1 — fetch + archive the source under `raw/` (non-verbatim, labeled).
-- [ ] T2 — source-summary page under `sources/`.
+- [x] T2 — source-summary page under `sources/`.
 - [ ] T3 — new concept page(s) under `concepts/` (the new knowledge).
 - [ ] T4 — cross-source enrichment of existing concept pages.
 - [ ] T5 — register in spine (index, log) + 5W1H activity.
