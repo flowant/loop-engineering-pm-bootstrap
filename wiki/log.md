@@ -172,3 +172,16 @@ on ([[concepts/agent-components]] · [[concepts/llm-wiki]] · [[concepts/wiki-op
 · [[concepts/agentic-systems]] · [[concepts/three-layer-architecture]]). Registered
 in [[index]]; 5W1H at [[activities/2026-06-30-200621-query-workspace-as-agent]]. Lint
 + retro entries deferred until the check actually runs.
+
+## [2026-06-30] lint | Post-query health-check (loop #4) — wiki clean
+
+Re-ran the v2 link-checker + Hangul check (re-run, not asserted). **Broken links:**
+0 genuine — every real `[[...]]` target resolves, including all loop-#4 pages; the 6
+MISS are all the documented false-positive class (backtick-wrapped illustrative
+syntax / the `[[^]]` regex), of which 2 are new this loop (`` `[[links]]` `` /
+`` `[[wiki-links]]` ``, referring to the wiki-link mechanism, not pages). **Orphans:**
+0 — [[concepts/workspace-as-agent]] has 12 inbound links (the bidirectional wiring
+held). **Stale placeholders:** only the legit Projects `(none yet)` remains.
+**English-only:** clean. The lint **borrowed** the ingest skill's checker as the
+wiki's only lint tooling; the ingest *skill* does not govern a query. Portability
+watch-item carried over (Hangul check needs `grep -P`; ran via ugrep here).

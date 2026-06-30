@@ -76,7 +76,7 @@ retros) + the existing concept pages this query will synthesize over:
 - [x] T1 — synthesize the answer → new concept page (outbound-wired with citations). [query: synthesize]
 - [x] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
 - [x] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
-- [ ] T4 — lint the query output (reuse the v2 link-checker) + record result.
+- [x] T4 — lint the query output (reuse the v2 link-checker) + record result. **PASS — wiki clean.**
 - [ ] Retro + **evolve**: honest decision = **no skill** (first query; twice-rule not fired) + record the query gap; close.
 
 ## Task index
@@ -113,6 +113,13 @@ _(filled as tasks complete; newest at the bottom)_
   [[activities/2026-06-30-200621-query-workspace-as-agent]] written (human prompt
   verbatim, actions summarized). Lint/retro log entries deferred so the log never
   claims an unrun check.
+- T4 done [query: lint] — **PASS, wiki clean.** Re-ran the v2 link-checker + Hangul
+  check (re-run, not asserted): **0 genuine broken links** (6 MISS all the documented
+  false-positive class; 2 new this loop are backtick-wrapped `` `[[links]]` `` /
+  `` `[[wiki-links]]` ``), **0 orphans** ([[concepts/workspace-as-agent]] has 12
+  inbound links), **0 stale placeholders** (only legit Projects `(none yet)`), **0
+  Hangul**. Borrowed the ingest skill's checker as the only lint tooling — but the
+  ingest *skill does not govern a query* (recorded). Portability watch-item carried.
 
 ## Result
 
