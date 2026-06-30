@@ -70,4 +70,6 @@ first applied to the rulebook itself.
   [[sources/building-effective-agents]] (cross-source, loop #2). Pattern:
   [[concepts/llm-wiki]]. Operations over the wiki layer:
   [[concepts/wiki-operations]]. Agentic framing: [[concepts/agentic-systems]].
-  Spine: [[index]].
+- **Self-application (loop #4 query):** [[concepts/workspace-as-agent]] draws on the
+  **schema** layer here — the model's *operating instructions / guardrails* — to
+  place it (with the ACI) *outside* Weng's three components. Spine: [[index]].

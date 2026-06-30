@@ -74,7 +74,7 @@ retros) + the existing concept pages this query will synthesize over:
 
 - [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
 - [x] T1 — synthesize the answer → new concept page (outbound-wired with citations). [query: synthesize]
-- [ ] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
+- [x] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
 - [ ] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
 - [ ] T4 — lint the query output (reuse the v2 link-checker) + record result.
 - [ ] Retro + **evolve**: honest decision = **no skill** (first query; twice-rule not fired) + record the query gap; close.
@@ -102,6 +102,11 @@ _(filled as tasks complete; newest at the bottom)_
   genuinely on all 5 primary concept pages + [[skills/ingest-source]] + spine. Answer
   in one line: wiki=long-term memory is the strongest leg, skills/ACI=tool-use the
   loosest, and the lens has no component for the human curation the methodology prizes.
+- T2 done [query: file-back] — wired all **5** cited pages back to
+  [[concepts/workspace-as-agent]] with one surgical Related-section line each
+  (contextual to each page's role in the answer). Wiring is now **bidirectional**;
+  the new page is reachable from its sources + spine ⇒ not an orphan. No source prose
+  rewritten beyond the added line — a query files a finding back, it does not re-ingest.
 
 ## Result
 

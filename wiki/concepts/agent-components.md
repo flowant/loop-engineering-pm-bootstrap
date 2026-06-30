@@ -110,4 +110,7 @@ loop #2's augmented-LLM reading:
   [[concepts/agentic-systems]] (workflows vs. agents; the augmented LLM).
 - Bridged concepts (cross-source, loop #3): [[concepts/llm-wiki]] (the wiki as
   long-term memory) · [[concepts/wiki-operations]] (plan/retro as
-  decomposition/reflection). Spine: [[index]] · [[log]].
+  decomposition/reflection).
+- **Self-applied (loop #4 query):** [[concepts/workspace-as-agent]] uses this
+  decomposition as its lens — mapping the workspace onto LLM+Planning+Memory+Tool-use
+  and finding where the mapping breaks. Spine: [[index]] · [[log]].

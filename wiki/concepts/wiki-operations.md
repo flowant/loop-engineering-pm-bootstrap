@@ -104,4 +104,7 @@ planning and reflection.
   [[sources/llm-powered-autonomous-agents]] (cross-source, loop #3). Pattern:
   [[concepts/llm-wiki]]. Structure: [[concepts/three-layer-architecture]].
   Agentic framing: [[concepts/agentic-systems]] · [[concepts/agent-components]].
+  Self-application (loop #4 query): [[concepts/workspace-as-agent]] draws on the
+  plan/retro reading here (planning + self-reflection), and corrects "a sprint =
+  planning" — planning is one *step inside* the sprint, not the whole loop.
   Spine: [[index]] · [[log]].

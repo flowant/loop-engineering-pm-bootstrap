@@ -129,4 +129,8 @@ augmented LLM this page introduces.
   [[sources/llm-powered-autonomous-agents]] (cross-source, loop #3). Finer
   decomposition: [[concepts/agent-components]]. Bridged concepts:
   [[concepts/llm-wiki]] · [[concepts/wiki-operations]] ·
-  [[concepts/three-layer-architecture]]. Spine: [[index]] · [[log]].
+  [[concepts/three-layer-architecture]].
+- **Self-application (loop #4 query):** [[concepts/workspace-as-agent]] draws on the
+  augmented-LLM and **ACI** material here to show that "skills/ACI = tool-use" is the
+  *loosest* leg — the ACI is a principle, not one of Weng's components. Spine:
+  [[index]] · [[log]].

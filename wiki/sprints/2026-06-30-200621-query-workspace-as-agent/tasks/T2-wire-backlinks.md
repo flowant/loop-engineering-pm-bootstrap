@@ -33,4 +33,13 @@ re-ingest the sources.
 
 ## Result
 
-_(filled on completion)_
+**Done.** Added one surgical back-link line to the **Related** section of all 5
+cited pages, each contextual to how the query used it:
+- [[concepts/agent-components]] — "the lens";
+- [[concepts/llm-wiki]] — "the strongest mapping (wiki = long-term memory)";
+- [[concepts/wiki-operations]] — "plan/retro, and the sprint ⊋ planning correction";
+- [[concepts/agentic-systems]] — "ACI: the loosest leg";
+- [[concepts/three-layer-architecture]] — "the schema, outside Weng's components".
+No source-page prose rewritten beyond the added line. Wiring is now bidirectional:
+[[concepts/workspace-as-agent]] will have ≥5 inbound links + 2 from the spine ⇒ not
+an orphan. (Lint in T4 confirms.)

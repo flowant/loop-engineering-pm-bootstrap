@@ -98,4 +98,7 @@ re-retrieved one.
   [[sources/llm-powered-autonomous-agents]] (cross-source, loop #3). Structure:
   [[concepts/three-layer-architecture]]. Maintenance:
   [[concepts/wiki-operations]]. Agentic framing: [[concepts/agentic-systems]] ·
-  [[concepts/agent-components]]. Spine: [[index]] · [[log]].
+  [[concepts/agent-components]].
+- **Self-application (loop #4 query):** [[concepts/workspace-as-agent]] draws on this
+  page for its **strongest** mapping — the wiki = the agent's *long-term* memory
+  (the slot, though not Weng's MIPS/ANN fill). Spine: [[index]] · [[log]].
