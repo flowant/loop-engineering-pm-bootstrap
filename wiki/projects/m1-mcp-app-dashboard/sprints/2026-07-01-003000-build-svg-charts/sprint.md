@@ -171,7 +171,7 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 - [x] T1 — `spec.md` extended (§19 charts + §20 `verify_command`) **before** any code. [spec]
 - [x] T2 — `src/wiki-stats.js` + aggregates + `computeDashboard` (data-access functions unchanged); three Σ drift gates green in node. [build: data]
 - [x] T3 — `src/render-html.js` + chart renderers + `chartsHtml` + CSS (node probe 22/22). [build: chart renderers]
-- [ ] T4 — `server.js` payload + `--http` charts; bundles rebuilt; versions bumped; README; `ui/` untouched. [build: server + bundles]
+- [x] T4 — `server.js` payload + `--http` charts; bundles rebuilt; versions bumped; README; `ui/` untouched. [build: server + bundles]
 - [ ] T5 — `test/smoke.mjs` extended + `verify_command` run; **smoke PASS N/N, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #14 registered in [[index]]; re-ran the smoke after the record write.
 - [ ] Retro — loop #14 closed; **[[skills/build-mcp-tool]] dogfood verdict** (fix-or-no-change, honest); host-render boundary recorded.
@@ -222,6 +222,15 @@ _(filled as tasks complete; newest at the bottom)_
   **graceful degradation** (1-segment donut full ring, 1-point sparkline single dot, empty input →
   no throw / no NaN); HTML-escaping; determinism; self-containment; and the **chip count
   unchanged** (14==14 — the charts did not pollute the `chip` count).
+- T4 done [build: server + bundles] — `server.js`: `status_dashboard` now returns
+  `computeDashboard` (5 counts + `charts`); `--http GET /` + `/api/status` carry the charts
+  automatically (both flow through the rewired `buildModel`). Versions `0.6.0`→`0.7.0`
+  (`package.json` + `SERVER_VERSION` + description); bundles rebuilt; README brought current
+  (the charts **and** the #13-stale `status_category`/`/category` — 4 tools). **`ui/` untouched**
+  (`git diff` empty — the client App is byte-identical; the charts flow through the shared
+  `render-html.js`). Regression: the existing smoke stayed **135/135**. E2E (JSON-RPC + curl):
+  4 tools; `status_dashboard` carries the 3 charts with `Σ == count` for all three (14/14/14);
+  `GET /` carries all 3 charts and is self-contained; `/api/status.stats` carries `charts`.
 
 ## Result
 

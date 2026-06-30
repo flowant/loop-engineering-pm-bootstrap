@@ -6,30 +6,34 @@ server** over a deterministic, read-only data layer for the LLM wiki in this rep
 transport takes a dependency (`@modelcontextprotocol/sdk` + `@modelcontextprotocol/ext-apps`).
 It runs in two modes:
 
-- **stdio MCP App** (default) — three tools: `status_dashboard` (counts) and
-  `status_list` (the activity timeline) are **App tools** carrying
-  `_meta.ui.resourceUri = ui://m1-dashboard/<name>.html`; `status_item` (open one wiki
-  doc by `ref` or legacy `id`) is a plain tool. Each UI resource is a **bundled ext-apps
-  client App** (`dist/<app>.html`, built by `npm run build`) — **not** server-rendered
-  HTML: the host opens an **App session**, the client App `connect()`s, fetches the data
-  from the tools via `callServerTool`, and renders into the DOM. As of loop #12 the UI is
-  an **interactive, multi-color VIEWER**: per-op color chips + per-card tones, and
-  **drill-down** — click a timeline row / a related link / an in-doc `[[ref]]` and it
-  opens that doc (rendered by the hand-rolled markdown + mermaid renderers) in a **single
-  iframe** with a home↔item back-stack. Still **read-only**.
+- **stdio MCP App** (default) — **four tools**: `status_dashboard` (the five counts
+  **plus three inline-SVG charts** — a sprint-status **donut**, an activities-per-day
+  **sparkline**, and an op-distribution **bar chart**) and `status_list` (the activity
+  timeline) are **App tools** carrying `_meta.ui.resourceUri = ui://m1-dashboard/<name>.html`;
+  `status_item` (open one wiki doc by `ref` or legacy `id`) and `status_category` (list one
+  category's items) are plain tools. Each UI resource is a **bundled ext-apps client App**
+  (`dist/<app>.html`, built by `npm run build`) — **not** server-rendered HTML: the host
+  opens an **App session**, the client App `connect()`s, fetches the data from the tools via
+  `callServerTool`, and renders into the DOM. As of loop #14 the UI is an **interactive,
+  multi-color VIEWER with charts + category navigation**: the home shows the **three charts**
+  + per-op color chips + per-card tones; **drill-down** — click a card → a category list, a
+  timeline row / a related link / an in-doc `[[ref]]` → that doc (rendered by the hand-rolled
+  markdown + mermaid renderers), in a **single iframe** with a home↔category↔doc back-stack,
+  with **sort** + **refresh**. Still **read-only**.
 - **`--http` view** — a fully **self-contained** inline-HTML dashboard (no external
-  CDN/library), **server-rendered**, you can eyeball in a plain browser — no host
-  required (a plain browser has no MCP host to `connect()` to). A **`GET /doc/<ref>`**
-  route server-renders one wiki doc (markdown + mermaid).
+  CDN/library), **server-rendered** — the **three charts** + the counts (clickable cards) +
+  the timeline — you can eyeball in a plain browser, no host required (a plain browser has no
+  MCP host to `connect()` to). **`GET /category/<cat>?sort=`** and **`GET /doc/<ref>`** routes
+  server-render one category list / one wiki doc (markdown + mermaid).
 
 > **Honest boundary.** The smoke proves the **server side + the pure renderers in node**:
 > each UI resource is a **bundled client App** (one inline module script, ext-apps traces,
 > inline CSS, zero external resource references, referencing the tools it calls) served with
 > the mcp-app MIME; the hand-rolled `md-render`/`mermaid-svg` produce the right strings (in
 > node and over `--http /doc` via `curl`); the data layer resolves + confines correctly. It
-> does **not** prove a host (Claude Desktop) actually opens the App session, **handles a
-> click, swaps the iframe, and paints** the DOM — the interactive drill-down needs a real
-> host + browser and is **user-verified** (rebuild + restart the host).
+> does **not** prove a host (Claude Desktop) actually opens the App session, **paints the
+> charts, handles a click, swaps the iframe, and paints** the DOM — the charts + interactive
+> drill-down need a real host + browser and are **user-verified** (rebuild + restart the host).
 
 This is the code tree; it lives **outside** the wiki by design (schema §9). The
 project's wiki artifacts (overview, the authoritative spec, the build sprint) live
@@ -52,11 +56,14 @@ services/m1-mcp-app-dashboard/
 │   └── list.{html,js}       # thin entry (timeline only) -> mountViewer
 ├── src/
 │   ├── wiki-stats.js   # pure read-only data layer — computeStats / listActivities /
-│   │                   #   readActivity / buildModel + getDoc / resolveDoc  (NO dependency)
+│   │                   #   readActivity / getDoc / resolveDoc / listCategory + the loop-#14
+│   │                   #   aggregates (sprintStatusCounts / activitiesByDay / opCounts) +
+│   │                   #   computeDashboard / buildModel  (NO dependency)
 │   ├── md-render.js    # pure HAND-ROLLED markdown -> HTML (zero libs, no node:fs)
 │   ├── mermaid-svg.js  # pure HAND-ROLLED mermaid (flowchart/graph) -> inline SVG
 │   ├── render-html.js  # pure, browser-bundlable renderer: STYLE_CSS (multi-color) + body
-│   │                   #   builders + document wrappers + doc renderer. NO node:fs.
+│   │                   #   builders + document wrappers + doc/category renderers + the three
+│   │                   #   inline-SVG charts (donut/sparkline/hbars). NO node:fs.
 │   └── server.js       # mode dispatch: ext-apps MCP App server (stdio, serves the
 │                       #   bundled client Apps)  OR  --http server-rendered view (+ /doc/<ref>)
 ├── dist/               # BUILD ARTIFACT (gitignored): dist/<app>.html, rebuilt by the
@@ -89,13 +96,24 @@ The wiki root defaults to `../../../wiki` (the repo's wiki). Override with the
 
 ## The tools
 
-- **`status_dashboard`** — no input; returns the counts both as a JSON `content` text
-  block and as `structuredContent`:
+- **`status_dashboard`** — no input; returns the five counts **plus three chart
+  aggregates** both as a JSON `content` text block and as `structuredContent` — the five
+  counts at the top level (unchanged), the aggregates under `charts`:
 
   ```json
-  { "activities": 9, "concepts": 7, "sources": 3, "skills": 3, "sprints": 9 }
+  {
+    "activities": 14, "concepts": 7, "sources": 3, "skills": 4, "sprints": 14,
+    "charts": {
+      "sprintStatus": [{ "status": "done", "count": 13 }, { "status": "in-progress", "count": 1 }],
+      "activitiesByDay": [{ "date": "2026-06-30", "count": 13 }, { "date": "2026-07-01", "count": 1 }],
+      "opCounts": [{ "op": "build", "count": 6 }, { "op": "ingest", "count": 3 }]
+    }
+  }
   ```
 
+  Each aggregate is a **partition of a count** the layer already derives, so its Σ equals
+  that count (`Σ sprintStatus == sprints`, `Σ activitiesByDay == Σ opCounts == activities`)
+  — the charts can show **no fabricated number**.
 - **`status_list`** — no input; returns the activity timeline as
   `{ count, activities: [{ id, date, time, slug, title }] }`, oldest first. `count`
   always equals `status_dashboard.activities`.
@@ -104,9 +122,14 @@ The wiki root defaults to `../../../wiki` (the repo's wiki). Override with the
   and returns `{ ref, path, stem, title, bytes, lines, content }` (the raw markdown).
   **Read-only and path-confined** to `wiki/` — a traversal or unknown id/ref returns
   `isError`. (`spec.md` §8 generalized by §15.2.)
+- **`status_category`** — input `{ category }` (one of `activities` | `concepts` |
+  `sources` | `skills` | `sprints`); lists that category's items as
+  `{ category, count, items: [{ ref, label, title, order }] }`, each `ref` openable via
+  `status_item`. **A second view of `status_dashboard`'s counts** — `count` always equals
+  `status_dashboard.<category>`. Unknown category → `isError`. (`spec.md` §17.3.)
 
 (Numbers are whatever the wiki currently holds — computed live from the files, never
-hard-coded. The exact contracts are in `spec.md` §3.1 / §7 / §8 / §15.)
+hard-coded. The exact contracts are in `spec.md` §3.1 / §7 / §8 / §15 / §17 / §19.)
 
 ## The App UI resources (ext-apps client Apps)
 
@@ -116,7 +139,7 @@ that UI (`resources/list` / `resources/read`, MIME `text/html;profile=mcp-app`):
 
 | resource uri | bundle | what it does |
 | --- | --- | --- |
-| `ui://m1-dashboard/status_dashboard.html` | `dist/dashboard.html` | connects an App session, fetches `status_dashboard` + `status_list`, renders the five counts + the timeline |
+| `ui://m1-dashboard/status_dashboard.html` | `dist/dashboard.html` | connects an App session, fetches `status_dashboard` + `status_list`, renders the **three charts** + the five counts + the timeline |
 | `ui://m1-dashboard/status_list.html` | `dist/list.html` | connects an App session, fetches `status_list`, renders the timeline |
 
 Each resource is a **bundled ext-apps client App**, not server-rendered HTML: the source
@@ -135,13 +158,16 @@ timeline are fetched **live** through the App session. The exact contract is `sp
 
 ## The `--http` view
 
-`GET /` serves a **fully self-contained** HTML dashboard (the five counts + the activity
-timeline, multi-color) — no `<script src>`, no `<link href>`, no CDN, so it renders with no
-network. `GET /doc/<ref>` server-renders one wiki doc (markdown via the hand-rolled
-`md-render`, mermaid fences via `mermaid-svg`); an unknown/invalid ref → `404`. Unlike `GET
-/`, a rendered doc may contain external **hyperlink hrefs** (`<a href="https://…">`), so
-its self-containment is judged by **resource reference** (no `<script src>` / `<link href>`
-/ `url(http…)`), not by the absence of bare `http(s)://` (`spec.md` §15.6). `GET
-/api/status` returns the same model as JSON (`{ stats, activities }`). Every route is a
-pure function of the wiki files (no clock/random), so it is byte-identical between requests
-on an unchanged wiki.
+`GET /` serves a **fully self-contained** HTML dashboard (the **three inline-SVG charts** +
+the five counts as clickable cards + the activity timeline, multi-color) — no `<script
+src>`, no `<link href>`, no CDN, and the chart SVGs carry no `xmlns`, so the page holds no
+`http(s)://` at all and renders with no network. `GET /category/<cat>?sort=` server-renders
+one category list (sortable by name / recency); `GET /doc/<ref>` server-renders one wiki doc
+(markdown via the hand-rolled `md-render`, mermaid fences via `mermaid-svg`); an
+unknown/invalid category/ref → `404`. Unlike `GET /`, a rendered doc / category list may
+contain external **hyperlink hrefs** (`<a href="https://…">`), so its self-containment is
+judged by **resource reference** (no `<script src>` / `<link href>` / `url(http…)`), not by
+the absence of bare `http(s)://` (`spec.md` §15.6 / §17.6). `GET /api/status` returns the
+same model as JSON (`{ stats, activities }`, where `stats` now carries the chart aggregates).
+Every route is a pure function of the wiki files (no clock/random), so it is byte-identical
+between requests on an unchanged wiki.

@@ -22,11 +22,11 @@ import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerAppTool, registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
-import { computeStats, listActivities, readActivity, buildModel, getDoc, listCategory } from './wiki-stats.js';
+import { computeDashboard, listActivities, readActivity, buildModel, getDoc, listCategory } from './wiki-stats.js';
 import { renderDashboardHTML, renderDocHTML, renderCategoryHTML } from './render-html.js';
 
 const SERVER_NAME = 'm1-mcp-app-dashboard';
-const SERVER_VERSION = '0.6.0';
+const SERVER_VERSION = '0.7.0';
 
 // Wiki root: WIKI_ROOT env override, else ../../../wiki relative to this file
 // (services/m1-mcp-app-dashboard/src/server.js -> repo wiki/).
@@ -59,20 +59,23 @@ const UI_LIST = 'ui://m1-dashboard/status_list.html';
 function buildMcpServer() {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });
 
-  // App tool: status_dashboard — the counts (spec §3), with a UI (spec §11.2).
+  // App tool: status_dashboard — the counts (spec §3) PLUS the three chart aggregates
+  // (spec §19.3), with a UI (spec §11.2). The payload is computeDashboard: the five counts
+  // at the top level (unchanged) + a `charts` key { sprintStatus, activitiesByDay, opCounts }.
   registerAppTool(
     server,
     'status_dashboard',
     {
       title: 'Wiki status dashboard',
       description:
-        'Return deterministic counts about the LLM wiki: activities, concepts, ' +
-        'sources, skills, sprints. Read-only; a pure function of the wiki files.',
+        'Return deterministic counts about the LLM wiki (activities, concepts, sources, ' +
+        'skills, sprints) plus three chart aggregates (sprint-status split, activities per ' +
+        'day, op distribution). Read-only; a pure function of the wiki files.',
       inputSchema: {},
       _meta: { ui: { resourceUri: UI_DASHBOARD } },
     },
     async () => {
-      const stats = computeStats(WIKI_ROOT);
+      const stats = computeDashboard(WIKI_ROOT);
       return { content: [{ type: 'text', text: JSON.stringify(stats, null, 2) }], structuredContent: stats };
     },
   );
@@ -192,7 +195,8 @@ async function runStdio() {
 }
 
 // --- mode 2: local HTTP view (`--http [port]`, spec §9/§15.6/§17.6) ---
-// GET /                       -> self-contained HTML dashboard (server-rendered; clickable cards)
+// GET /                       -> self-contained HTML dashboard (server-rendered; three SVG
+//                                charts + clickable cards + the timeline)
 // GET /category/<cat>?sort=   -> self-contained HTML list of one category (status_category's
 //                                items, ordered by ?sort=name|recency, default recency);
 //                                unknown category -> 404
