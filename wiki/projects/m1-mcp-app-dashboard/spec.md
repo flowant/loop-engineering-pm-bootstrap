@@ -9,15 +9,16 @@ and its smoke test must satisfy exactly what this file says. Code lives at
 ## 1. Product
 
 A **local stdio MCP server** over a **pure, read-only data layer over the wiki files**
-— no LLM, no clock, no random, no side effects. It exposes **three tools** and a
+— no LLM, no clock, no random, no side effects. It exposes **four tools** and a
 **local browser view**:
 
 | surface | what it gives you |
 | --- | --- |
 | `status_dashboard` (§3) | deterministic **counts** about THIS wiki |
 | `status_list` (§7) | the **activity timeline** as a list (`id`/`date`/`time`/`slug`/`title`) |
-| `status_item` (§8) | **opens one activity** by `id` (path-confined raw markdown) |
-| `--http` view (§9) | a **fully self-contained** inline-HTML dashboard to eyeball in a browser |
+| `status_item` (§8, generalized §15.2) | **opens one wiki doc** by `id` (an activity) or `ref` (any wiki doc), path-confined |
+| `status_category` (§17.3) | **lists one category's items** (`ref`/`label`/`title`/`order`) — a second view of what `status_dashboard` counts |
+| `--http` view (§9, + `/doc` §15.6, `/category` §17.6) | a **fully self-contained** inline-HTML dashboard/doc/category browser |
 
 > **History.** §1–§6 are the loop-#8 m1 contract (one tool, counts). §7–§10 are the
 > **loop-#9 delta** — two more read-only tools + the `--http` view. §11–§12 are the
@@ -33,6 +34,15 @@ A **local stdio MCP server** over a **pure, read-only data layer over the wiki f
 > HTML, mermaid → SVG; hand-rolled because the host iframe blocks `eval`, so no
 > `marked`/`mermaid` libraries), `getDoc`/`resolveDoc` + a `--http /doc/<ref>` route. Still
 > **READ-ONLY**.
+> §17–§18 are the **loop-#13 delta** — the count **cards become a navigation surface**:
+> clicking a card drills into a **CATEGORY LIST** of that category's items (back-stack
+> generalized to home↔category↔doc), each clickable through to its doc; the lists gain
+> **SORT** (by name / by recency, a pure `sortCategoryItems` reused by the client and the
+> `--http ?sort=` route) and a **REFRESH** affordance (re-pull live data). Adds the pure
+> `listCategory` data export (existing functions **unchanged**) + the `status_category`
+> tool + a `--http /category/<cat>` route. The new honest gate: `listCategory` is a second
+> view of what `computeStats` counts, so `count == list length == a shell re-count` (a
+> count↔list **drift gate**). Still **READ-ONLY**.
 > Each delta is added spec-first (committed **before** the code that satisfies
 > it). Everything stays a **pure function of the wiki files**, so the smoke can assert by
 > equivalence.
@@ -690,3 +700,198 @@ hard-coded number:
 `smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion count —
 never fabricated. The **honest boundary** (§15.7) stands: the server side + the pure renderers in
 node are proven; the host's actual click→render is user-verified.
+
+---
+
+# Loop-#13 delta — card → category navigation + sort/refresh
+
+_Added **spec-first**: this section is committed **before** the code that satisfies it
+(provable from `git log`). Loop #12 made the **timeline rows** drill into docs but left the
+five count **cards** as dead numbers. This delta makes the cards a **navigation surface**:
+clicking a card drills into a **CATEGORY LIST** (reusing the §15.5 single-iframe back-stack,
+generalized to **home↔category↔doc**), each item clickable **through to its document**; the
+lists gain **SORT** (by name / by recency) and a **REFRESH** (re-pull live data). It is
+**READ-ONLY**. The **data layer stays pure** (§4): the six existing exports
+(`computeStats`/`listActivities`/`readActivity`/`buildModel`/`getDoc`/`resolveDoc`) are
+**UNCHANGED**; the new `listCategory` is pure + reuses the existing path-confinement for
+drill-through; `sortCategoryItems` is a pure transform; recency uses a **content-derived
+`order`** (no clock, no `mtime`) — so §6's equivalence principle applies to every new
+surface, now with an added **count↔list drift gate**._
+
+## 17. Card → category navigation + sort/refresh
+
+### 17.1 The data layer — `listCategory` (a second view of what `computeStats` counts)
+
+The six existing exports are **unchanged**. One **new**, pure, read-only export is added:
+
+- **`listCategory(wikiRoot, category) → item[] | null`.** `category` is one of the five
+  §3.1 keys (`activities`/`concepts`/`sources`/`skills`/`sprints`); anything else → `null`.
+  Each **item** is `{ ref, label, title, order }`:
+  - `ref` — a wiki ref (the §15.2 `[[wikilink]]` shape, with `.md` omitted) that
+    **`getDoc`/`status_item` resolve** — so every item is **clickable through to its doc**;
+  - `label` — the item's **logical name** (the A→Z sort key);
+  - `title` — the doc's first `# ` heading (`''` if none), HTML-escaped at render;
+  - `order` — a **deterministic recency key** (see §17.2).
+  - **The per-category rule** (so each value is reproducible by hand):
+
+    | category | members (== the §3.1 count's domain) | `ref` | `label` | `order` |
+    | --- | --- | --- | --- | --- |
+    | `activities` | the §7.1 timeline entries | `activities/<id>` | `<id>` | `<id>` (timestamp) |
+    | `concepts` | `*.md` directly in `wiki/concepts/` | `concepts/<stem>` | `<stem>` | `<stem>` |
+    | `sources` | `*.md` directly in `wiki/sources/` | `sources/<stem>` | `<stem>` | `<stem>` |
+    | `skills` | immediate subdirs of `wiki/skills/` with a `SKILL.md` (mirrors §3.1) | `skills/<name>` | `<name>` | `<name>` |
+    | `sprints` | every `sprint.md` under `wiki/` (mirrors §3.1; real dirs only) | `<reldir>/sprint` | `<folder basename>` | `<folder basename>` (timestamp-prefixed) |
+- **Deterministic canonical order.** `listCategory` returns its items sorted by `label`
+  **ascending** — it does **not** depend on `readdir` order. Pure read-only: `node:fs`/
+  `node:path` only, **no `Date`, no `Math.random`, no network, no write**; two calls on an
+  unchanged wiki return byte-identical arrays.
+- **The count↔list drift gate (the load-bearing new invariant).** `listCategory` enumerates
+  **exactly** what `computeStats` (§3.1) counts, by an **independent code path**. Therefore,
+  for every category: **`listCategory(wikiRoot, cat).length === computeStats(wikiRoot)[cat]`**.
+  The smoke (§18) asserts this **and** `=== an independent shell re-count` — three ways — so a
+  drift between the count and the list is **caught, not mirrored**. This is the §6 equivalence
+  principle made *self-referential*: a second view of the same data must agree with the first.
+
+### 17.2 `sortCategoryItems` — pure ordering (by name / by recency)
+
+- **`sortCategoryItems(items, by) → item[]`** (a new pure export in `render-html.js`,
+  browser-bundlable — **no `node:fs`**):
+  - `by === 'name'` → a **copy** sorted by `label` **ascending** (A→Z).
+  - `by === 'recency'` → a **copy** sorted by `order` **descending** (newest first), with
+    `label` ascending as the tiebreak.
+  - any other value → the input order (a copy), unchanged.
+- **Guarantees.** Pure / deterministic (no clock/random); a **permutation** — it never adds
+  or drops an item, so the sorted set equals the input set and `sorted.length ===
+  items.length`. Two sorts of one input+mode are byte-identical.
+- **The `order` key, honestly.** `order` is **content-derived**, never filesystem `mtime`
+  (which is non-deterministic across checkouts and would break §6). For **activities** and
+  **sprints** the name embeds a `YYYY-MM-DD-HHMMSS` timestamp, so `order` is a true recency
+  key. For **concepts/sources/skills** there is **no content timestamp**, so `order` is the
+  `label` — meaning *for those categories `by:'recency'` coincides with reverse-`name`*. This
+  is **documented degradation**, not a hidden fudge: there is no honest content-derived
+  recency for a timestamp-less page, and `mtime` is forbidden by the determinism guarantee.
+
+### 17.3 The `status_category` tool
+
+- **Name:** `status_category`. A **plain** tool (`server.registerTool`) — **no** `_meta.ui`
+  (the category VIEW is rendered client-side into the shared §15.5 iframe via
+  `renderCategoryHTML`, not as its own ext-apps App resource; only `status_dashboard`/
+  `status_list` are App tools, §11.2).
+- **Input:** `inputSchema = { category: <string> }` (`additionalProperties: false`).
+- **Result on a valid category:**
+  - `structuredContent`: `{ category, count, items }` where `items = listCategory(WIKI_ROOT,
+    category)` (§17.1, canonical order) and `count === items.length`.
+  - `content: [ { type: "text", text: <pretty-printed JSON of that object> } ]`.
+  - `isError` absent/false. **Invariant:** `count === status_dashboard.<category>` (§17.1).
+- **Unknown/invalid category** (or missing) → an in-band `isError` tool result (per MCP — not
+  a protocol `-32601`). **Read-only**: the tool never writes.
+
+### 17.4 The category renderer + clickable cards + sort/refresh controls
+
+Added to `render-html.js` (pure, browser-bundlable; injected text HTML-escaped; output
+deterministic; self-contained — no `url()`, no external resource):
+
+- **Clickable cards (supersedes §15.1's `cardsHtml` markup).** Each of the five count cards
+  becomes `<a class="card tone-<k>" href="/category/<k>" data-cat="<k>">…</a>`: the
+  **relative `href`** drives `--http` navigation (§17.6), the **`data-cat`** drives the client
+  drill-down (§17.5). The tones (§15.1) are unchanged. (A relative href adds **no**
+  `http(s)://` to `GET /`, so §9's self-containment test is unaffected.)
+- **`categoryBodyHTML(model)`** (model `{ category, sort, count, items }`) — the inner markup:
+  a **header** (the category title + count + its §15.1 card tone + a **Back** affordance
+  `data-back="1"` + a **Refresh** affordance `data-refresh="1"`), the **sort controls** (two
+  controls `data-sort="name"` / `data-sort="recency"`, the active one marked, each also a
+  plain `?sort=` link for `--http`), and a **table** of rows
+  `<tr class="row" data-ref="<ref>">` (the `label` as a `data-ref` wikilink + the `title`),
+  ordered by **`sortCategoryItems(items, sort)`** (the renderer is the single place that
+  orders for display, so the client and `--http` agree).
+- **`renderCategoryHTML(model)`** — the full self-contained `<!doctype html>` document
+  (header + body + inline `<style>`), used as **both** the `--http /category` response **and**
+  the **srcdoc** of the client App's single iframe (§17.5).
+
+### 17.5 The interactive client App — back-stack `home↔category↔doc`, zero-refetch sort, refresh
+
+The shared client runtime (`ui/client-runtime.js`, browser-only — **not** smoke-imported)
+generalizes the §15.5 drill-down:
+
+- **The back-stack becomes a stack of FRAMES** (was: refs). A frame is
+  `{ kind:'category', category, sort, items }` **or** `{ kind:'doc', ref }`; `[]` = the home
+  view. So the navigation is **home↔category↔doc** (and deeper: a `[[ref]]` inside a doc
+  pushes another doc frame).
+- **Card → category.** A delegated click on a home `[data-cat]` calls
+  **`drillToCategory(category)`** = `app.callServerTool({ name:'status_category', arguments:{
+  category } })` → render `renderCategoryHTML({ category, sort:'recency', count, items })`
+  into the **one** reusable sandboxed iframe → push the category frame (**holding** the
+  fetched `items`). Default sort is `recency` (newest first).
+- **Item → doc.** A `[data-ref]` click inside the category iframe drills into the doc (the
+  §15.5 `drillTo` path, `status_item { ref }`), pushing a doc frame.
+- **Zero-refetch re-sort.** A `[data-sort]` click on a category page updates the **top
+  frame's** `sort` and re-renders the iframe **from the HELD `items`** via
+  `sortCategoryItems` — **no `callServerTool`, no refetch**.
+- **Refresh.** A `[data-refresh]` click **re-pulls** the current view's live data and
+  re-renders: home → re-fetch the model; category → re-`status_category`; doc → re-`status_item`.
+- **Back.** `[data-back]` pops one frame and renders the new top (doc / category / home).
+- Honest **"Connecting…/error"** states retained; the bundle carries **no baked-in data**
+  (all fetched live through the session — the §13.4 inversion preserved).
+
+### 17.6 The `--http /category/<cat>` route (server-rendered, sortable)
+
+- **Route.** `GET /category/<cat>` (optionally `?sort=name|recency`) →
+  `200 text/html; charset=utf-8` = `renderCategoryHTML({ category:<cat>, sort, count, items })`
+  where `items = listCategory(WIKI_ROOT, <cat>)` and `sort` is the `?sort=` value (default
+  `recency`; an unrecognized value falls back to canonical order, §17.2). An **unknown**
+  category (`listCategory` → `null`) → **`404`**. `GET /` (with its now-clickable cards),
+  `GET /doc/<ref>` (§15.6), and `GET /api/status` (§9) are **unchanged**.
+- **Self-containment is by RESOURCE REFERENCE, not bare `http(s)://`** (as §15.6): the page
+  contains **no** `<script src>`, **no** `<link href>`, **no** CSS `url(http…)` → it loads
+  **no external resource**. A category list MAY carry `https://` text inside an escaped
+  `title`, so the §9 "no `http(s)://`" test is the wrong test here. Determinism +
+  HTML-escaping per §17.4. (`?sort=name` vs `?sort=recency` returns the **same item set in a
+  different order** — proven in §18.)
+
+### 17.7 Honest boundary (what this delta does and does not prove)
+
+The smoke proves the **server side + the pure functions in node + the `--http` curl**:
+`status_category` returns each category's `{ category, count, items }` with **`count ==
+items.length == status_dashboard.<category> == an independent shell re-count`** (the drift
+gate) and **every** item `ref` **resolves** (so it is genuinely clickable-through);
+`sortCategoryItems` orders by name/recency, is **deterministic** + a **permutation**, and
+name≠recency where a real `order` exists; `--http /category/<cat>?sort=` renders, is
+self-contained by resource reference, 404s an unknown category, and a name↔recency switch
+**reorders the same set**; the bundle is still a self-contained client App that now also
+references `status_category` + the `data-cat`/`data-sort`/`data-refresh` runtime. It does
+**NOT** prove that **Claude Desktop opens the App session, handles a card click, swaps the
+iframe, re-sorts on a header click, or refreshes** — that needs a real host + browser,
+neither in a `node` smoke. That is **user-verified** (rebuild + restart). This persists loop
+#10/#11/#12's boundary: the bytes now carry a category-navigation + sort/refresh runtime, but
+the host's actual click→render is still the human's part.
+
+## 18. `verify_command` (loop-#13 — extends §5/§10/§12/§14/§16)
+
+The `verify_command` is unchanged in form (`node test/smoke.mjs`, equivalently `npm run
+smoke`; it still builds the bundles first). The smoke now also asserts — **all by
+equivalence**, never a hard-coded number:
+
+- **(a) `status_category` over real JSON-RPC — the count↔list drift gate.** For **each** of
+  the five categories: `count === items.length === status_dashboard.<category> === an
+  independent shell re-count` (three different code paths); **every** item `ref` resolves
+  (round-trip `status_item { ref }` non-error / `getDoc` in node); a `tools/list` now carries
+  **four** tools; `status_category` is a **plain** tool (no `_meta.ui`); an **unknown**
+  category → `isError`.
+- **(b) `sortCategoryItems` in node.** `name` = label ascending; `recency` = `order`
+  descending; both a **permutation** of the input (same set, same length); **deterministic**
+  (two sorts identical); `name` ≠ `recency` for `activities` (a real, differing `order`).
+- **(c) `--http /category/<cat>?sort=` over real curl.** `GET /category/concepts` → `200`,
+  renders a table, carries the `count`, **self-contained by resource reference** (no `<script
+  src>`/`<link href>`/`url(http…)`); `GET /category/activities?sort=name` vs `?sort=recency` →
+  **same ref set, different order**; `GET /category/<unknown>` → `404`; two requests
+  byte-identical.
+- **(d) Bundle.** Each `dist/<app>.html` still has exactly one inline `<script
+  type="module">`, is self-contained by resource reference, and **now also references**
+  `status_category` + the `data-cat`/`data-sort`/`data-refresh` runtime, carrying **no**
+  baked-in id.
+- **(e) Regression.** Every §5/§6/§10/§12/§14/§16 assertion still passes.
+
+`smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion
+count — never fabricated. The **honest boundary** (§17.7) stands: the server side + the pure
+functions in node + the `--http` curl are proven; the host's actual click/sort/refresh is
+user-verified.
