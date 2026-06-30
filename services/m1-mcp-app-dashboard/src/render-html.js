@@ -188,7 +188,29 @@ ${toneRulesCss()}
   .hbar-track { fill: #20242c; }
   .hbar-label { fill: #c7cdd8; font: 12px system-ui, sans-serif; }
   .hbar-val { fill: #e6e6e6; font: 700 12px ui-monospace, Menlo, monospace; }
-  @media (max-width: 720px) { .charts { grid-template-columns: 1fr; } }
+  /* loop #15 gated editor (spec §21.3) — the editor lives in the PARENT App document (the
+     drilled-down doc iframe is sandboxed without allow-scripts, so it cannot host a live
+     editor); these rules style that parent editor + the in-doc Edit affordance. */
+  .editbtn { color: #7fb2ff; border-color: #34507a; }
+  .editbtn:hover { color: #a9ccff; border-color: #4d77ad; }
+  .editor { padding: 0; }
+  .edit-toolbar { display: flex; gap: 8px; align-items: center; padding: 16px 24px; border-bottom: 1px solid #262a33; }
+  .edit-toolbar .grow { flex: 1; }
+  .edit-toolbar .title { font-size: 14px; color: #e6e6e6; }
+  .edit-toolbar .dirty { color: #e9b14c; font-size: 12px; }
+  .btn { color: #e6e6e6; background: #1b1f28; text-decoration: none; font-size: 13px; cursor: pointer;
+         border: 1px solid #2a2f3a; border-radius: 7px; padding: 5px 14px; }
+  .btn:hover { border-color: #3a4150; }
+  .btn.primary { color: #0f1115; background: #7fb2ff; border-color: #7fb2ff; font-weight: 700; }
+  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; height: calc(100vh - 64px); }
+  .edit-pane { display: flex; flex-direction: column; min-width: 0; overflow: auto; }
+  .edit-pane.left { border-right: 1px solid #262a33; }
+  .edit-pane .pane-label { color: #9aa3b2; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 10px 16px 6px; }
+  .editor textarea { flex: 1; width: 100%; resize: none; border: 0; outline: none; background: #0f1115; color: #e6e6e6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.6; padding: 8px 16px 24px; }
+  .editor .preview { padding: 0 16px 24px; }
+  .edit-error { color: #ff8f8f; padding: 8px 24px; }
+  @media (max-width: 720px) { .charts { grid-template-columns: 1fr; } .edit-grid { grid-template-columns: 1fr; height: auto; } }
   @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 `;
 
