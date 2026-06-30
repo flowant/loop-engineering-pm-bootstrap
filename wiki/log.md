@@ -132,3 +132,17 @@ wiki has **0 genuine broken links** (the link is valid, the target file exists);
 the defect is in the verification command. Loop #2's retro had *asserted* this link
 "now resolves" without re-running the checker — dogfooding caught that. Fix
 deferred to the **evolve** step → skill v2.
+
+## [2026-06-30] skill | [[skills/ingest-source]] fixed to v2 — dogfood-exposed checker bug
+
+The **evolve** step, in its *fix* form (loop #2 was the *create* form). Dogfooding
+the skill in this loop exposed one real defect: v1's D.1 broken-link checker tested
+only `wiki/<t>.md`, so it could not resolve a link **to a skill** (skills live at
+`wiki/skills/<name>/SKILL.md`, schema §6) — a false MISS on `[[skills/ingest-source]]`
+(23 references). v2 resolves all three page forms (`<t>.md` · `<t>/SKILL.md` ·
+`<t>/README.md`) and adds the rule that *re-verified* means *re-run the command*
+(the unverified assumption is what hid the bug through loop #2). Procedure + the
+other three checks unchanged — an honest minimal fix. Re-ran the corrected checker:
+`skills/ingest-source` now resolves; **0 genuine broken links** (the 4 remaining
+MISS are all the documented illustrative/placeholder false-positive class). Goal of
+loop #3 met.

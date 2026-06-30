@@ -74,7 +74,7 @@ new this loop — the skill itself:
 - [x] T4 — cross-source enrichment of existing concept pages (3 enriched, 1 skipped honestly). [skill step 4]
 - [x] T5 — register in spine (index, log) + 5W1H activity. [skill steps 5–6]
 - [x] T6 — lint + record result, run **against the skill's verification section**. [skill step 7] — wiki clean; **dogfood found a checker bug** (→ evolve/v2).
-- [ ] Retro + **evolve**: honest dogfood verdict — skill v2 if a flaw surfaced, else "no change".
+- [x] Retro + **evolve**: dogfood surfaced a real flaw → **skill fixed to v2** (D.1 checker); corrected checker re-run → 0 genuine broken links.
 
 ## Task index
 
@@ -136,8 +136,80 @@ _(filled as tasks complete; newest at the bottom)_
 
 ## Result
 
-_(filled at sprint close)_
+**Goal met, in full.** Lilian Weng's "LLM Powered Autonomous Agents" was fetched
+(WebFetch), archived non-verbatim at `raw/llm-powered-autonomous-agents.md`, and
+ingested into [[sources/llm-powered-autonomous-agents]] + the new concept
+[[concepts/agent-components]] (Agent = LLM + Planning + Memory + Tool use). The
+loop's signature — **honest cross-source selectivity** — was exhibited: 3 existing
+concepts genuinely enriched ([[concepts/agentic-systems]], [[concepts/llm-wiki]],
+[[concepts/wiki-operations]]) and 1 ([[concepts/three-layer-architecture]])
+**skipped as a forced link** and recorded as such. Spine updated; 5W1H activity
+recorded ([[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]]).
+
+The whole loop was a **dogfood of [[skills/ingest-source]]**: every task mapped to a
+numbered skill step, and the skill's **own verification commands ran for real**.
+That dogfood **exposed a genuine defect** in the skill's D.1 broken-link checker
+(it could not resolve a link *to a skill*), so the **evolve** step **fixed the
+skill to v2** and re-ran the corrected checker → **0 genuine broken links**.
 
 ## Retro
 
-_(filled at sprint close)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+- **Goal:** every clause satisfied — followed the skill **step by step**; **ran its
+  verification** with the actual commands; non-verbatim archive · source page · new
+  concept · cross-source enrichment (with an honest skip) · spine · lint · **an
+  honest evolve decision driven by what the dogfood found** (a v2, because a real
+  flaw surfaced — not a fabricated change, and not a hollow "no change").
+- **Deliverables checked:** 1 source → **7 pages** touched (1 source, 1 new
+  concept, 3 enriched, + 2 spine files). Lint under the **corrected v2 checker**:
+  **0 genuine broken links** (the 4 remaining MISS are all the documented
+  illustrative/placeholder/regex false-positive class living inside docs); orphans
+  **0** (new pages have 7–8 inbound links); **0** stale placeholders (only the
+  legit Projects `(none yet)`); **0** Hangul. Re-run safety held (idempotent
+  writes; checkpoint tracked).
+- **What worked:**
+  1. **Dogfooding did exactly what it is for.** Running the skill's *own*
+     verification for real surfaced a defect that *two* prior loops' reasoning had
+     missed: v1's link-checker tested `wiki/<t>.md` only, so it false-MISSED every
+     `[[skills/<name>]]` link (skills live at `<name>/SKILL.md`, schema §6) — 23
+     references in this wiki. Loop #2's retro had even *asserted* the link "now
+     resolves," but never re-ran the checker to confirm. The skill improved because
+     using it hurt.
+  2. **The skip clause earned its place.** Loop #2 enriched all 3 of its
+     candidates, so the "if a link is forced, skip it and say so" rule was never
+     tested. This loop had 4 candidates and one was genuinely forced; skipping it
+     (and recording why) is *denser*, not lazier — selectivity over volume.
+  3. Per-task commits, each tagged with the skill step it dogfooded, keep the git
+     history a clean teaching narration.
+- **What didn't / honest caveats:**
+  1. **The v1 bug was "silent."** It survived a whole loop because no one *re-ran*
+     the checker after the skill file existed — they reasoned "the file exists, so
+     the link resolves." v2 both fixes the resolution rule **and** codifies the
+     lesson in prose ("*re-verified* means *re-run the command*"). Estimate: this
+     same class of latent bug could hide in any check whose result is asserted
+     rather than executed — flagged, not yet swept for.
+  2. **The false-positive class grew again** — documenting the link rule in v2 added
+     one more illustrative placeholder (`[[skills/<name>]]`) that the naïve grep
+     flags. Same phenomenon loop #2 noted; still judged not worth a real parser
+     (loop #1's standing call). Left documented.
+  3. **Portability caveat I did *not* hit (so did *not* "fix").** The Hangul check
+     `grep -rlP` ran clean here only because this machine's `grep` is **ugrep**
+     (which supports `-P`); on stock macOS **BSD grep**, `-P` is unsupported and the
+     command would error. It did not bite this run, so fabricating a fix would be
+     dishonest — recorded as a watch-item for a future loop on a different host.
+- **Lessons → knowledge pages:** the dogfood lesson's correct home is the **skill's
+  own Changelog** (v1→v2), where it now lives; no standalone lesson page is
+  warranted. Recorded as a deliberate choice.
+
+**Evolve (skill) — fixed to v2 (improvement, distinct from loop #2's genesis).**
+- Schema §7 / MANUAL §2.5 evolve is "**create or fix** a skill." Loop #2 *created*
+  `ingest-source` (twice → skill). Loop #3 ***fixed*** it: dogfooding exposed one
+  real defect, so v2 corrects exactly that — the D.1 checker now resolves all three
+  page forms (`<t>.md` · `<t>/SKILL.md` · `<t>/README.md`). The procedure, the
+  cross-source/skip rules, and the other three checks are **unchanged** — an honest
+  *minimal* fix scoped to what the dogfood actually found, verified by re-running
+  the corrected checker (→ `skills/ingest-source` resolves; 0 genuine broken links).
+
+**Next loop's recall** pulls v2; a future ingest invokes the corrected skill, so the
+false-MISS never recurs. That is the compounding the methodology is built for — and
+the first time in this run-history that a skill got *better from being used*.

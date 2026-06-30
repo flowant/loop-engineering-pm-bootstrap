@@ -10,12 +10,16 @@ description: >-
 
 # Skill — ingest-source
 
-_Common skill · minted in loop #2 after the **second** ingest, when the schema §7
-"same kind of work twice → make a skill" rule fired. Codifies the procedure run in
-[[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]] (loop #1) and
-[[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]] (loop #2).
-The operation it hardens is described conceptually in [[concepts/wiki-operations]]
-(ingest ≈ a prompt-chaining workflow, per [[concepts/agentic-systems]])._
+_Common skill · **v2** · minted in loop #2 after the **second** ingest, when the
+schema §7 "same kind of work twice → make a skill" rule fired; **fixed to v2 in
+loop #3** when dogfooding the skill exposed a defect in its own link-checker (see
+the Changelog). Codifies the procedure run in
+[[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]] (loop #1),
+[[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]] (loop #2),
+and [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]]
+(loop #3, first dogfood). The operation it hardens is described conceptually in
+[[concepts/wiki-operations]] (ingest ≈ a prompt-chaining workflow, per
+[[concepts/agentic-systems]])._
 
 ## When to use
 
@@ -102,16 +106,28 @@ this one).**
       FAIL.
 
 **D. Lint (run these and read the result honestly).**
-- [ ] **Broken links = 0 genuine.** Extract targets and resolve them; backtick-
-      wrapped illustrative syntax (`` `[[page]]` ``, `` `[[...]]` ``) is a known
-      false-positive class, not a link. A *within-loop forward link* (a page a
+- [ ] **Broken links = 0 genuine.** Extract targets and resolve them against the
+      **three page forms** a link can take (schema §3/§6/§5): an ordinary page
+      `wiki/<t>.md`, a **skill page** `wiki/<t>/SKILL.md`, or a **project-namespace
+      page** `wiki/<t>/README.md`. In particular a `[[skills/<name>]]` link resolves
+      to `<name>/SKILL.md`, **not** to `<name>.md` — the v1 checker tested only
+      `<t>.md` and so reported a *false MISS* on every link to a skill (the bug
+      loop #3's dogfood caught). Backtick-wrapped illustrative syntax
+      (`` `[[page]]` ``, `` `[[...]]` ``) and the documented regex `[[^]]` are a
+      known false-positive class, not links. A *within-loop forward link* (a page a
       later step of the same loop creates) is acceptable **only if** re-verified to
-      resolve before the sprint closes.
+      resolve before the sprint closes — and *re-verified* means **re-run this
+      command**, not assume "the file exists now, so the link must resolve" (that
+      assumption is exactly what hid the v1 bug for a whole loop).
       ```sh
-      # from repo root — prints each distinct wiki-link target as OK / MISS
+      # from repo root — prints each distinct wiki-link target as OK / MISS.
+      # A target resolves if ANY of the three page forms exists.
       grep -rhoE '\[\[[^]]+\]\]' wiki --include='*.md' \
         | sed -E 's/^\[\[//; s/\]\]$//; s/\|.*$//; s/#.*$//' | sort -u \
-        | while read -r t; do [ -f "wiki/$t.md" ] && echo "OK   $t" || echo "MISS $t"; done
+        | while read -r t; do
+            if [ -f "wiki/$t.md" ] || [ -f "wiki/$t/SKILL.md" ] || [ -f "wiki/$t/README.md" ]
+            then echo "OK   $t"; else echo "MISS $t"; fi
+          done
       ```
 - [ ] **Orphans = 0.** Every new page has ≥2 inbound links from the spine/peers.
 - [ ] **No stale placeholders.** No falsified "(none yet)" — a section that gained
@@ -125,12 +141,32 @@ this one).**
 **E. Honesty.** Fan-out is recorded as-is (not inflated); estimates marked as
 estimates; any skipped enrichment / no-op recorded explicitly. → else FAIL.
 
+## Changelog
+
+- **v1** (loop #2) — minted from the two ingests of loops #1–#2: 7-step procedure
+  + the PASS/FAIL verification section.
+- **v2** (loop #3, first dogfood) — **fixed the D.1 broken-link checker.** v1's
+  resolution rule `[ -f "wiki/$t.md" ]` could not resolve a link *to a skill*,
+  because skill pages live at `wiki/skills/<name>/SKILL.md` (schema §6), not
+  `wiki/skills/<name>.md`. Running v1's own checker over the wiki therefore
+  reported a **false MISS** on `[[skills/ingest-source]]` (23 references). v2
+  resolves all three page forms (`<t>.md` · `<t>/SKILL.md` · `<t>/README.md`) and
+  the prose now says *re-verified means re-run the command* (the unverified
+  "it exists now, so it resolves" assumption is what let the v1 bug survive loop
+  #2's retro). No change to the procedure, the cross-source/skip rules, or the
+  other three checks — the dogfood found exactly one defect and it was in D.1. The
+  illustrative-syntax false-positive class is intentionally left documented, not
+  parsed away (loop #1's standing judgement: not worth a real parser).
+
 ## Related
 
 - Operation concept: [[concepts/wiki-operations]]. Agentic framing (ingest as a
-  prompt-chaining workflow): [[concepts/agentic-systems]]. Pattern:
-  [[concepts/llm-wiki]]. Structure: [[concepts/three-layer-architecture]].
+  prompt-chaining workflow): [[concepts/agentic-systems]]; finer agent
+  decomposition: [[concepts/agent-components]]. Pattern: [[concepts/llm-wiki]].
+  Structure: [[concepts/three-layer-architecture]].
 - Runs that seeded this skill: loop #1
   [[activities/2026-06-30-192056-ingest-llm-wiki-gist]] · loop #2
-  [[activities/2026-06-30-193059-ingest-building-effective-agents]]. Spine:
+  [[activities/2026-06-30-193059-ingest-building-effective-agents]]. First dogfood
+  (and the v2 fix): loop #3
+  [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]]. Spine:
   [[index]] · [[log]].
