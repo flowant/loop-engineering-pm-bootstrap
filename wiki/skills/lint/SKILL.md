@@ -12,9 +12,11 @@ description: >-
 
 # Skill — lint
 
-_Common skill · **v1** · minted in loop #6 via the **operator-instructed**
+_Common skill · **v2** · minted in loop #6 via the **operator-instructed**
 skill-creation path (schema §7 path 2), **not** the autonomous "twice → skill"
-rule. Honest provenance: this was the **first** time `lint` ran as a standalone
+rule; **fixed to v2 in loop #7** when dogfooding it on the post-`log.md` wiki
+surfaced its own staleness — dimension 5 grepped the deleted `wiki/log.md` (see
+the Changelog). Honest provenance: this was the **first** time `lint` ran as a standalone
 operation, so the twice-rule had **not** fired — the operator asked for the skill
 directly, to consolidate a procedure that had already run, in subset form, as the
 final sub-step of all five prior loops. Codifies the standalone lint run in
@@ -40,15 +42,16 @@ self-verification; this skill is the **canonical, whole-wiki superset**.
 ## Inputs
 
 - The wiki tree (`wiki/`) and the immutable sources (`raw/`) — read-only.
-- The spine (`index.md` catalog · `log.md` chronological log) — the registration
-  and format ground truth the check reconciles against.
+- The spine (`index.md` — the catalog **and** the chronological timeline, carried
+  by its Activities section) — the registration and format ground truth the check
+  reconciles against.
 - No external input; **a lint never fetches** and never reads a new source.
 
 ## Outputs
 
 - A **short report**: each of the six dimensions, its count, and a per-dimension
-  PASS/FAIL — recorded in the calling task/sprint (and, when run standalone, a
-  terse `lint` entry in `log.md`).
+  PASS/FAIL — recorded in the calling task/sprint (and, when run standalone, noted
+  in the loop's activity and its `index.md` Activities entry).
 - **Fixes** for any *genuine* issue found (re-verified by re-running the relevant
   check), **or** an explicit honest no-op where the issue is a documented
   false-positive / a within-loop transient that a later step closes.
@@ -116,19 +119,25 @@ find wiki/projects -type f ! -name '.gitkeep'  # e.g. empty => Projects "(none y
 ```
 
 **5. Format / vocabulary consistency** _(whole-wiki only — new in loop #6)_. Every
-`log.md` entry header matches `## [YYYY-MM-DD] <op> | <title>` with `<op>` in the
-allowed set {`bootstrap`, `ingest`, `query`, `lint`, `sprint`, `skill`} (extend the
-set in the schema, not silently); every activity filename matches
-`YYYY-MM-DD-HHMMSS-<slug>.md`.
+activity filename matches `YYYY-MM-DD-HHMMSS-<slug>.md`, and every activity records
+one operation `<op>` from the allowed set {`bootstrap`, `ingest`, `query`, `lint`,
+`refactor`, `sprint`, `skill`} (extend the set in the schema, not silently). The
+machine-checkable invariant is the **filename format**; the `<op>` is named in prose
+on each activity and its `index.md` Activities entry, so it is reviewed by eye, not
+regex-enforced.
 
 ```sh
-# log headers that do NOT conform (blank = all conform):
-grep -nE '^## ' wiki/log.md \
-  | grep -vE '^[0-9]+:## \[[0-9]{4}-[0-9]{2}-[0-9]{2}\] (bootstrap|ingest|query|lint|sprint|skill) \| '
 # activity filenames that do NOT conform (blank = all conform):
 for f in wiki/activities/*.md; do b="${f##*/}"; \
   echo "$b" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}-[a-z0-9-]+\.md$' || echo "BAD NAME: $b"; done
 ```
+
+> **v2 note (loop #7):** v1 also grepped `wiki/log.md` for log-header grammar.
+> `log.md` was **abolished** in loop #7, so that sub-check is **retired** — and
+> dogfooding v1 on the new structure is exactly what surfaced it (the grep errored:
+> _"wiki/log.md: No such file or directory"_). The single chronological timeline is
+> now `activities/`, cataloged by `index.md`; its machine-checkable format is the
+> activity filename above.
 
 **6. English-only.** No Hangul anywhere in `wiki/` or `raw/`. **Do not hard-code
 `grep -P`** — BSD/macOS `grep` lacks PCRE and *errors* on `-P` (confirmed in loop
@@ -141,8 +150,8 @@ rg -l '[\x{AC00}-\x{D7A3}\x{1100}-\x{11FF}\x{3130}-\x{318F}]' wiki raw -g '*.md'
 
 Then **report** (the six counts + per-dimension PASS/FAIL + one overall verdict),
 **fix** any genuine issue and re-run the relevant check, and — when run standalone —
-append a terse `lint` entry to `log.md` only **after** the run. English only. Commit
-step by step. Never push.
+record the result in the loop's activity and its `index.md` Activities entry only
+**after** the run (never before). English only. Commit step by step. Never push.
 
 ## Verification (how to judge PASS / FAIL)
 
@@ -171,8 +180,9 @@ unfixed and unrecorded.
 
 **D. Reported + a verdict reached.**
 - [ ] A short report exists with the six counts and **one overall PASS/FAIL
-      verdict** for the wiki (a lint has a done state). When standalone, the `log.md`
-      `lint` entry was appended **after** the run. → else FAIL.
+      verdict** for the wiki (a lint has a done state). When standalone, the result
+      was recorded in the loop's activity / `index.md` Activities entry **after** the
+      run (never before). → else FAIL.
 
 **E. Honesty.**
 - [ ] A clean wiki is recorded **as clean** — not padded with manufactured
@@ -189,6 +199,17 @@ unfixed and unrecorded.
   and format/vocabulary consistency (5). Bakes in three earned lessons —
   "re-verified = re-run" (loop #3), "do not hard-code `grep -P`" (loop #5), and the
   `(none yet —` under-match caveat (loop #6, dim 4).
+- **v2** (loop #7, second dogfood) — **removed the `log.md` dependency.** Loop #7
+  abolished `wiki/log.md`; dogfooding v1 on the new structure surfaced the skill's
+  own staleness — dim 5's `grep -nE '^## ' wiki/log.md` errored on the missing file
+  (_"No such file or directory"_). v2 **retires** the log-header grammar sub-check
+  (its target no longer exists) and keeps dim 5's activity-filename-format check; the
+  `<op>` vocabulary it guarded now lives on activities + their `index.md` entries.
+  Inputs · Outputs · the procedure's record line · Verification D updated so the
+  standalone-lint result is recorded in the loop's activity / `index.md`, not a log.
+  **No change** to the other five dimensions or the link-checker. (Symmetry with
+  [[skills/ingest-source]]'s loop-#3 v1→v2: both fixes were **dogfood-surfaced**, the
+  evolve step's *fix* form — not a new skill.)
 
 ## Related
 
