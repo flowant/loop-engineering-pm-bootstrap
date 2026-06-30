@@ -79,3 +79,16 @@ step creates next (cf. T2 planting `[[concepts/agentic-systems]]` before T3).
 only Projects `(none yet)` remains (correct — no project yet); Skills flipped from
 `(none yet)` to the minted skill. **English-only:** clean (no Hangul). No fixes;
 the one pending link is re-verified to resolve in the evolve commit.
+
+## [2026-06-30] skill | First skill minted — [[skills/ingest-source]]
+
+The schema §7 "same kind of work twice → make a skill" rule fired on this second
+ingest (loop #1 deferred it on purpose). Minted [[skills/ingest-source]]: when to
+use · inputs/outputs · 7-step procedure · a required **PASS/FAIL verification
+section** (artifacts · cross-source behaviour · spine+record · a runnable lint ·
+honesty). Common skill, so its real file `wiki/skills/ingest-source/SKILL.md` is
+exposed straight through the existing `.claude/skills → ../wiki/skills` symlink
+(no reverse link needed). Forward link [[skills/ingest-source]] now resolves →
+0 genuine dangling links. (Documenting the link-checker added 2 illustrative
+`[[...]]`-shaped strings inside code — `[[^]]` regex, `[[page]]` — the known
+false-positive class, not links.)

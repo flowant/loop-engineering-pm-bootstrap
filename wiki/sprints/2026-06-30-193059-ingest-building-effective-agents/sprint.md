@@ -56,7 +56,7 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 - [x] T4 — cross-source enrichment of existing concept pages.
 - [x] T5 — register in spine (index, log) + 5W1H activity.
 - [x] T6 — lint + record result.
-- [ ] Retro + **evolve**: mint `ingest-source` skill (verification section) + expose.
+- [x] Retro + **evolve**: mint `ingest-source` skill (verification section) + expose.
 
 ## Task index
 
@@ -83,11 +83,79 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 - T6 done — lint CLEAN: 23/26 distinct targets resolve, 2 illustrative
   false-positives, 1 forward link (`skills/ingest-source`) pending evolve; 0
   orphans; only legit Projects `(none yet)` left; 0 Hangul. No fixes.
+- Evolve done — first skill [[skills/ingest-source]] minted (procedure +
+  verification section), exposed via the existing skill-discovery symlink; CLI
+  discovery confirmed; forward link re-verified → 0 genuine dangling. Goal met.
 
 ## Result
 
-_(written at sprint end)_
+**Goal met, in full.** Anthropic's "Building Effective Agents" was fetched
+(WebFetch), archived non-verbatim at `raw/building-effective-agents.md`, and
+ingested into [[sources/building-effective-agents]] + the new concept
+[[concepts/agentic-systems]]. The loop-#2 signature — **cross-source enrichment** —
+was exhibited: the one source extended **three** existing concepts
+([[concepts/llm-wiki]], [[concepts/wiki-operations]],
+[[concepts/three-layer-architecture]]). Spine updated; 5W1H activity recorded
+([[activities/2026-06-30-193059-ingest-building-effective-agents]]); lint clean.
+The "twice → skill" trigger fired and the workspace's **first skill** was minted —
+[[skills/ingest-source]], with a PASS/FAIL verification section, exposed through
+the existing skill-discovery symlink.
 
 ## Retro
 
-_(written at sprint end)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+- **Goal:** every clause satisfied — WebFetch + non-verbatim archive · source page
+  · new concept · **cross-source enrichment of existing pages** · spine · lint ·
+  **first skill with verification** · honest retro.
+- **Deliverables checked:** 1 source → 6 pages touched (1 source, 1 new concept, 3
+  enriched concepts, + spine). Lint: 23/26 distinct targets resolve at lint time;
+  the lone genuine pending link `skills/ingest-source` was a within-loop forward
+  reference and now **resolves** (re-verified in the evolve commit) → 0 genuine
+  dangling. 0 orphans (new pages 14–15 inbound). 0 Hangul. Re-run safety held
+  (idempotent writes; checkpoint tracked).
+- **What worked:** (a) loop #1's *tracked deferral* paid off exactly as designed —
+  the skill's verification section was written from **two** concrete runs, not a
+  guess. The loop compounded. (b) Cross-source enrichment surfaced three genuine
+  connections by reading the *first* source through the *second's* vocabulary
+  (the wiki as an augmented LLM's memory; the operations as agentic workflows).
+  (c) Committing per task kept the history a clean narration; deferring lint/skill
+  log entries until they ran kept the log truthful.
+- **What didn't / honest caveats:**
+  1. **Forward-link debt is recurring.** For the second loop running, a page was
+     referenced before it was created ([[concepts/agentic-systems]] in T2;
+     [[skills/ingest-source]] in T5). It is benign (closed within the loop, lint
+     re-verified) and arguably good narration, but it means a mid-loop lint can
+     never be *unconditionally* clean. The skill's verification section now
+     codifies the rule (a within-loop forward link is OK **only if** re-verified
+     before close) so this is a documented convention, not an accident.
+  2. **The link-lint false-positive class grew.** Writing a skill that *documents*
+     the link-checker put `[[...]]`-shaped strings in code (`[[^]]` regex,
+     `[[page]]`) that the naïve grep flags. Recorded honestly; still not worth
+     building a real parser for (loop #1's standing judgement). A future lint could
+     strip fenced code blocks before extracting links — noted, not acted on.
+  3. **Enrichment-strength asymmetry.** Two of the three cross-links are strong,
+     one (three-layer-architecture) is moderate; rather than hide that, it is
+     labeled as the weakest **inside the page itself**. Honest density, not padded.
+- **Lessons → knowledge pages:** the cross-source reading was filed *into* the
+  pages it belongs to (the enrichment sections) rather than as a separate
+  meta-page — that is the correct home for it. No standalone lesson page warranted
+  this loop. Recorded as a deliberate choice.
+
+**Evolve (skill genesis) — the trigger FIRED; first skill minted.**
+- The schema §7 / MANUAL §2.5 rule mints a skill after the **same kind of work is
+  done twice without one**. Ingest has now run **twice** (loop #1 + loop #2) → the
+  rule fired. Minted [[skills/ingest-source]] capturing the 7-step procedure, with
+  the **required verification section** (PASS/FAIL over artifacts · cross-source
+  behaviour · spine+record · a runnable lint · honesty). Exposed as a **common**
+  skill through the existing `.claude/skills → ../wiki/skills` symlink (no reverse
+  link needed; that is only for project-only skills). Discovery confirmed (the CLI
+  now lists `ingest-source`).
+- The verification section is written from the **two** runs' commonalities, so it
+  generalizes rather than over-fitting loop #2: e.g. it carries the *first-source*
+  exception (nothing to enrich) **and** the *≥2-source* requirement (must enrich),
+  because the two loops exercised both cases.
+
+**Next loop's recall** will pull this sprint + the new skill, so loop #3 — if it is
+another ingest — should **invoke [[skills/ingest-source]] and run its verification
+checklist** rather than re-deriving the procedure. That is the compounding the
+methodology is built for.
