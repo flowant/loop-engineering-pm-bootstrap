@@ -32,6 +32,7 @@ in loop #7 — see [[activities/2026-06-30-213000-refactor-abolish-log]].)_
 - [[activities/2026-06-30-235500-build-bundle-client-app]] — loop #11 (**fourth `build`**): fixed the real cause of loop #10's non-render — an ext-apps App UI resource is **not** static HTML but a **bundled ext-apps CLIENT App** that imports the App runtime, `connect()`s an App session, fetches via `callServerTool`, and renders into the DOM. Authored `ui/{dashboard,list}.{html,js}`, bundled **each** with **`vite-plugin-singlefile`** into one **self-contained** `dist/<app>.html` (inline module script, inline CSS, **zero external resource refs**), served by the server via **`readFileSync`**; extracted the pure, browser-bundlable **`render-html.js`** shared by the server (`--http`, server-rendered) and the client App. The bundle carries **no** baked-in data (fetched live — the inversion of loop #10). Spec **delta first** ([[projects/m1-mcp-app-dashboard/spec]] §13–§14), smoke (build + **real JSON-RPC** + curl): **`smoke PASS 65/65`**. Fourth build → **no new skill**; **dogfooded [[skills/build-mcp-tool]] → v3** (the bundled-client-App generalization; "no `http(s)://`" is the wrong self-containment test for a bundle). **Honest boundary:** the smoke proves the **server-side** bundled-client-App contract + the node renderer; whether **Claude Desktop actually opens the App session and paints** is **user-verified** (rebuild + restart).
 - [[activities/2026-06-30-235900-build-interactive-viewer]] — loop #12 (**fifth `build`**): turned the static, single-color view into an **interactive, MULTI-COLOR VIEWER** (still **read-only**) — per-**op** color chips (op = first slug segment) + per-card tones (pure presentation derived from the data → the equivalence gate is untouched), and **drill-down**: clicking a timeline row / a related link / an in-doc `[[ref]]` calls **`status_item`** and renders the resolved doc in a **SINGLE sandboxed `<iframe>`** with a **home↔item back-stack** ("Back") via **event delegation** in a shared client runtime. Two **HAND-ROLLED** pure renderers — **`src/md-render.js`** (markdown→HTML) + **`src/mermaid-svg.js`** (flowchart/graph TD/TB/LR/RL/BT → inline SVG; **unsupported types fall back gracefully**, no crash) — **zero libraries, no `node:fs`** (hand-rolled **because the host iframe blocks `eval`** → no `marked`/`mermaid`). Data layer **`getDoc`/`resolveDoc`** added (existing functions **unchanged**), **`status_item`** generalized (by stem + ref, path-confined), + a **`--http /doc/<ref>`** route (self-contained **by resource reference**). Spec **delta first** ([[projects/m1-mcp-app-dashboard/spec]] §15–§16), smoke (build + **real JSON-RPC** + node + curl): **`smoke PASS 107/107`**. Fifth build → **no new skill**; **dogfooded [[skills/build-mcp-tool]] → v4** (the hand-rolled-renderer-under-CSP discipline + the interactive-runtime boundary; the data-layer / spec-first / equivalence core **unchanged**). **Honest boundary:** the smoke proves the **server side + the pure renderers in node + the `--http /doc` curl**; whether the **host handles a click, swaps the iframe, and paints** is **user-verified** (one layer deeper than #10/#11).
 - [[activities/2026-07-01-001500-build-category-nav]] — loop #13 (**sixth `build`**): made the dead count **cards a navigation surface** (still **read-only**) — clicking a card drills into a **CATEGORY LIST** of that category's items (the #12 single-iframe back-stack generalized from `home↔doc` to **`home↔category↔doc`**), each item clickable **through to its document**; the lists gain **SORT** (by name / by recency, the pure `sortCategoryItems`, a permutation) and a **REFRESH** that re-pulls live data. Added the pure read-only **`listCategory`** (the six existing data-layer functions **unchanged**) + the **fourth** tool **`status_category`** (plain) + a **`--http /category/<cat>?sort=`** route. The headline new gate: `listCategory` is a **second view** of what `computeStats` counts, so **`count == list length == a shell re-count`** (a count↔list **drift gate**, three ways). Spec **delta first** ([[projects/m1-mcp-app-dashboard/spec]] §17–§18), smoke (build + **real JSON-RPC** + node + curl): **`smoke PASS 135/135`**. Sixth build → **no new skill**; **dogfooded [[skills/build-mcp-tool]] → v5** (the count↔list **self-consistency / drift gate** discipline for a second internal view of derived data; the data-layer / spec-first / equivalence core **unchanged**). **Honest boundary:** the smoke proves the **server side + the pure functions in node + the `--http` curl**; whether the **host handles a card click, swaps the iframe, re-sorts, or refreshes** is **user-verified**.
+- [[activities/2026-07-01-003000-build-svg-charts]] — loop #14 (**seventh `build`**): turned the dashboard's flat counts into **three hand-rolled inline-SVG charts** of the wiki's distributions (still **read-only**) — a sprint-status **DONUT** (`stroke-dasharray` ring + center total + legend; 1-segment degrades gracefully), an activities-per-day **SPARKLINE** (polyline + area + dots), and op-distribution **HORIZONTAL BARS** (the op palette reused). Added three pure read-only **aggregates** (`sprintStatusCounts`/`activitiesByDay`/`opCounts`) + **`computeDashboard`** layering on the existing functions (the data-access functions **unchanged**; only `buildModel`'s `stats` rewired); the **`status_dashboard` payload extended** via `computeDashboard` (the five counts at top level + a `charts` key). Still **4 tools**, the #13 drift gate **unchanged**, the **client App (`ui/`) byte-identical** (the charts flow through the shared `render-html.js`). The headline new gate **generalizes #13's**: each aggregate is a **partition of a count**, so **`Σ aggregate == the count == a shell re-count`** — the **drift gate in three shapes** (scalar-partition / list-by-day / list-by-op), with the **chart numbers themselves asserted == the aggregates** (zero faked chart numbers). Spec **delta first** ([[projects/m1-mcp-app-dashboard/spec]] §19–§20), smoke (build + **real JSON-RPC** + node + curl): **`smoke PASS 158/158`**. Seventh build → **no new skill**; **dogfooded [[skills/build-mcp-tool]]** (verdict in the retro). **Honest boundary:** the smoke proves the **server side + the pure functions/renderers in node + the `--http` curl**; whether **Claude Desktop opens the App session and paints the charts** is **user-verified**.
 
 ## Skills
 _Common, project-agnostic skills under `skills/` (each `<name>/SKILL.md`). This
@@ -73,22 +74,25 @@ _Per-project isolated namespaces under `projects/<project-id>/` (WIKI artifacts
 only — README, spec, sprints). Each project's **code** lives outside the wiki at
 repo-root `services/<project-id>/` (schema §9)._
 - [[projects/m1-mcp-app-dashboard/README]] — **the first project** (loop #8, extended
-  loops #9–#13): a local **ext-apps MCP App server** over a deterministic read-only data
-  layer for THIS wiki. **Four tools** — `status_dashboard` (counts) and `status_list`
-  (the activity timeline) are **App tools** carrying `_meta.ui.resourceUri`; `status_item`
-  (open any wiki doc by **stem + ref**, path-confined) and `status_category` (list one
-  category's items — a **second view** of what `status_dashboard` counts) are plain — plus
-  **two App UI resources**, each a **bundled ext-apps CLIENT App** that is, as of loop #13,
-  an **interactive, multi-color VIEWER with category navigation** (per-op chips + card tones;
-  **clickable cards** → a **category list** → **drill-down** into any wiki doc — rendered by
-  **hand-rolled** markdown + mermaid→SVG renderers, zero libraries — in a **single iframe**
-  with a **home↔category↔doc** back-stack; **sort** by name/recency + **refresh**;
-  `connect()`s an App session, fetches the live wiki via the tools; MIME
+  loops #9–#14): a local **ext-apps MCP App server** over a deterministic read-only data
+  layer for THIS wiki. **Four tools** — `status_dashboard` (counts **+ three inline-SVG
+  charts**: a sprint-status donut, an activities-per-day sparkline, an op-distribution bar
+  chart) and `status_list` (the activity timeline) are **App tools** carrying
+  `_meta.ui.resourceUri`; `status_item` (open any wiki doc by **stem + ref**, path-confined)
+  and `status_category` (list one category's items — a **second view** of what
+  `status_dashboard` counts) are plain — plus **two App UI resources**, each a **bundled
+  ext-apps CLIENT App** that is, as of loop #14, an **interactive, multi-color VIEWER with
+  charts + category navigation** (the home shows the **three charts** + per-op chips + card
+  tones; **clickable cards** → a **category list** → **drill-down** into any wiki doc —
+  rendered by **hand-rolled** markdown + mermaid→SVG renderers, zero libraries — in a
+  **single iframe** with a **home↔category↔doc** back-stack; **sort** by name/recency +
+  **refresh**; `connect()`s an App session, fetches the live wiki via the tools; MIME
   `text/html;profile=mcp-app`, self-contained), and a **`--http`** self-contained
-  server-rendered browser view (+ **`/category/<cat>?sort=`** and **`/doc/<ref>`** routes).
-  Still **read-only**. Contract: [[projects/m1-mcp-app-dashboard/spec]] (§1–§6 m1 counts;
-  §7–§10 the loop-#9 views delta; §11–§12 the loop-#10 ext-apps App delta; §13–§14 the
-  loop-#11 bundled-client-App delta; §15–§16 the loop-#12 interactive-multi-color-viewer
-  delta; §17–§18 the loop-#13 card→category-navigation + sort/refresh delta); code at
-  `services/m1-mcp-app-dashboard/`. Smoke (build + JSON-RPC + node + curl):
-  **`smoke PASS 135/135`**.
+  server-rendered browser view (charts + cards + timeline; + **`/category/<cat>?sort=`** and
+  **`/doc/<ref>`** routes). Still **read-only**. Contract:
+  [[projects/m1-mcp-app-dashboard/spec]] (§1–§6 m1 counts; §7–§10 the loop-#9 views delta;
+  §11–§12 the loop-#10 ext-apps App delta; §13–§14 the loop-#11 bundled-client-App delta;
+  §15–§16 the loop-#12 interactive-multi-color-viewer delta; §17–§18 the loop-#13
+  card→category-navigation + sort/refresh delta; §19–§20 the loop-#14 three-inline-SVG-charts
+  delta); code at `services/m1-mcp-app-dashboard/`. Smoke (build + JSON-RPC + node + curl):
+  **`smoke PASS 158/158`**.

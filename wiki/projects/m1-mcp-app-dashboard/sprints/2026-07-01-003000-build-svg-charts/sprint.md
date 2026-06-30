@@ -173,7 +173,7 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 - [x] T3 — `src/render-html.js` + chart renderers + `chartsHtml` + CSS (node probe 22/22). [build: chart renderers]
 - [x] T4 — `server.js` payload + `--http` charts; bundles rebuilt; versions bumped; README; `ui/` untouched. [build: server + bundles]
 - [x] T5 — `test/smoke.mjs` extended (+23) + `verify_command` run; **smoke PASS 158/158, exit 0**. [smoke]
-- [ ] Record — 5W1H activity + loop #14 registered in [[index]]; re-ran the smoke after the record write.
+- [x] Record — 5W1H activity + loop #14 registered in [[index]]; re-ran the smoke after the record write (activities 14→15) → still **158/158**.
 - [ ] Retro — loop #14 closed; **[[skills/build-mcp-tool]] dogfood verdict** (fix-or-no-change, honest); host-render boundary recorded.
 
 ## Task index
@@ -240,6 +240,12 @@ _(filled as tasks complete; newest at the bottom)_
   graceful degradation, escaping, determinism, self-containment); `dashboardBodyHTML` + `GET /`
   carry the three charts with the donut total == sprints + Σ hbar == activities (zero faked
   numbers); all prior 135 as **regression**.
+- Record done — wrote [[activities/2026-07-01-003000-build-svg-charts]] (human prompt verbatim) +
+  registered loop #14 in [[index]] (Activities + Projects). **Re-ran the smoke after the activity
+  write** (activities 14→15): the list-shape Σ gates tracked to **15==15==15** (`activitiesByDay`
+  and `opCounts`), the scalar gate held at **14==14==14** (`sprintStatus`, sprint still
+  in-progress), the live `dashboardBodyHTML` Σ hbar tracked to 15 — **still `158/158`**. The
+  **seventh** time the equivalence discipline survived a live wiki change within a loop.
 
 ## Result
 
