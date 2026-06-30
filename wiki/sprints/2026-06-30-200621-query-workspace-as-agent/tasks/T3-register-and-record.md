@@ -24,4 +24,11 @@ Make the query's output discoverable and recorded:
 
 ## Result
 
-_(filled on completion)_
+**Done.** `index.md`: added [[concepts/workspace-as-agent]] under Concepts (flagged
+"synthesized by the loop-#4 query, not ingested") + a loop-#4 note on
+[[concepts/agent-components]]; added the loop-#4 activity under Activities and the
+loop-#4 sprint under Sprints. `log.md`: appended the **first `query`** op entry
+(parseable `## [2026-06-30] query | …` header). Activity
+`activities/2026-06-30-200621-query-workspace-as-agent.md` written — 5W1H, **human
+prompt verbatim**, actions summarized, linked to the previous activity + the answer.
+Lint entry deliberately **not** yet in the log (T4 runs the check first).

@@ -18,6 +18,7 @@ _Single timeline of all activity records — common + project — under
 - [[activities/2026-06-30-192056-ingest-llm-wiki-gist]] — loop #1: ingested the "LLM Wiki" source into a source page + 3 concept pages; pre-emptive lint clean.
 - [[activities/2026-06-30-193059-ingest-building-effective-agents]] — loop #2: ingested "Building Effective Agents" (new source + 1 new concept + cross-source enrichment of 3 existing concepts); minted the first skill.
 - [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]] — loop #3: ingested "LLM Powered Autonomous Agents" (Weng) as the **first dogfood** of the `ingest-source` skill — new source + 1 new concept (`agent-components`) + cross-source enrichment of 3 existing concepts (1 candidate skipped honestly); evolve verdict in the retro.
+- [[activities/2026-06-30-200621-query-workspace-as-agent]] — loop #4: the **first `query`** operation — asked one cross-cutting question (self-apply Weng's components to this workspace), answered it from the wiki with citations, and filed the finding back as [[concepts/workspace-as-agent]], wired bidirectionally; no new source, no skill (first query).
 
 ## Skills
 _Common, project-agnostic skills under `skills/` (each `<name>/SKILL.md`). This
@@ -30,7 +31,8 @@ _Common concept pages under `concepts/`. (Folder created in loop #1.)_
 - [[concepts/three-layer-architecture]] — raw sources / wiki / schema, and how this repo instantiates each layer. _(loop #2: cross-enriched — the augmented-LLM substrate. Loop #3 considered it and skipped — the link would be forced.)_
 - [[concepts/wiki-operations]] — ingest / query / lint, the operations that keep the wiki current. _(loop #2: operations as agentic workflows; loop #3: plan/retro as Weng's planning/self-reflection.)_
 - [[concepts/agentic-systems]] — workflows vs. agents, the augmented LLM, the five workflow patterns, and the three implementation principles (from "Building Effective Agents"). _(loop #3: cross-enriched — Weng's finer agent-components decomposition.)_
-- [[concepts/agent-components]] — the **Agent = LLM + Planning + Memory + Tool use** decomposition with concrete techniques per component (from Weng's "LLM Powered Autonomous Agents"); the inside view of the augmented LLM.
+- [[concepts/agent-components]] — the **Agent = LLM + Planning + Memory + Tool use** decomposition with concrete techniques per component (from Weng's "LLM Powered Autonomous Agents"); the inside view of the augmented LLM. _(loop #4: the lens the first query self-applies.)_
+- [[concepts/workspace-as-agent]] — **synthesized by the loop-#4 query** (not ingested): self-applies Weng's components to this workspace — wiki = long-term memory (strongest), plan/retro = planning/reflection — and stress-tests where the mapping **breaks** (skills ≠ tools; navigation ≠ MIPS; sprint ⊋ planning; no slot for the human curator).
 
 ## Sources
 _Organized external material derived from `raw/`, under `sources/`. (Folder
@@ -44,6 +46,7 @@ _Common sprint records under `sprints/<time-slug>/`. (Folder created in loop #1.
 - [[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]] — loop #1: ingest the "LLM Wiki" source. **Result: goal met** (source + 3 concepts, spine updated, lint clean, no skill yet — honest).
 - [[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]] — loop #2: ingest "Building Effective Agents" + cross-source enrichment + mint the first skill. **Result: goal met** (see sprint retro).
 - [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]] — loop #3: ingest "LLM Powered Autonomous Agents" (Weng) + dogfood the `ingest-source` skill + (evolve) decide skill v2 or "no change". **Result: see sprint retro.**
+- [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]] — loop #4: the first **query** — ask one cross-cutting question, answer from the wiki with citations, file the finding back as a new concept page wired bidirectionally, lint; honest evolve = no skill (first query). **Result: see sprint retro.**
 
 ## Projects
 _Per-project isolated namespaces under `projects/<project-id>/`. Each holds its

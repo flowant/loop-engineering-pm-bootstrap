@@ -75,7 +75,7 @@ retros) + the existing concept pages this query will synthesize over:
 - [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
 - [x] T1 — synthesize the answer → new concept page (outbound-wired with citations). [query: synthesize]
 - [x] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
-- [ ] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
+- [x] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
 - [ ] T4 — lint the query output (reuse the v2 link-checker) + record result.
 - [ ] Retro + **evolve**: honest decision = **no skill** (first query; twice-rule not fired) + record the query gap; close.
 
@@ -107,6 +107,12 @@ _(filled as tasks complete; newest at the bottom)_
   (contextual to each page's role in the answer). Wiring is now **bidirectional**;
   the new page is reachable from its sources + spine ⇒ not an orphan. No source prose
   rewritten beyond the added line — a query files a finding back, it does not re-ingest.
+- T3 done [query: spine + record] — registered in the spine: [[index]] gained the
+  new concept (flagged as the loop-#4 query synthesis), the loop-#4 activity, and the
+  loop-#4 sprint; [[log]] gained the **first `query`** op entry. 5W1H activity
+  [[activities/2026-06-30-200621-query-workspace-as-agent]] written (human prompt
+  verbatim, actions summarized). Lint/retro log entries deferred so the log never
+  claims an unrun check.
 
 ## Result
 

@@ -158,3 +158,17 @@ what maps, and where does it break?*), answer it **from the wiki with citations*
 **bidirectionally** to its sources; then lint. In the retro: **no skill** (first
 query — the §7 twice-rule has not fired) + record any gap the schema/manual leaves
 about the query operation.
+
+## [2026-06-30] query | Self-apply Weng's components → new concept workspace-as-agent
+
+The **first `query`** in this run. Asked one cross-cutting question and answered it
+**from the wiki's own pages with citations** (no new external source): self-apply
+Weng's `Agent = LLM + Planning + Memory + Tool use` ([[concepts/agent-components]])
+to this workspace. Filed the finding back as [[concepts/workspace-as-agent]] — a
+6-row mapping table (every cell cited) + a "where it breaks" analysis (skills ≠
+tools; the wiki rejects Weng's MIPS/ANN fill; a sprint ⊋ planning; no slot for the
+human curator) — and wired it **bidirectionally** to the five concept pages it drew
+on ([[concepts/agent-components]] · [[concepts/llm-wiki]] · [[concepts/wiki-operations]]
+· [[concepts/agentic-systems]] · [[concepts/three-layer-architecture]]). Registered
+in [[index]]; 5W1H at [[activities/2026-06-30-200621-query-workspace-as-agent]]. Lint
++ retro entries deferred until the check actually runs.
