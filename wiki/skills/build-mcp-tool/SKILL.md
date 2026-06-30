@@ -3,17 +3,19 @@ name: build-mcp-tool
 description: >-
   Build (or extend) a local MCP tool/server as a code product OUTSIDE the wiki,
   spec-first: write the data/tool contract + a verify_command before any code, build a
-  PURE read-only data layer over the wiki files (no LLM/clock/random) wrapped in a
-  hand-rolled stdio JSON-RPC server (and optionally a self-contained --http view), then
-  prove it with a DETERMINISTIC smoke over the real interface that asserts output ==
-  an independent re-count (never a hard-coded number) and reports an honest PASS count.
+  PURE read-only data layer over the wiki files (no LLM/clock/random) wrapped in a stdio
+  JSON-RPC server — hand-rolled and dependency-free, OR the official @modelcontextprotocol
+  SDK + ext-apps when it must render inside an MCP host as an App (optionally a
+  self-contained --http view) — then prove it with a DETERMINISTIC smoke over the real
+  interface that asserts output == an independent re-count (never a hard-coded number) and
+  reports an honest PASS count.
   Use for the "build" operation of an LLM-wiki / Loop-Engineering workspace. Includes a
   PASS/FAIL verification section.
 ---
 
 # Skill — build-mcp-tool
 
-_Common skill · **v1** · minted in loop #9 after the **second** build, when the schema
+_Common skill · **v2** · minted in loop #9 after the **second** build, when the schema
 §7 "same kind of work twice → make a skill" rule fired — the **autonomous twice-rule**
 (path 1), the exact symmetry of [[skills/ingest-source]] (minted on the 2nd *ingest*)
 and [[skills/query-synthesize]] (minted on the 2nd *query*). Loop #8, the **first**
@@ -26,7 +28,14 @@ runs it codifies:
 [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-223000-build-dashboard-views/sprint]]
 (loop #9 → `status_list` / `status_item` / the `--http` view). The operation it hardens
 is codified in the schema's **§9** (code-vs-wiki separation + the `build` op's two
-non-negotiables: spec-first + deterministic smoke)._
+non-negotiables: spec-first + deterministic smoke). **v2 (loop #10, the first dogfood —
+the third build):** dogfooding exposed that step 4's "hand-rolled … **dependency-free**"
+was too narrow — a host-rendered **ext-apps MCP App** is defined by the SDK's App contract
+(`_meta.ui.resourceUri` tool metadata + `ui://` resources served via `resources/read`),
+which cannot be hand-rolled without re-implementing the SDK. Step 4 + §C/§E/§F were
+generalized to allow the **official `@modelcontextprotocol/sdk` + `@modelcontextprotocol/ext-apps`**
+wrapper for that case; the data layer, spec-first, and equivalence-smoke are **unchanged**.
+A dogfood-surfaced **fix**, like [[skills/ingest-source]] v1→v2._
 
 ## When to use
 
@@ -61,7 +70,8 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
 - `wiki/projects/<id>/spec.md` — written/extended **first**: the data/tool contract
   (exact rule per field, output shape, guarantees) **+ a `verify_command`**.
 - Code under **`services/<id>/`** (outside the wiki): a **pure read-only** data layer, a
-  hand-rolled stdio JSON-RPC server, optionally a self-contained view, a smoke test.
+  stdio JSON-RPC server (hand-rolled **or** SDK + ext-apps for a host App), optionally a
+  self-contained view / App UI resource, a smoke test.
 - A **deterministic smoke** run reporting an honest **`smoke PASS N/N`** (exit 0).
 - A 5W1H `activities/<ts>-<slug>.md`; updated `index.md` (the `build` entry on the
   Activities timeline + the project/spec catalog); a retro with an honest skill verdict.
@@ -82,16 +92,31 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
    `Math.random`, no LLM, no network, never a write**. Keep **representation separate
    from data** (e.g. a `render.js` that takes a model and returns HTML, importing no
    `fs`). Two calls on an unchanged wiki must return byte-identical results.
-4. **Wrap it in the real interface.** A hand-rolled **stdio newline-delimited JSON-RPC
-   2.0** server: `initialize` / `notifications/initialized` (no reply) / `tools/list` /
-   `tools/call`. Report **tool** errors in-band (`isError: true`); **protocol** errors as
-   JSON-RPC (`-32601` unknown method, `-32700` parse error). **Dependency-free** where
-   feasible (only `node:*`). Optional companion modes (e.g. a `--http` view) dispatch on
-   argv and reuse the **same** data layer. **Confine untrusted input:** any id/path from
-   a caller must be validated by a strict regex (forbidding `/`, `\`, `..`) **and** a
-   resolved-path containment check, so a read-only product cannot be walked out of its
-   tree. A served view must be **self-contained** (no external CDN/library/resource URL)
-   and itself deterministic.
+4. **Wrap it in the real interface.** A **stdio newline-delimited JSON-RPC 2.0** server:
+   `initialize` / `notifications/initialized` (no reply) / `tools/list` / `tools/call`.
+   Report **tool** errors in-band (`isError: true`); **protocol** errors as JSON-RPC
+   (`-32601` unknown method, `-32700` parse error). Two wrappers are legitimate — **pick by
+   the target surface, and record which** (v2):
+   - **Hand-rolled, dependency-free** (only `node:*`) — the default for a tool/server with
+     no host UI; the simplest honest thing (loops #8–#9).
+   - **The official `@modelcontextprotocol/sdk` (`McpServer` + `StdioServerTransport`) +
+     `@modelcontextprotocol/ext-apps`** — when the product must render **inside an MCP host**
+     (e.g. Claude Desktop) as an **App**. The App contract is the SDK's job, not
+     hand-rolled: `registerAppTool(server, name, { _meta: { ui: { resourceUri:
+     'ui://<app>/<name>.html' } }, … }, cb)` gives a tool a UI (the helper also sets the
+     legacy `_meta["ui/resourceUri"]`); `registerAppResource(server, name, uri, cfg, readCb)`
+     serves that UI as an MCP **resource** (`resources/read`) with MIME
+     `text/html;profile=mcp-app` (`RESOURCE_MIME_TYPE`), its `text` rendered from the **live**
+     data by your **pure renderer**. **Verify the real API empirically (a throwaway stdio
+     probe) before production code** — do not assume export names or wire shapes. Taking a
+     dependency here is honest; keep the **data layer itself dependency-free**.
+
+   Either way: companion modes (e.g. a `--http` view) dispatch on argv and reuse the
+   **same** data layer + renderer. **Confine untrusted input:** any id/path from a caller
+   must be validated by a strict regex (forbidding `/`, `\`, `..`) **and** a resolved-path
+   containment check, so a read-only product cannot be walked out of its tree. Any served
+   view **or** App resource HTML must be **self-contained** (no external
+   CDN/library/resource URL → no CSP allowlist needed) and itself deterministic.
 5. **Smoke over the real interface, by equivalence.** Write `test/smoke.mjs`: **spawn
    the actual server** and exercise it over the **real transport** (JSON-RPC over stdio;
    `curl` for an HTTP view) — not a unit call. Assert the product's output **==** an
@@ -141,7 +166,16 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       hard-coded count rots the moment the wiki grows — including this loop's own writes).
 - [ ] **Negative cases** fire: unknown method → `-32601`, unknown tool → `isError`,
       malformed input → the right error; and **untrusted input is confined** (a traversal
-      id → `isError`/`null`). → else FAIL.
+      id → `isError`/`null`). (With the SDK wrapper the exact codes are the SDK's — verify
+      them with the probe, e.g. unknown resource → `-32602`.) → else FAIL.
+- [ ] **App-surface contract (only when an ext-apps App is built, v2).** The smoke asserts,
+      over the real JSON-RPC: each App tool carries `_meta.ui.resourceUri` == its `ui://`
+      uri (and the normalized `_meta["ui/resourceUri"]`); `resources/list`/`resources/read`
+      serve every UI resource with MIME `text/html;profile=mcp-app`; the served HTML is
+      **self-contained** and carries the **live** data (asserted by equivalence, never a
+      hard-coded number); two reads are byte-identical; an unknown `ui://` uri → the SDK's
+      error. If the App resource shares a renderer with a `--http` view, assert they are
+      **byte-identical** (one renderer, two transports). → else FAIL.
 - [ ] The run prints **`smoke PASS N/N`** with the two numbers **equal**, exits **0**,
       and the reported `N` is the **literal program output** — never fabricated. → else
       FAIL.
@@ -151,20 +185,38 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       wiki namespace `wiki/projects/<id>/` holds only artifacts (README, spec, sprints,
       project-only skills). Both trees share the `<id>`. → else FAIL.
 
-**E. Self-contained view (only when a view mode is built).**
-- [ ] The served page contains **no** `<script src>`, **no** `<link href>`, and **no**
-      `http(s)://` resource URL — all assets inlined, renders with no network; injected
-      wiki text is **HTML-escaped**. Asserted by the smoke against the served body. →
-      else FAIL.
+**E. Self-contained view / App resource (only when a view OR an App UI is built).**
+- [ ] The served page **or** App resource HTML contains **no** `<script src>`, **no**
+      `<link href>`, and **no** `http(s)://` resource URL — all assets inlined, renders with
+      no network (so no `_meta.ui.csp` allowlist is needed); injected wiki text is
+      **HTML-escaped**. Asserted by the smoke against the served body / the `resources/read`
+      text. → else FAIL.
 
 **F. Honesty.** Report the real `smoke PASS N/N`; record **no-skill** (first instance of
 a kind) / **no-change** / **estimates-as-estimates** as-is. State the **honest boundary**
 of what was verified (e.g. the server + the served bytes are verified; whether a host MCP
 client or a browser *renders* it is the human's part, not asserted unless a headless
-check actually ran). → else FAIL.
+check actually ran). **For an ext-apps App specifically (v2):** the smoke proves the
+**server side** — the tool advertises `_meta.ui.resourceUri`, the resource is served with
+the mcp-app MIME, the bytes are self-contained and live — but it does **NOT** prove a host
+actually *renders* that resource (there is no host in the loop). Say so plainly; do not let
+"exposes an App UI" be read as "opens in the host". → else FAIL.
 
 ## Changelog
 
+- **v2** (loop #10, the **first dogfood** — the third build) — running the build *through*
+  this skill exposed that step 4 (and §C/§E/§F) assumed a **hand-rolled, dependency-free**
+  wrapper, which a host-rendered **ext-apps MCP App** contradicts: the App contract
+  (`_meta.ui.resourceUri` + `ui://` resources via `resources/read`, MIME
+  `text/html;profile=mcp-app`) is the SDK's job. Generalized the wrapper to **two honest
+  options** (hand-rolled **or** the official `@modelcontextprotocol/sdk` + `…/ext-apps`,
+  picked by target surface and recorded), added the **App-surface contract** to the §C
+  smoke gate, widened §E to App resource HTML, and sharpened §F's honest boundary
+  (server-side proven, **host render not**). The data layer / spec-first / equivalence-smoke
+  are **unchanged** — a dogfood-surfaced **fix**, like [[skills/ingest-source]] v1→v2.
+  Also adds: **verify the real SDK/host API empirically (a throwaway probe) before
+  production code.** Generalized from the third build,
+  [[activities/2026-06-30-234500-build-ext-apps-app]].
 - **v1** (loop #9) — minted from the two builds of loops #8–#9: the 6-step procedure +
   the PASS/FAIL verification section. The verification section is the skill's reason to
   exist — it turns schema §9's two non-negotiables (spec-first · deterministic smoke)
@@ -185,4 +237,5 @@ check actually ran). → else FAIL.
 - The project it was generalized from: [[projects/m1-mcp-app-dashboard/README]] ·
   contract [[projects/m1-mcp-app-dashboard/spec]]. Runs that seeded it: loop #8
   [[activities/2026-06-30-221500-build-status-dashboard]] · loop #9
-  [[activities/2026-06-30-233000-build-dashboard-views]]. Spine: [[index]].
+  [[activities/2026-06-30-233000-build-dashboard-views]] · loop #10 (first dogfood → v2)
+  [[activities/2026-06-30-234500-build-ext-apps-app]]. Spine: [[index]].

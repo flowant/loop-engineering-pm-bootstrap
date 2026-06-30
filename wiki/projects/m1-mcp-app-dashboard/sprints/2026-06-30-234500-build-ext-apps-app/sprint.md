@@ -134,8 +134,8 @@ loops + the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing p
 - [x] T2 — `render.js` gains `renderListHTML` + a shared shell (pure, self-contained). [build: render]
 - [x] T3 — `server.js` stdio mode rebuilt on `McpServer` + ext-apps (App tools + App resources); deps added; `--http` kept. [build: server + deps]
 - [x] T4 — `smoke.mjs` extended (App contract over JSON-RPC); **smoke PASS 52/52, exit 0**. [smoke]
-- [ ] Record — 5W1H activity + loop #10 registered in [[index]] Activities.
-- [ ] Retro — loop #10 closed; **[[skills/build-mcp-tool]] dogfooded → v2** (no new skill); honest host-render boundary recorded.
+- [x] Record — 5W1H activity [[activities/2026-06-30-234500-build-ext-apps-app]] + loop #10 registered in [[index]] Activities.
+- [x] Retro — loop #10 closed; **[[skills/build-mcp-tool]] dogfooded → v2** (no new skill); honest host-render boundary recorded.
 
 ## Task index
 
@@ -203,8 +203,140 @@ _(filled as tasks complete; newest at the bottom)_
 
 ## Result
 
-_(filled at sprint end)_
+**Goal met, in full — spec-first delta + the ext-apps App surface + deterministic smoke +
+record + retro + the skill dogfood-fix.** The first product is now a **host-facing ext-apps
+MCP App**: (1) [[projects/m1-mcp-app-dashboard/spec]] gained §11–§12 (the App surface + the
+extended `verify_command`), committed **before** the code (spec-first, provable from
+`git log` — `18819ac` precedes the `services/` commits); (2) `status_dashboard` and
+`status_list` are **App tools** (`registerAppTool`) carrying
+`_meta.ui.resourceUri = ui://m1-dashboard/<name>.html`, `status_item` stays a **plain** tool,
+all over the official SDK's stdio transport; (3) two **App resources** (`registerAppResource`)
+serve each UI HTML rendered from the **live** wiki, **self-contained / CSP-safe**, MIME
+`text/html;profile=mcp-app`; (4) the smoke over **real JSON-RPC** reported **`smoke PASS
+52/52`, exit 0**, every count cross-checked against an **independent re-count computed a
+different way**, the dashboard App resource proven **byte-identical to the `--http` `GET /`**;
+(5) 5W1H activity [[activities/2026-06-30-234500-build-ext-apps-app]] recorded (human prompt
+verbatim) + loop #10 registered in [[index]]; (6) **no new skill** (third build) —
+[[skills/build-mcp-tool]] **dogfooded and fixed to v2** (the App-surface generalization).
+Final inventory: **3 sources · 7 concepts · 4 skills · 11 activities · 10 sprints (7 common +
+3 project) · 1 project · 1 code product** (now an ext-apps App: 2 App tools + 1 plain tool +
+2 UI resources + the `--http` view). **0 genuine** dangling wiki-links. English-only clean.
 
 ## Retro
 
-_(filled at sprint end)_
+**Verify & evaluate (goal · deliverables · what worked / what didn't).**
+
+- **Goal:** every clause satisfied (see Result). Spec delta committed before code · two App
+  tools advertise a UI + one plain tool · two App resources serve self-contained, live UI
+  HTML over real JSON-RPC · smoke at `52/52` · 5W1H activity (human prompt verbatim) · spine
+  updated · **build-mcp-tool dogfooded → v2** (no new skill).
+- **Deliverables checked (by count, not asserted):** **1** spec delta (§11–§12); **0** new
+  code files + **5** edited (`server.js`, `render.js`, `smoke.mjs`, `package.json`,
+  `README.md`) + **1** new (`package-lock.json`) + the data layer (`wiki-stats.js`)
+  **deliberately untouched**; **1** skill **fixed** (`build-mcp-tool` v1→v2); **1** activity;
+  [[index]] (Activities + Skills + Projects). Smoke: **52/52** real PASS, exit 0, re-verified
+  green **twice** as the wiki grew within the loop — sprint write (`sprints` 9→10), activity
+  write (`activities` 10→11) — each time the equivalence assertion tracked the change.
+
+**What worked (loop #10):**
+1. **The equivalence machinery is wrapper-agnostic.** Switching the stdio wrapper from
+   hand-rolled JSON-RPC to the official `McpServer` + ext-apps changed **nothing** about how
+   the product is verified: the data layer stayed pure and untouched, so the smoke kept
+   asserting tool output **== an independent re-count**, and it stayed green through the
+   loop's own two writes. The single design choice from loop #8 (assert by equivalence, never
+   a hard-coded number) survived a transport swap — strong evidence it is the right shape.
+2. **Verifying the real API empirically before coding paid off.** A throwaway stdio probe
+   pinned the exact wire behavior (`registerAppTool` normalizes `_meta.ui` **and** sets the
+   legacy `_meta["ui/resourceUri"]`; unknown tool → `isError`, unknown method → `-32601`,
+   unknown resource → `-32602`; `resources/read` shape). The smoke's negative cases assert
+   **observed** behavior, not guessed behavior — the honesty discipline applied to a
+   third-party API, not just our own code.
+3. **One renderer, two transports, proven identical.** The dashboard App resource and the
+   `--http` `GET /` body come from the **same** pure `renderDashboardHTML(buildModel(...))`,
+   and the smoke asserts they are **byte-identical**. The new App surface inherited the
+   self-contained / deterministic guarantees for free, with a cross-transport equivalence
+   check on top.
+4. **The first dogfood of `build-mcp-tool` did its job.** Running the build *through* the
+   skill surfaced a genuine narrowness (its step 4 mandated a hand-rolled, dependency-free
+   wrapper) the moment the goal needed a host App — exactly the kind of latent assumption a
+   dogfood is meant to catch. The fix to v2 was honest and minimal (generalize the wrapper;
+   leave the data-layer / spec-first / equivalence core unchanged).
+
+**What didn't / honest caveats (loop #10):**
+1. **Server-side proven, host render NOT — the load-bearing caveat.** The smoke proves the
+   tool advertises its UI, the resource is served with the mcp-app MIME, and the bytes are
+   self-contained and live. It does **not** run an MCP host, so whether **Claude Desktop
+   actually renders** the resource is **unverified** here. This is the honest boundary the
+   operator asked to state plainly. (Foreshadowing, not a claim: a static HTML resource being
+   *served* may not be sufficient for a host to *render* it — if it still does not open, the
+   real cause is a **later loop's finding**, loop #11.)
+2. **First dependency = a new trust + supply-chain surface (honest).** Loops #8–#9 were
+   dependency-free; this build pulls in `@modelcontextprotocol/{sdk,ext-apps}` (95 packages
+   transitively). The smoke proves the **observable behavior** of our server, not the
+   integrity of that tree. `package-lock.json` is committed for reproducibility; `node_modules`
+   stays gitignored. The **data layer itself remains dependency-free** — the dep is confined
+   to the transport wrapper.
+3. **Self-containment is still checked by absence.** As in loop #9, the smoke greps the served
+   HTML for `http(s)://` / `<script src` / `<link ` and finds none — necessary, not exhaustive
+   (an inline `@import url(...)` would need its own check). None exist here (CSS only, no
+   script), but the guarantee is "no external refs of the forms we check," stated as such.
+4. **Carry-overs, unchanged (honest):** [[skills/ingest-source]]'s D.4 still uses `grep -rlP`
+   (a standing item for the next *ingest* dogfood); **G-cross-skill-dedup** (the link-checker
+   living in multiple skill copies) is neither widened nor closed; the project's
+   `{concepts,sources}/` remain intentionally empty.
+
+**Gap accounting (honest — the point of this validation run).**
+- **G-build-dogfood-fixes-skill (headline) — the dogfood mechanism re-confirmed on `build`.**
+  The schema §7 "evolve = create **or** fix a skill" now has its first **fix** on the `build`
+  op: the third build, run *through* [[skills/build-mcp-tool]], exposed a real narrowness (v1's
+  dependency-free wrapper assumption) → **v2**. This is the exact symmetry of
+  [[skills/ingest-source]] (first dogfood, loop #3, v1→v2) and [[skills/lint]] (second dogfood,
+  loop #7, →v2): a skill's **first dogfood tends to surface a latent assumption and fix it**.
+  The compounding mechanism's *fix* path — not just its *mint* path — reproduces on a code-build
+  op. This is the loop's positive finding.
+- **G-transport/view-selection (from loop #9) — advanced to skill-level, still open at the
+  schema.** Loop #9 named the gap that *neither MANUAL nor the schema gives a criterion for
+  which surfaces/transports a product should expose*. This loop **closes it at the skill
+  level**: `build-mcp-tool` step 4 (v2) now says **pick the wrapper by target surface and
+  record which** — host App → SDK + ext-apps; local eyeball → `--http`; no UI →
+  hand-rolled/dependency-free. But the **schema/MANUAL still carry no such rule** — the
+  selection lives in a skill, not the methodology. Carried forward for a future loop to decide
+  whether schema §9 should name a surface/transport criterion.
+- **G-first-dependency (NEW, minor) — schema §9 silence.** This is the first build to take a
+  **dependency**, yet schema §9's `build` rules (spec-first + deterministic smoke) say nothing
+  about *when* a build may/should take one, or how to keep the determinism guarantee honest
+  across it. The honest practice applied here — **dep confined to the transport wrapper, data
+  layer dependency-free, lockfile committed, behavior (not supply-chain) verified** — is recorded
+  in [[skills/build-mcp-tool]] v2 but not in the schema. Flagged for §9 to consider.
+- **G-host-render-unverifiable (NEW) — a boundary of the deterministic-smoke discipline.** The
+  schema §9 mandates a **deterministic smoke over the real interface**; for an ext-apps App the
+  *real* end-to-end interface includes a **host renderer** that a `node` smoke cannot drive. So
+  there is an irreducible slice of "does it actually work for the user" that the discipline
+  **cannot** assert — recorded honestly as the loop's boundary, and as the seed for loop #11.
+  (This is not a flaw in the smoke; it is the smoke being honest about its reach.)
+
+**Evolve (skill) — DOGFOODED + FIXED [[skills/build-mcp-tool]] v1→v2 (no new skill; honest).**
+This is the **third** build, so the skill already exists (minted loop #9 by the twice-rule);
+the §7 evolve step is therefore a **dogfood**, and the dogfood surfaced a real gap (step 4's
+"hand-rolled … dependency-free" wrapper does not cover a host-rendered App), so the skill was
+**fixed to v2**: the wrapper generalizes to **hand-rolled OR the official SDK + ext-apps**
+(picked by surface, recorded), the §C smoke gate gains the **App-surface contract**, §E covers
+App resource HTML, §F sharpens the **host-render honest boundary**, and a new instruction —
+**verify the real API empirically before coding** — is captured. The data layer / spec-first /
+equivalence-smoke core is **unchanged**. **Zero skills minted, one fixed** — the truthful state,
+exactly the schema §7 **FIX** path.
+
+**Close.** Loop #10 is the methodology's third `build` and the first to make the product
+**host-facing** — an **ext-apps MCP App** whose two App tools advertise a UI and whose two App
+resources serve that UI rendered from the **live** wiki, self-contained and byte-identical to
+the `--http` page. It did so while keeping every surface a **deterministic, read-only** function
+of the wiki files (the data layer untouched), proven by an equivalence smoke that survived a
+**transport swap** and the loop's own two writes at `52/52`. The honest signature: a spec
+**delta** committed before the code, the first **dependency** confined to the transport wrapper,
+the real third-party API **verified empirically before coding**, the first **dogfood** of the
+build skill fixing a latent assumption to **v2**, and — the load-bearing caveat — a smoke that
+proves the **server side** of the App contract while stating plainly that **whether a host
+renders it is unverified** (loop #11's territory). The workspace now holds **3 sources · 7
+concepts · 4 skills · 11 activities · 10 sprints · 1 project · 1 code product** (an ext-apps App),
+**0 genuine** lint issues, and a methodology whose **fix**-path compounding has now been shown to
+reproduce on a code-build op.
