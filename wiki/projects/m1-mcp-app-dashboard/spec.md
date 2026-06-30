@@ -9,8 +9,8 @@ and its smoke test must satisfy exactly what this file says. Code lives at
 ## 1. Product
 
 A **local stdio MCP server** over a **pure, read-only data layer over the wiki files**
-— no LLM, no clock, no random, no side effects. It exposes **four tools** and a
-**local browser view**:
+— no LLM, no clock, no random — exposing **four read-only tools** and a **local browser
+view**, plus (as of loop #15) **one gated WRITE tool** isolated in its own writer module:
 
 | surface | what it gives you |
 | --- | --- |
@@ -18,7 +18,8 @@ A **local stdio MCP server** over a **pure, read-only data layer over the wiki f
 | `status_list` (§7) | the **activity timeline** as a list (`id`/`date`/`time`/`slug`/`title`) |
 | `status_item` (§8, generalized §15.2) | **opens one wiki doc** by `id` (an activity) or `ref` (any wiki doc), path-confined |
 | `status_category` (§17.3) | **lists one category's items** (`ref`/`label`/`title`/`order`) — a second view of what `status_dashboard` counts |
-| `--http` view (§9, + `/doc` §15.6, `/category` §17.6) | a **fully self-contained** inline-HTML dashboard/doc/category browser |
+| `status_page_save` (§21.1) | **the SOLE writer** — saves a markdown body back to one wiki page; **DENY-BY-DEFAULT** (registered only under `ALLOW_WRITE=1` + stdio), path-confined by `realpathSync`, frontmatter server-authoritative, sha256 optimistic concurrency, explicit-pathspec git + audit |
+| `--http` view (§9, + `/doc` §15.6, `/category` §17.6) | a **fully self-contained** inline-HTML dashboard/doc/category browser (**read-only** — the editor is a host-App surface, §21.3) |
 
 > **History.** §1–§6 are the loop-#8 m1 contract (one tool, counts). §7–§10 are the
 > **loop-#9 delta** — two more read-only tools + the `--http` view. §11–§12 are the
@@ -54,6 +55,19 @@ A **local stdio MCP server** over a **pure, read-only data layer over the wiki f
 > The new honest gate generalizes #13's: each aggregate is a **partition of a scalar/list
 > count**, so **Σ aggregate == that count == a shell re-count** (the **drift gate in three
 > shapes** — zero faked chart numbers). Still **READ-ONLY**.
+> §21–§22 are the **loop-#15 delta** — the product's **first WRITE**, reaching **m1
+> PARITY** (read-only dashboard → gated editor). A single new tool **`status_page_save`**
+> (now **5 tools**), the **SOLE writer**, isolated in `src/save.js` (the read-only data
+> layer stays read-only). It is **DENY-BY-DEFAULT**: registered only under `ALLOW_WRITE=1`
+> + stdio (**G1**), the path confined by `realpathSync` (**G2**), the frontmatter
+> server-authoritative (**G3**), sha256 optimistic concurrency (**G4**), explicit-pathspec
+> git + an append-only audit log (**G6**). Because a write has **no equivalence twin**, the
+> verification is **adapted** (as [[skills/build-mcp-tool]]'s "When to use" requires): the
+> read-only equivalence smoke survives as **regression**, and the WRITE is proven by the
+> **gate negatives + a lossless round-trip against a TEMP fixture wiki** (never the real
+> wiki). A real `commit:true` is **unit-tested** (git arg builders + audit), not asserted
+> live; the host editor is **user-verified**. This delta is **not** read-only — but it is
+> isolated so everything before it remains so.
 > Each delta is added spec-first (committed **before** the code that satisfies
 > it). Everything stays a **pure function of the wiki files**, so the smoke can assert by
 > equivalence.
@@ -1067,3 +1081,149 @@ hard-coded number:
 never fabricated. The **honest boundary** (§19.4) stands: the server side + the pure
 functions/renderers in node + the `--http` curl are proven; the host's actual paint of the charts is
 user-verified.
+
+---
+
+# Loop-#15 delta — the gated editor: the first WRITE (m1 PARITY)
+
+_Added **spec-first**: this section is committed **before** the code that satisfies it
+(provable from `git log`). Loops #8–#14 were **all read-only** — a pure data layer over
+the wiki files, proven by an equivalence smoke (`tool output == an independent re-count`).
+This delta adds the product's **first WRITE**: an in-viewer **"Edit"** affordance that
+saves a markdown + mermaid body back to a wiki page. A write has **no equivalence twin**,
+so — exactly as [[skills/build-mcp-tool]]'s "When to use" requires — the verification is
+**adapted**: the read-only smoke is kept as **regression**, and the WRITE is proven by a
+**DENY-BY-DEFAULT gate** whose **negatives are measured** + a **lossless round-trip**
+against a **temp fixture wiki**. The read-only data layer (`wiki-stats.js`, §3.1/§4) is
+**unchanged**; the writer is **isolated** in a new `src/save.js`. This reaches **m1
+PARITY**: the same surface that *shows* the wiki can now *edit* it, behind the gate._
+
+## 21. The gated editor
+
+### 21.1 The `status_page_save` tool + the deny-by-default gate family
+
+- **Name:** `status_page_save`. A **plain** tool (`server.registerTool`) — **no** `_meta.ui`
+  (the editor is rendered client-side into the existing viewer, §21.3). It is the **only**
+  tool in the product that writes; every other tool stays read-only.
+- **Input:** `inputSchema = { ref: <string>, body: <string>, baseSha256: <string>,
+  commit?: <boolean> }` (`additionalProperties: false`). `ref` is a wiki ref (the
+  `[[wikilink]]` shape, `.md` omitted) of an **existing** page; `body` is the new markdown
+  **body** (frontmatter, if any, is ignored — G3); `baseSha256` is the sha256 the client read
+  (G4); `commit` (default `false`) requests a real git commit (G6).
+- **Result on a successful save:**
+  - `structuredContent`: `{ ref, path, bytes, sha256, committed }` where `path` is the
+    wiki-relative POSIX path, `bytes = Buffer.byteLength(newContent)`, `sha256` the digest of
+    the **new** content, `committed` whether a git commit ran.
+  - `content: [ { type: "text", text: <pretty-printed JSON of that object> } ]`.
+  - `isError` absent/false.
+- **Any gate rejection** → an in-band `isError` tool result naming the reason
+  (`conflict` / `not found` / `outside wiki`), per MCP — **not** a protocol error. The file is
+  **not** written on any rejection.
+
+**The DENY-BY-DEFAULT gate (each guard is smoke-tested NEGATIVELY, §22):**
+
+| guard | rule |
+| --- | --- |
+| **G1 — registration gate** | The tool is registered **only** when `process.env.ALLOW_WRITE === '1'` **AND** the transport is **stdio** (the `--http` mode never builds the MCP server, so it is inherently writer-free). Otherwise the tool is **absent** from `tools/list` — **read-only is the default**. |
+| **G2 — realpath confine** | The `ref` is resolved by the read-only `resolveDoc` (charset allowlist, no `..`, contained in `wiki/`) to an **existing** file; the resolved path is then passed through **`fs.realpathSync`** and its real path must start with the wiki's **own** `realpathSync` + `path.sep`. A **symlink** whose target escapes the wiki is therefore rejected (the link path passes the string check but its real path does not). Unknown / traversal / outside ⇒ reject. |
+| **G3 — frontmatter server-authoritative** | The new content is `composeContent(splitFrontmatter(current).frontmatter, body)`: the **on-disk** frontmatter (the leading `---…---` block, if any) is **re-attached**, and **any frontmatter the client supplied is stripped and discarded**. A client cannot forge, add, or remove a page's metadata. |
+| **G4 — sha256 optimistic concurrency** | The current file is hashed (`sha256`); if `baseSha256 !== currentSha` the save is rejected as a **conflict** (someone changed the file since the client read it). The empty/absent base never matches a real file, so a probe with a bogus base is always a conflict (this powers the `canWrite` probe, §21.3). |
+| **G6 — explicit-pathspec git + audit** | Every save appends a line to an **append-only audit log** (gitignored; `AUDIT_LOG` env, default `<service>/m1-write-audit.log`). On `commit:true` the writer runs **`git add -- <rel>`** (an **explicit pathspec** — **never** `git add -A`, which could stage unrelated junk / a vault) then **`git commit -m <msg>`** from the repo root. The args are built by the pure `buildGitAddArgs`/`buildGitCommitArgs` so they are reproducible by hand and unit-testable. |
+
+(The family is numbered G1·G2·G3·G4·G6 to mirror the parity run; **G5 is a reserved slot**
+— input-shape validation, folded into G2/G3 here.)
+
+### 21.2 The pure writer helpers (`src/save.js`, unit-testable)
+
+`src/save.js` is the **sole writer**. Its helpers are **pure** (no side effects) so the
+smoke can unit-test the dangerous parts (the git args) without running git:
+
+- **`sha256(str) → hex`** — `node:crypto` `createHash('sha256')` over the UTF-8 string.
+- **`splitFrontmatter(content) → { frontmatter, body }`** — if `content` begins with a `---`
+  line, `frontmatter` is the leading block through the next `---` line **plus** its trailing
+  newline (delimiters included), and `body` is the remainder; else `frontmatter = ''` and
+  `body = content`. Pure.
+- **`composeContent(onDiskFrontmatter, clientBody) → string`** — strip any frontmatter from
+  `clientBody` (`splitFrontmatter(clientBody).body`), then `onDiskFrontmatter + thatBody`.
+  This is G3 made concrete: the server's frontmatter always wins.
+- **`buildGitAddArgs(rel) → ['add', '--', rel]`** — an **explicit pathspec**, never `-A`.
+- **`buildGitCommitArgs(message) → ['commit', '-m', message]`**.
+- **`buildAuditEntry({ ts, ref, path, shaBefore, shaAfter, bytes, commit, committed }) →
+  string`** — a single append-only JSON line (pure given `ts`; the actual append passes the
+  real `ts` from `new Date().toISOString()` — the **only** clock use, and it lives in the
+  side-effecting writer, **not** the read-only layer).
+- **`savePage({ wikiRoot, ref, body, baseSha256, commit }) → { ok:true, ref, path, bytes,
+  sha256, committed } | { ok:false, error }`** — the gated writer: G2 (resolve + `realpathSync`
+  confine) → G4 (sha conflict) → G3 (`composeContent`) → `fs.writeFileSync` → audit append →
+  G6 (explicit-pathspec git on `commit:true`). Read-only `wiki-stats.js` is **not** imported
+  for writing — only its pure `resolveDoc` is reused for the confine.
+
+### 21.3 The client editor (browser-only, user-verified)
+
+The shared client runtime (`ui/client-runtime.js`, browser-only — **not** smoke-imported)
+gains an in-place editor on a drilled-down doc:
+
+- **`canWrite` probe.** The tool's **presence** in `tools/list` is the signal; the spec's
+  framing of "a save that would be rejected proves writability" is exercised by issuing a save
+  with a **bogus `baseSha256`** — a **conflict** `isError` (G4) confirms the tool is wired and
+  reachable, vs an **unknown-tool** error when the gate is closed. The **✎ Edit** affordance
+  is shown on a doc **only when** writable.
+- **In-place textarea + Save/Cancel.** Clicking ✎ replaces the rendered doc with a
+  `<textarea>` of the raw markdown body.
+- **Debounced live preview.** Textarea changes are debounced (~250ms) and re-rendered with the
+  hand-rolled `md-render` (mermaid via `mermaid-svg`) — **no** server round-trip.
+- **Dirty guard.** If the body differs from the loaded body, Cancel / Back / navigation
+  **warns** before discarding.
+- **Reload-after-save.** Save calls `status_page_save({ ref, body, baseSha256 })`; on success
+  the doc is **re-fetched** (fresh content + fresh sha) and the rendered view restored; on a
+  conflict `isError` the message is surfaced. The bundle carries **no** baked-in data (fetched
+  live — the §13.4 inversion preserved).
+
+### 21.4 Honest boundary (what this delta does and does not prove)
+
+The smoke proves the **server-side gate** against a **temp fixture wiki** (`fs.mkdtempSync`):
+the write tool is **absent** without `ALLOW_WRITE=1` (G1); with it, a save **confines** the
+path (`realpathSync` — incl. rejecting a symlink-escape, G2), **re-attaches** the on-disk
+frontmatter (G3), rejects a **sha conflict** (G4), and **round-trips losslessly** (the file
+byte-identical, the returned sha a re-hash). It does **NOT** assert a real **`commit:true`**
+git write live — that would mutate this repo — so the **git arg builders**
+(`buildGitAddArgs`/`buildGitCommitArgs`, `add -- <rel>` **never** `-A`) **and** the
+audit-entry formatter are **unit-tested** instead, and the audit-append is asserted on a save.
+And whether **Claude Desktop actually renders the editor and saves** requires the user to set
+`"env":{"ALLOW_WRITE":"1"}`, rebuild, and restart — **user-verified**, like every prior
+host-render boundary (#10–#14). The read-only surfaces (the 4 prior tools, `--http`) are
+**unchanged** and their equivalence smoke survives as **regression**.
+
+## 22. `verify_command` (loop-#15 — extends §5/§10/§12/§14/§16/§18/§20)
+
+The `verify_command` is unchanged in form (`node test/smoke.mjs`, equivalently `npm run
+smoke`; it still builds the bundles first). The smoke now also builds a **temp fixture wiki**
+(a page **with** frontmatter, a page **without**, a **symlink** escaping the fixture) and
+asserts the gate — **writes never touch the real wiki or this repo**:
+
+- **(a) G1 OFF.** Server spawned on the fixture with **no** `ALLOW_WRITE`: `tools/list` has the
+  **4** read tools, **no** `status_page_save` (read-only default).
+- **(b) G1 ON.** Spawned with `ALLOW_WRITE=1`: `tools/list` has **5** tools incl.
+  `status_page_save` (a **plain** tool, no `_meta.ui`).
+- **(c) G4 conflict.** Save with a **wrong** `baseSha256` ⇒ `isError`; the file is **unchanged**
+  (byte-identical).
+- **(d) G2 path.** An **unknown** ref, a **traversal** ref (`a/../../CLAUDE`), and the
+  **symlink-escape** ref ⇒ each `isError`; the escape target is untouched.
+- **(e) G3 authority.** Save a page **with** frontmatter, supplying a body that carries
+  **forged** frontmatter (`---\nname: HACKED\n---\n# New`) + the correct sha ⇒ success, but the
+  on-disk frontmatter is **re-attached** and the forgery is **absent**.
+- **(f) lossless round-trip.** Save a page's **own** body back with its correct sha ⇒ success;
+  the file is **byte-identical**; the returned `sha256` matches a re-hash.
+- **(g) concurrency follow-through.** A real edit ⇒ a **new** sha; re-saving with the **old**
+  sha now ⇒ conflict; with the **new** sha ⇒ success.
+- **(h) unit-test git/audit.** `buildGitAddArgs(rel)` deep-equals `['add','--',rel]` (never
+  `-A`); `buildGitCommitArgs(msg)` = `['commit','-m',msg]`; `buildAuditEntry` is a pure JSON
+  line; the **audit log** got an appended line after a save. (A real `commit:true` git write is
+  **not** asserted live — §21.4.)
+- **(i) regression.** Every §5/§6/§10/§12/§14/§16/§18/§20 assertion still passes against the
+  **real** wiki, and the real wiki is **byte-identical** after the smoke.
+
+`smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion
+count — never fabricated. The **honest boundary** (§21.4) stands: the server-side gate +
+the lossless round-trip + the unit-tested git/audit are proven against a temp fixture; a
+real commit and the host editor are unit-tested / user-verified respectively.
