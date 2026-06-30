@@ -118,11 +118,31 @@ steps inside it. Plan **with the user, inside the sprint.**
 - **Retro** — at sprint end, comprehensively verify and evaluate (goal met ·
   deliverables checked · what worked / what did not); scan the activities and
   synthesize lessons into wiki knowledge pages.
-- **Evolve (skill)** — if you did the **same kind of work twice or more without
-  a skill**, create or fix one: `wiki/skills/<name>/SKILL.md` (or project-only
-  under the project). A skill **requires**: when to use · inputs/outputs ·
-  procedure · a **verification section** (how to judge PASS/FAIL — without it
-  the skill is incomplete). Expose it per §6.
+- **Evolve (skill)** — create or fix a skill: `wiki/skills/<name>/SKILL.md` (or
+  project-only under the project). A skill **requires**: when to use ·
+  inputs/outputs · procedure · a **verification section** (how to judge PASS/FAIL
+  — without it the skill is incomplete). Expose it per §6.
+
+**Two paths to create a skill (record which one honestly).** A skill is born by
+exactly one of two triggers, and the retro + the skill's provenance note must say
+which — never claim the autonomous trigger fired when it did not:
+
+1. **Autonomous — the "twice → skill" rule (the canonical default, MANUAL §2.5).**
+   If you did the **same kind of work twice or more without a skill**, the evolve
+   step *must* mint or fix one. This is the trigger that makes proficiency
+   compound; it is the only path the manual names. `ingest-source` (2nd ingest)
+   and `query-synthesize` (2nd query) were both born this way — each on its
+   operation's **second** instance, never the first.
+2. **Operator-instructed (a repo convention this schema adds).** The human may ask
+   for a skill **directly**, before the twice-rule has fired — typically to
+   consolidate a procedure that is *plainly* reusable (e.g. it has already run in
+   subset form inside other loops). This is legitimate and produces the skill
+   **earlier** than repetition would. It carries one honesty obligation: state in
+   the retro and the skill that it came from the operator's request, **not** the
+   twice-rule, so the compounding record stays truthful.
+
+Both paths yield the *same* artifact — a complete skill **with a verification
+section.** The difference is only the trigger, and it must be recorded as-is.
 
 **Why the loop turns:** each sprint's recall pulls in the previous sprint's
 activities, retro, and skills, so proficiency compounds with every loop. That

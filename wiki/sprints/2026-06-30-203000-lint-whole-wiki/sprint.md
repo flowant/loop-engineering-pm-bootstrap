@@ -95,7 +95,7 @@ existing skills, whose embedded lint sub-steps this standalone lint generalizes:
 
 - [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
 - [x] T1 — run the FIRST standalone whole-wiki lint (6 dimensions) → short report. **PASS — wiki clean** (0 genuine issues; 1 legit forward link to the not-yet-minted skill). [lint: run]
-- [ ] T2 — mint the `lint` skill (operator-instructed path) + schema §6/§7 record both paths. [evolve: skill — operator path]
+- [x] T2 — mint the `lint` skill (operator-instructed path) + schema §7 records both paths. **Minted [[skills/lint]]** v1 w/ PASS/FAIL section; exposed via the existing symlink (harness lists it). [evolve: skill — operator path]
 - [ ] T3 — dogfood the `lint` skill (re-run its own codified commands) + record. [lint: dogfood]
 - [ ] T4 — register in spine (index, log) + 5W1H activity. [lint: spine + record]
 - [ ] Retro — close loop #6; honest gap accounting; the de-dup decision; sprint closed.
@@ -127,6 +127,16 @@ _(filled as tasks complete; newest at the bottom)_
   (spine-registration #3, format/vocabulary #5) are **new** vs the embedded sub-step.
   No bugs found — the honest, expected result for a wiki pre-emptively linted every
   loop. Report: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T1-run-standalone-lint]].
+- T2 done [evolve: skill — operator path] — minted the **third skill** [[skills/lint]]
+  (v1): a 6-dimension procedure + a PASS/FAIL verification section, the canonical home
+  of the v2 broken-link checker the two sibling skills embed, plus the two whole-wiki
+  dimensions (spine-registration, format/vocabulary) the embedded sub-step never ran.
+  **Honest crux:** the §7 twice-rule did **not** fire (first standalone lint) — the
+  skill comes from the **operator-instructed** path, and the schema **§7 now documents
+  both paths** with the rule "record which one." Common skill → exposed straight
+  through the existing symlink; the harness discovered it (it now lists `lint`).
+  De-dup of the two siblings' embedded copies **deferred** (no churn on un-run skills).
+  Task: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T2-mint-lint-skill]].
 
 ## Result
 

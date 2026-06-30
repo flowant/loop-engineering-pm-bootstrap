@@ -45,4 +45,31 @@ documented, not implicit, and attributes this skill honestly to path 2.
 
 ## Result
 
-_(filled when the task completes)_
+**PASS.** Minted [[skills/lint]] (v1) and documented both creation paths.
+
+- **Skill file** `wiki/skills/lint/SKILL.md` written with every required section,
+  **including a PASS/FAIL verification section** (A all six dimensions run · B
+  read-not-asserted · C genuine vs false-positive vs forward-link, all resolved · D
+  report + a verdict · E honesty). Procedure = the six dimensions of T1, each a
+  runnable command; the skill is the **canonical owner** of the v2 link-checker and
+  adds the two whole-wiki dimensions (spine-registration, format/vocabulary).
+- **Honest provenance recorded:** the skill's header and the [[log]] `skill` entry
+  both state it came from the **operator-instructed path**, and that the §7
+  twice-rule did **not** fire (first standalone lint). No false claim of repetition.
+- **Schema updated** (`/CLAUDE.md` §7): the Evolve bullet now names **two paths** —
+  (1) the autonomous twice-rule (canonical default, the only one the manual names),
+  (2) operator-instructed (a repo convention this schema adds) — with the obligation
+  to **record which path** in the retro + the skill, so the compounding record stays
+  truthful. Both paths must yield a complete skill *with a verification section*.
+- **Exposed + discoverable:** common skill, real file under `wiki/skills/lint/`,
+  surfaced straight through the existing `.claude/skills → ../wiki/skills` symlink
+  (no reverse link). Verified: `.claude/skills/lint/SKILL.md` resolves, and the
+  harness now **lists `lint`** as an available skill.
+- **Registered in the spine:** [[index]] Skills gained [[skills/lint]]; [[log]] got
+  the `skill` entry.
+- **De-dup decision (deliberate, honest):** the two sibling skills keep their
+  embedded checker copy this loop. Refactoring them to delegate to [[skills/lint]] is
+  recorded as a **deferred follow-up**, not done now — they did not run this loop, so
+  editing them would be unverified churn (the same discipline loop #5 applied to the
+  `grep -P` carry). The skill's Related note states this so it is not forgotten.
+

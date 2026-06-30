@@ -319,3 +319,26 @@ and 5 are new** — the embedded per-loop sub-step never did a whole-wiki filesy
 reconciliation or a format/vocabulary sweep. **No bugs found**, the honest expected
 result for a wiki pre-emptively linted in every prior loop. Report:
 [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T1-run-standalone-lint]].
+
+## [2026-06-30] skill | Third skill minted — [[skills/lint]] (operator-instructed path, NOT the twice-rule)
+
+The **evolve** step, in its *create* form — but via the **second** skill-creation path
+the schema now names. **Honest provenance:** the §7 "twice → skill" rule did **NOT**
+fire — this is the **first** standalone `lint`, so repetition has not yet earned the
+skill; the **operator asked for it directly** to consolidate a plainly-reusable
+procedure (lint had already run, in subset form, as the final sub-step of all five
+prior loops). Minted [[skills/lint]] (v1): when to use · inputs/outputs · a 6-dimension
+procedure (each a runnable command) · a required **PASS/FAIL verification section**
+(all dimensions run · results read-not-asserted · genuine issues separated from the
+false-positive class and resolved · a verdict reached · honesty) · changelog · related.
+It is the **canonical owner** of the v2 broken-link checker that [[skills/ingest-source]]
+§D and [[skills/query-synthesize]] §E embed, and adds the two whole-wiki dimensions the
+embedded sub-step never ran (spine-registration completeness · format/vocabulary
+consistency). Schema **§7 updated to document both creation paths** (autonomous
+twice-rule · operator-instructed) with the honesty rule "record which one." Common
+skill → exposed straight through `.claude/skills → ../wiki/skills` (no reverse link; the
+harness discovered it and now lists `lint`). The within-loop forward link [[skills/lint]]
+now **resolves** (re-verified in T3, below). **De-dup decision (honest):** the two
+sibling skills keep their embedded copy this loop; delegating them to [[skills/lint]] is
+a deferred follow-up (no unverified churn on skills that did not run) — same discipline
+loop #5 applied to the `grep -P` carry.
