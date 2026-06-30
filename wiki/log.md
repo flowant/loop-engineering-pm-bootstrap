@@ -50,3 +50,20 @@ page has ≥2 inbound links from the spine/peers). Stale placeholders: only the
 genuinely-empty Skills/Projects `(none yet)` remain — correct, not stale.
 English-only: clean (no Hangul). No fixes required; no skill minted (first
 ingest — the §7 twice-rule has not triggered).
+
+## [2026-06-30] sprint | Loop #2 opened — ingest "Building Effective Agents"
+
+Second operating loop. Common sprint
+[[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]] created;
+goal = ingest a second source + do cross-source enrichment + (the twice-rule now
+firing) mint the first skill.
+
+## [2026-06-30] ingest | "Building Effective Agents" → source + concept + 3 enriched
+
+Fetched via WebFetch and archived non-verbatim at `raw/building-effective-agents.md`.
+Ingested into [[sources/building-effective-agents]] + the new concept
+[[concepts/agentic-systems]], and — the new behaviour this loop — **cross-source
+enriched** the three existing concepts ([[concepts/llm-wiki]],
+[[concepts/wiki-operations]], [[concepts/three-layer-architecture]]) so one source
+touched several pages. Registered all in [[index]]. Detailed 5W1H:
+[[activities/2026-06-30-193059-ingest-building-effective-agents]].

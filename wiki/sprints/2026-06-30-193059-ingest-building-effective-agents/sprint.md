@@ -54,7 +54,7 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 - [x] T2 — source-summary page under `sources/`.
 - [x] T3 — new concept page(s) under `concepts/` (the new knowledge).
 - [x] T4 — cross-source enrichment of existing concept pages.
-- [ ] T5 — register in spine (index, log) + 5W1H activity.
+- [x] T5 — register in spine (index, log) + 5W1H activity.
 - [ ] T6 — lint + record result.
 - [ ] Retro + **evolve**: mint `ingest-source` skill (verification section) + expose.
 
@@ -69,7 +69,17 @@ Recall scanned the spine + loop #1 (the prior sprint, its activity, its retro):
 
 ## Log
 
-_(appended as tasks complete)_
+- T1 done — WebFetch'd the canonical URL; archived `raw/building-effective-agents.md`
+  as a labeled NON-VERBATIM summary + URL (verbatim copy not securable, MANUAL §1).
+- T2 done — `sources/building-effective-agents.md` written (mirrors loop-#1 source
+  page; includes a "how this repo relates" cross-source reading).
+- T3 done — new concept `concepts/agentic-systems.md` (one rich page, not split to
+  pad the count).
+- T4 done — cross-source enrichment of all three loop-#1 concepts (2 strong, 1
+  moderate-and-labeled-as-such); no link forced.
+- T5 done — spine updated (index Activities/Skills/Concepts/Sources/Sprints; log
+  sprint+ingest entries); 5W1H activity written. Lint + skill entries deferred to
+  T6 / evolve so the log never claims an unrun check.
 
 ## Result
 
