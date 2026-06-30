@@ -7,21 +7,32 @@
 // correct as the wiki grows. Prints an honest `smoke PASS N/N` and exits non-zero
 // on any failure.
 //
-// Coverage: the three tools (loop #8/#9), the `--http` view over real curl (loop #9),
-// AND the ext-apps App surface (loop #10) — the two App tools' `_meta.ui.resourceUri`,
-// `resources/list`/`resources/read` of both UI resources (mcp-app MIME, self-contained,
-// live counts, deterministic), the dashboard resource byte-identical to `GET /`, and the
-// unknown-resource -> -32602 negative. NOTE (honest boundary): this proves the
-// SERVER-SIDE ext-apps contract; it does NOT prove a host actually renders the resource.
+// Coverage: the three tools (loop #8/#9), the `--http` view over real curl (loop #9), the
+// ext-apps App-tool metadata + `resources/list` (loop #10), AND the loop-#11 bundled
+// CLIENT App surface — each `ui://` resource is the bundled client App (one inline module
+// script, ext-apps traces, inline CSS, ZERO external resource references, referencing the
+// tools it calls, NO baked-in wiki data, deterministic) PLUS the shared renderer run in
+// node over the live model. The smoke BUILDS the bundles first (node build.mjs) so the
+// verify_command stays a single `node test/smoke.mjs`. NOTE (honest boundary): this proves
+// the SERVER-SIDE bundled-client-App contract + the node renderer; it does NOT prove a host
+// actually opens the App session and paints the DOM (no host/browser in the loop).
 
 import { spawn, execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildModel } from '../src/wiki-stats.js';
+import { dashboardBodyHTML, listBodyHTML, renderDashboardHTML } from '../src/render-html.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serviceDir = path.resolve(here, '..');         // services/m1-mcp-app-dashboard
 const repoRoot = path.resolve(serviceDir, '../..');  // repo root
 const wikiRoot = path.join(repoRoot, 'wiki');
+
+// Build the bundled client Apps FIRST (loop #11): the server serves dist/<app>.html, so the
+// bundles must exist before it is spawned. Building here keeps the verify_command a single
+// self-contained command and proves the build is reproducible from source each run.
+console.log('building the client App bundles (node build.mjs) ...');
+execSync('node build.mjs', { cwd: serviceDir, stdio: 'inherit' });
 
 // ---- tiny assert harness ----
 let passed = 0;
@@ -240,17 +251,35 @@ try {
   check('resources/list includes the list UI resource (mcp-app MIME)',
     !!(listResEntry && listResEntry.mimeType === MCP_APP_MIME));
 
-  // resources/read each UI resource: mcp-app MIME, self-contained, live counts, deterministic.
+  // ---- loop #11: resources/read each UI resource is the BUNDLED CLIENT App ----
+  // It is NOT server-rendered HTML: it is a single self-contained file that imports the
+  // ext-apps App runtime, connect()s, and fetches the data via the tools at runtime. So we
+  // assert the bundle's CLIENT-App properties, and the INVERSION of loop #10 — it carries
+  // NO baked-in wiki data (the data is fetched live through the App session).
+  //
+  // Self-containment here is judged by RESOURCE REFERENCE (no <script src>/<link href>/
+  // url(http)), NOT by "no http(s)://": a bundle that inlines its libraries legitimately
+  // contains library URL strings (spec URLs, schema $ids), so a bare-URL test is wrong.
+  function assertBundle(name, html, tools) {
+    const moduleScripts = (html.match(/<script\s+type="module"/gi) || []).length;
+    check(`${name} resource is a bundle: exactly one inline <script type="module">`, moduleScripts === 1);
+    check(`${name} resource is self-contained by resource reference (no <script src> / <link href> / url(http))`,
+      !/<script\b[^>]*\bsrc=/i.test(html) && !/<link\b[^>]*\bhref=/i.test(html) && !/url\(\s*['"]?https?:/i.test(html));
+    check(`${name} resource carries ext-apps client traces (mcp-app / ui/initialize / callServerTool)`,
+      html.includes('mcp-app') && html.includes('ui/initialize') && html.includes('callServerTool'));
+    check(`${name} resource has inline CSS (a STYLE_CSS token is present in-file)`,
+      html.includes('grid-template-columns') && html.includes('#0f1115'));
+    check(`${name} resource references the server tools it calls (${tools.join(', ')})`,
+      tools.every((t) => html.includes(t)));
+    check(`${name} resource carries NO baked-in activity id (data is fetched live — the inversion of loop #10)`,
+      !html.includes(firstId) && !html.includes(lastId));
+  }
+
   const readDash = await srv.request('resources/read', { uri: UI_DASH });
   const dashContent = (readDash.result && readDash.result.contents && readDash.result.contents[0]) || {};
   const dashHtml = dashContent.text || '';
   check('dashboard resource mimeType is the mcp-app MIME', dashContent.mimeType === MCP_APP_MIME);
-  check('dashboard resource HTML is self-contained (no http(s)://, no <script src>, no <link>)',
-    !/https?:\/\//.test(dashHtml) && !/<script\s+src/i.test(dashHtml) && !/<link\s/i.test(dashHtml));
-  check(`dashboard resource carries the live timeline count (${listSc.count})`,
-    dashHtml.includes(`Activity timeline (${listSc.count}`));
-  check('dashboard resource includes a real activity id',
-    dashHtml.includes(firstId) && dashHtml.includes(lastId));
+  assertBundle('dashboard', dashHtml, ['status_dashboard', 'status_list']);
   const readDash2 = await srv.request('resources/read', { uri: UI_DASH });
   check('dashboard resource is deterministic (two reads byte-identical)',
     ((readDash2.result && readDash2.result.contents && readDash2.result.contents[0]) || {}).text === dashHtml);
@@ -259,10 +288,27 @@ try {
   const listContent = (readList.result && readList.result.contents && readList.result.contents[0]) || {};
   const listHtml = listContent.text || '';
   check('list resource mimeType is the mcp-app MIME', listContent.mimeType === MCP_APP_MIME);
-  check('list resource HTML is self-contained (no http(s)://, no <script src>, no <link>)',
-    !/https?:\/\//.test(listHtml) && !/<script\s+src/i.test(listHtml) && !/<link\s/i.test(listHtml));
-  check(`list resource carries the live timeline count (${listSc.count})`,
-    listHtml.includes(`Activity timeline (${listSc.count}`));
+  assertBundle('list', listHtml, ['status_list']);
+
+  // ---- loop #11: the SHARED renderer run in NODE over the live model ----
+  // This is the exact function the client App runs in the browser, asserted deterministically
+  // here against the live wiki (the bundle itself carries no data; the renderer is what turns
+  // the fetched model into markup).
+  const model = buildModel(wikiRoot);
+  const dashBody = dashboardBodyHTML(model);
+  const listBody = listBodyHTML(model);
+  check(`node renderer: dashboardBodyHTML carries the live timeline count (${listSc.count})`,
+    dashBody.includes(`Activity timeline (${listSc.count}`));
+  check('node renderer: dashboardBodyHTML includes the first and last real activity ids',
+    dashBody.includes(firstId) && dashBody.includes(lastId));
+  check(`node renderer: listBodyHTML carries the live timeline count + a real id`,
+    listBody.includes(`Activity timeline (${listSc.count}`) && listBody.includes(lastId));
+  // Deterministic escaping check on a crafted title with <, &, " (a hole would show raw markup).
+  const escBody = listBodyHTML({ activities: [{ id: 'x', date: 'd', time: 't', slug: 's', title: 'a<b>&"c' }] });
+  check('node renderer: HTML-escapes injected wiki text (<, &, ")',
+    escBody.includes('a&lt;b&gt;&amp;&quot;c') && !escBody.includes('a<b>&"c'));
+  check('node renderer: deterministic (two renders identical)',
+    dashboardBodyHTML(model) === dashBody);
 
   // Negative: an unknown resource uri -> JSON-RPC error -32602 (per the SDK).
   const badRes = await srv.request('resources/read', { uri: 'ui://m1-dashboard/nope.html' });
@@ -283,11 +329,15 @@ try {
     !/https?:\/\//.test(root.body) && !/<script\s+src/i.test(root.body) && !/<link\s/i.test(root.body));
   const root2 = curl(`${base}/`);
   check('GET / is deterministic (two requests byte-identical)', root2.body === root.body);
-  // Cross-surface equivalence (loop #10): the dashboard App resource (served over MCP
-  // resources/read) is byte-identical to the --http GET / body — the same pure renderer
-  // over the same wiki, proven across two transports.
-  check('dashboard App resource == --http GET / body (byte-identical, same renderer)',
-    dashHtml === root.body);
+  // Cross-surface equivalence (loop #11): the --http GET / body is the SERVER-RENDERED
+  // document of the same shared renderer over the same wiki — `renderDashboardHTML(model)`.
+  // (Loop #10's "App resource == GET / body" check is GONE: the App resource is now the
+  // bundled client App, which carries no rendered data — a different surface by design.)
+  check('--http GET / body == renderDashboardHTML(model) (server-rendered, same renderer)',
+    root.body === renderDashboardHTML(model));
+  // And the server-rendered document embeds the very body markup the client App renders.
+  check('--http GET / body embeds the client App body markup (dashboardBodyHTML)',
+    root.body.includes(dashBody));
   const api = curl(`${base}/api/status`);
   check(`GET /api/status -> 200 (got ${api.status})`, api.status === 200);
   let apiJson = null;

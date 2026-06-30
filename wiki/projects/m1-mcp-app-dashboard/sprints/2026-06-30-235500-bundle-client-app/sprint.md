@@ -180,7 +180,7 @@ the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing product
 - [x] T2 — `render.js` → `render-html.js` (pure, browser-bundlable; `STYLE_CSS` + body/document builders); `--http` unchanged. [build: render-html]
 - [x] T3 — `ui/` client Apps + `build.mjs` + devDeps/`build` script/`0.4.0`; bundles produced + verified self-contained. [build: client App + bundler]
 - [x] T4 — `server.js` App resources serve `readFileSync(dist/<app>.html)`; `--http` server-rendered; README updated. [build: server]
-- [ ] T5 — `smoke.mjs` builds the bundles + asserts the new contract + regression; **smoke PASS N/N, exit 0**. [smoke]
+- [x] T5 — `smoke.mjs` builds the bundles + asserts the new contract + regression; **smoke PASS 65/65, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #11 registered in [[index]] Activities.
 - [ ] Retro — loop #11 closed; **[[skills/build-mcp-tool]] dogfooded → v3** (no new skill); honest host-render boundary recorded.
 
@@ -263,6 +263,25 @@ _(filled as tasks complete; newest at the bottom)_
   resource → `-32602`. Code `README.md` refreshed (the App UI is now a **bundled client
   App**; the Layout/Run/honest-boundary sections updated; the "why a client App, not static
   HTML" note added).
+- T5 done [smoke] — extended `test/smoke.mjs` (every loop-#8/#9 tool assertion + the
+  loop-#9 `--http` curl checks + the loop-#10 App-tool `_meta.ui` / `resources/list`
+  mcp-app MIME kept as regression) and ran the `verify_command`: **`smoke PASS 65/65`,
+  exit 0** (literal program output). The smoke now **builds the bundles first**
+  (`node build.mjs`). New, **all by equivalence** (never a hard-coded number): each `ui://`
+  resource is a **bundled client App** — exactly one inline `<script type="module">`,
+  **self-contained by resource reference** (no `<script src>` / `<link href>` / `url(http…)`
+  — *not* "no `http(s)://`", the load-bearing correction), ext-apps traces
+  (`mcp-app`/`ui/initialize`/`callServerTool`), inline CSS, references the tools it calls,
+  and — the **inversion of loop #10** — carries **no** baked-in activity id (data fetched
+  live), deterministic between reads; and the **shared renderer in node**
+  (`dashboardBodyHTML`/`listBodyHTML` over `buildModel`) carries the live count + real ids,
+  HTML-escapes a crafted `<&"` title, and is deterministic. **Removed** the loop-#10
+  "resource carries the live count" / "resource == `--http` `GET /` body" checks (the bundle
+  is a client App now), **replacing** the cross-surface check with "`--http` `GET /` ==
+  `renderDashboardHTML(model)`" + "the document embeds the client App's body markup".
+  **Negative gate proven by a throwaway probe:** injecting an external `<script src>` /
+  `<link href>` / CSS `url(http…)` each flips self-containment to FAIL, and the baked-id
+  inversion discriminates — the gate bites, it is not a rubber stamp.
 
 ## Result
 
