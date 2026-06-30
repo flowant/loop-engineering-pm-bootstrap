@@ -116,3 +116,19 @@ Fetched via WebFetch and archived non-verbatim at
 clause, exercised for the first time). Registered all in [[index]]. Run entirely
 **by dogfooding [[skills/ingest-source]]** step by step. Detailed 5W1H:
 [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]].
+
+## [2026-06-30] lint | Post-ingest health-check (loop #3) — wiki clean, but dogfood found a checker bug
+
+Ran the skill's **actual** verification commands. **Orphans:** 0 (the two new
+pages have 7–8 inbound links each). **Stale placeholders:** only Projects
+`(none yet)` remains (correct). **English-only:** clean (Hangul check empty).
+**Broken links — the dogfood payoff:** of the distinct `[[...]]` targets, 3 are
+the known false-positive class (illustrative `` `[[...]]` `` / `` `[[page]]` `` /
+the documented regex `[[^]]`, all inside docs) — but **1, `[[skills/ingest-source]]`
+(23 real references), is a FALSE MISS caused by a genuine bug in the skill's own
+checker**: skill pages live at `wiki/skills/<name>/SKILL.md` (schema §6), yet the
+command only tests `wiki/<t>.md`, so it can never resolve a link *to a skill*. The
+wiki has **0 genuine broken links** (the link is valid, the target file exists);
+the defect is in the verification command. Loop #2's retro had *asserted* this link
+"now resolves" without re-running the checker — dogfooding caught that. Fix
+deferred to the **evolve** step → skill v2.

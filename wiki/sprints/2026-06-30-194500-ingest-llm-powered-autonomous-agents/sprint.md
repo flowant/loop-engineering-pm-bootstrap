@@ -73,7 +73,7 @@ new this loop — the skill itself:
 - [x] T3 — new concept page under `concepts/` (the new knowledge). [skill step 3]
 - [x] T4 — cross-source enrichment of existing concept pages (3 enriched, 1 skipped honestly). [skill step 4]
 - [x] T5 — register in spine (index, log) + 5W1H activity. [skill steps 5–6]
-- [ ] T6 — lint + record result, run **against the skill's verification section**. [skill step 7]
+- [x] T6 — lint + record result, run **against the skill's verification section**. [skill step 7] — wiki clean; **dogfood found a checker bug** (→ evolve/v2).
 - [ ] Retro + **evolve**: honest dogfood verdict — skill v2 if a flaw surfaced, else "no change".
 
 ## Task index
@@ -126,6 +126,13 @@ _(filled as tasks complete; newest at the bottom)_
   [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]] written
   (human prompt verbatim, actions summarized). Lint + evolve entries deferred so
   the log never claims an unrun check.
+- T6 done [skill step 7] — ran the skill's **actual** verification commands.
+  Orphans 0 (new pages 7–8 inbound), 0 stale placeholders, English-only clean.
+  Broken links: 3 known false-positives + **1 genuine bug in the skill's own
+  checker** — `[[skills/ingest-source]]` (23 refs) is a FALSE MISS because skill
+  pages live at `skills/<name>/SKILL.md` but the command only tests `<t>.md`. Wiki
+  itself has 0 genuine broken links. **Dogfood verdict: the skill needs a v2**
+  (the checker can't resolve a link to a skill). Fix in the evolve step.
 
 ## Result
 
