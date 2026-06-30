@@ -101,3 +101,18 @@ created; goal = ingest a third source (Lilian Weng's "LLM Powered Autonomous
 Agents") **by following the skill's procedure step by step and running its
 PASS/FAIL verification** — then, in the retro, fix the skill to v2 if dogfooding
 exposed a real flaw, or honestly record "no change" if it held up.
+
+## [2026-06-30] ingest | "LLM Powered Autonomous Agents" (Weng) → source + concept + 3 enriched, 1 skipped
+
+Fetched via WebFetch and archived non-verbatim at
+`raw/llm-powered-autonomous-agents.md`. Ingested into
+[[sources/llm-powered-autonomous-agents]] + the new concept
+[[concepts/agent-components]] (Agent = LLM + Planning + Memory + Tool use), then
+**cross-source enriched** the three concepts it genuinely extends
+([[concepts/agentic-systems]] — the two agent sources meeting;
+[[concepts/llm-wiki]] — the wiki as long-term memory; [[concepts/wiki-operations]]
+— plan/retro as planning/self-reflection) and **honestly skipped**
+[[concepts/three-layer-architecture]] as a forced link (the skill's step-4 skip
+clause, exercised for the first time). Registered all in [[index]]. Run entirely
+**by dogfooding [[skills/ingest-source]]** step by step. Detailed 5W1H:
+[[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]].

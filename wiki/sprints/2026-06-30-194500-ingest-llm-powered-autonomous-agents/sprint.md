@@ -72,7 +72,7 @@ new this loop — the skill itself:
 - [x] T2 — source-summary page under `sources/`. [skill step 2]
 - [x] T3 — new concept page under `concepts/` (the new knowledge). [skill step 3]
 - [x] T4 — cross-source enrichment of existing concept pages (3 enriched, 1 skipped honestly). [skill step 4]
-- [ ] T5 — register in spine (index, log) + 5W1H activity. [skill steps 5–6]
+- [x] T5 — register in spine (index, log) + 5W1H activity. [skill steps 5–6]
 - [ ] T6 — lint + record result, run **against the skill's verification section**. [skill step 7]
 - [ ] Retro + **evolve**: honest dogfood verdict — skill v2 if a flaw surfaced, else "no change".
 
@@ -120,6 +120,12 @@ _(filled as tasks complete; newest at the bottom)_
       external-store→raw+wiki mapping is already covered by loop #2's
       augmented-LLM-substrate section there, and the sharper version now lives in
       the llm-wiki enrichment; a 4th section would be redundant. No link forced.
+- T5 done [skill steps 5–6] — spine updated (index: Activities/Skills/Concepts/
+  Sources/Sprints, with loop-#3 annotations on the 3 enriched concepts; log: the
+  ingest entry). 5W1H activity
+  [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]] written
+  (human prompt verbatim, actions summarized). Lint + evolve entries deferred so
+  the log never claims an unrun check.
 
 ## Result
 
