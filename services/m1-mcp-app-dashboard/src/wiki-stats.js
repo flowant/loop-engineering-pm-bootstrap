@@ -160,11 +160,14 @@ export function readActivity(wikiRoot, id) {
   };
 }
 
-// The model the --http view and /api/status render from (spec.md §9): counts +
-// timeline. A pure function of the wiki files — no clock, no random.
+// The model the --http view and /api/status render from (spec.md §9/§19.3): the dashboard
+// counts+charts + the timeline. A pure function of the wiki files — no clock, no random.
+// Loop #14: `stats` is rewired from computeStats to computeDashboard, so both the App-tool
+// path (status_dashboard) and the --http path carry the three chart aggregates. (The five
+// counts stay at the top level of `stats`, so every prior assertion holds unchanged.)
 export function buildModel(wikiRoot) {
   return {
-    stats: computeStats(wikiRoot),
+    stats: computeDashboard(wikiRoot),
     activities: listActivities(wikiRoot),
   };
 }
@@ -304,4 +307,78 @@ export function listCategory(wikiRoot, category) {
     });
   }
   return items.sort(byLabel);
+}
+
+// --- loop #14: read-only AGGREGATES for the three dashboard charts (spec.md §19.1) ---
+// sprintStatusCounts / activitiesByDay / opCounts + computeDashboard are NEW; the data-access
+// functions above (computeStats / listActivities / readActivity / getDoc / resolveDoc /
+// listCategory) are UNCHANGED (buildModel's `stats` was rewired to computeDashboard, above).
+// Each aggregate is a PARTITION of a count computeStats already derives, by an INDEPENDENT
+// code path, so its Σ equals that count — the §19.1 drift gate "in three shapes" (Σ sprintStatus
+// == sprints; Σ activitiesByDay == activities; Σ opCounts == activities), asserted in the smoke.
+// computeDashboard layers on the existing functions and is the SINGLE SOURCE for the chart data.
+// All pure read-only: node:fs/node:path only, no Date/Math.random/network/write; each output is
+// in a canonical (sorted/fixed) order, so two calls on an unchanged wiki are byte-identical.
+
+// op = the first '-'-segment of an activity slug. The PRESENTATION twin lives in render-html.js
+// (the per-row chip); both are `slug.split('-')[0]`. The data `slug` itself has a single source
+// (listActivities), so the chart's op tallies and the timeline's chips cannot diverge.
+function opOf(slug) {
+  return String(slug || '').split('-')[0] || '';
+}
+
+// A sprint is IN-PROGRESS iff its sprint.md has >=1 UNCHECKED checkbox ("- [ ]"), matched at a
+// line start (leading whitespace allowed) so an inline "- [ ]" inside prose is NOT counted; else
+// DONE (including the degenerate no-checkbox case). Reproducible by hand:
+//   grep -lE '^[[:space:]]*- \[ \]' $(find wiki -name sprint.md)   -> the in-progress files.
+const UNCHECKED_RE = /^[ \t]*- \[ \]/m;
+export function sprintStatusCounts(wikiRoot) {
+  let done = 0;
+  let inProgress = 0;
+  // Same domain countSprints counts: every sprint.md under wiki/ (real dirs only).
+  for (const file of collectFiles(wikiRoot, 'sprint.md', [])) {
+    let text = '';
+    try { text = fs.readFileSync(file, 'utf8'); } catch { text = ''; }
+    if (UNCHECKED_RE.test(text)) inProgress += 1;
+    else done += 1;
+  }
+  // Fixed order, always BOTH statuses (a 0-count status is still listed) -> a stable shape, so
+  // the donut degrades gracefully to one non-zero segment when all sprints are done.
+  return [{ status: 'done', count: done }, { status: 'in-progress', count: inProgress }];
+}
+
+// Activities grouped by `date` (the leading YYYY-MM-DD), sorted by date ASCENDING (chronological).
+// Derived from listActivities — the single source the timeline shows — so it cannot disagree.
+export function activitiesByDay(wikiRoot) {
+  const byDay = new Map();
+  for (const a of listActivities(wikiRoot)) byDay.set(a.date, (byDay.get(a.date) || 0) + 1);
+  return [...byDay.entries()]
+    .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))
+    .map(([date, count]) => ({ date, count }));
+}
+
+// Activities grouped by op (opOf(slug)), sorted by count DESCENDING then op ASCENDING (biggest
+// bar first; the op-asc tiebreak keeps it deterministic). Derived from listActivities.
+export function opCounts(wikiRoot) {
+  const byOp = new Map();
+  for (const a of listActivities(wikiRoot)) {
+    const op = opOf(a.slug);
+    byOp.set(op, (byOp.get(op) || 0) + 1);
+  }
+  return [...byOp.entries()]
+    .sort((x, y) => (y[1] - x[1]) || (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))
+    .map(([op, count]) => ({ op, count }));
+}
+
+// The dashboard model: the §3.1 counts (TOP LEVEL, unchanged) + the three chart aggregates under
+// `charts`. status_dashboard returns this (spec §19.3); buildModel uses it for the --http view.
+export function computeDashboard(wikiRoot) {
+  return {
+    ...computeStats(wikiRoot),
+    charts: {
+      sprintStatus: sprintStatusCounts(wikiRoot),
+      activitiesByDay: activitiesByDay(wikiRoot),
+      opCounts: opCounts(wikiRoot),
+    },
+  };
 }
