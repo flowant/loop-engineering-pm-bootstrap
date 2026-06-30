@@ -75,9 +75,33 @@ The payoff of naming them: a *workflow* (predefined, repeated) is precisely what
 the "twice → skill" rule is built to capture; an *agent loop* (open-ended) is not.
 That distinction is why `ingest` becomes the workspace's first skill.
 
+## Cross-source: plan & retro as planning & self-reflection (added loop #3)
+
+_Enriched by the third source, [[sources/llm-powered-autonomous-agents]] — mapping
+these operations onto Weng's agent components ([[concepts/agent-components]])._
+
+Loop #2 read these operations as agentic *workflows*. Weng's **planning** and
+**self-reflection** components name two of the sprint's own steps from the inside:
+
+- The sprint's **plan** step — decompose the goal into tasks each ≤1 context
+  window — is Weng's **task decomposition** (the Chain-of-Thought / subgoal split,
+  applied to a whole loop rather than a single prompt).
+- The **retro / lint** step is **self-reflection** in Reflexion's sense: read the
+  trajectory's **ground truth** (lint output, what worked / what didn't), store the
+  lesson, and correct the next loop. The "twice → skill" **evolve** rule is
+  reflection that *changes the policy* — close to Algorithm Distillation's idea of
+  distilling the learning itself, not just the answer.
+
+So these operations are not only workflows (loop #2) but also exercise the
+**planning + memory + reflection** an autonomous agent needs: the wiki supplies the
+long-term **memory** half ([[concepts/llm-wiki]]), and plan/retro supply the
+planning and reflection.
+
 ## Related
 
 - Sources: [[sources/llm-wiki-karpathy]] (origin) ·
-  [[sources/building-effective-agents]] (cross-source, loop #2). Pattern:
+  [[sources/building-effective-agents]] (cross-source, loop #2) ·
+  [[sources/llm-powered-autonomous-agents]] (cross-source, loop #3). Pattern:
   [[concepts/llm-wiki]]. Structure: [[concepts/three-layer-architecture]].
-  Agentic framing: [[concepts/agentic-systems]]. Spine: [[index]] · [[log]].
+  Agentic framing: [[concepts/agentic-systems]] · [[concepts/agent-components]].
+  Spine: [[index]] · [[log]].

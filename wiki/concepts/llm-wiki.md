@@ -69,10 +69,33 @@ So the two sources are complementary, not redundant: the first says *what the
 memory should be* (a compounding markdown wiki); the second says *what role that
 memory plays* (one leg of the augmented LLM that all agentic systems stand on).
 
+## Cross-source: the wiki as the agent's _long-term_ memory (added loop #3)
+
+_Enriched by the third source, [[sources/llm-powered-autonomous-agents]] — it
+sharpens loop #2's "wiki as memory" reading by saying *which kind* of memory._
+
+Loop #2 called the wiki the **memory** of an augmented LLM. Lilian Weng splits
+memory in two and tells us which half the wiki is ([[concepts/agent-components]]):
+
+- **Short-term memory ≈ in-context learning**, bounded by the finite context
+  window — a single sprint's working context.
+- **Long-term memory ≈ an external store** the agent retrieves from. **The
+  LLM-wiki is exactly this long-term store** — durable, outside the context window,
+  consulted each loop at recall time.
+
+It also sharpens the **classic-RAG contrast** above. Weng's *default* long-term
+memory is a **vector store** retrieved by Maximum Inner Product Search over **raw
+chunks** — which is precisely the re-retrieval RAG this page contrasts itself
+against. The LLM-wiki keeps the "external long-term store" slot but changes the
+fill: **synthesized, interlinked, curated pages** instead of raw chunks. Same
+architectural role (long-term memory); a *compounding* fill rather than a
+re-retrieved one.
+
 ## Related
 
 - Sources: [[sources/llm-wiki-karpathy]] (origin) ·
-  [[sources/building-effective-agents]] (cross-source, loop #2). Structure:
+  [[sources/building-effective-agents]] (cross-source, loop #2) ·
+  [[sources/llm-powered-autonomous-agents]] (cross-source, loop #3). Structure:
   [[concepts/three-layer-architecture]]. Maintenance:
-  [[concepts/wiki-operations]]. Agentic framing: [[concepts/agentic-systems]].
-  Spine: [[index]] · [[log]].
+  [[concepts/wiki-operations]]. Agentic framing: [[concepts/agentic-systems]] ·
+  [[concepts/agent-components]]. Spine: [[index]] · [[log]].

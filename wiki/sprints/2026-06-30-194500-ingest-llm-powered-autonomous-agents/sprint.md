@@ -71,7 +71,7 @@ new this loop — the skill itself:
 - [x] T1 — fetch + archive the source under `raw/` (non-verbatim, labeled). [skill step 1]
 - [x] T2 — source-summary page under `sources/`. [skill step 2]
 - [x] T3 — new concept page under `concepts/` (the new knowledge). [skill step 3]
-- [ ] T4 — cross-source enrichment of existing concept pages. [skill step 4]
+- [x] T4 — cross-source enrichment of existing concept pages (3 enriched, 1 skipped honestly). [skill step 4]
 - [ ] T5 — register in spine (index, log) + 5W1H activity. [skill steps 5–6]
 - [ ] T6 — lint + record result, run **against the skill's verification section**. [skill step 7]
 - [ ] Retro + **evolve**: honest dogfood verdict — skill v2 if a flaw surfaced, else "no change".
@@ -105,6 +105,21 @@ _(filled as tasks complete; newest at the bottom)_
   systems), case studies, the 3 challenges, and a "why this matters here" tying
   it to the workspace + [[concepts/agentic-systems]]. One rich page, not split to
   pad the count (skill step 3).
+- T4 done [skill step 4] — cross-source enrichment, **3 of 4 candidates enriched,
+  1 skipped honestly** (the skill's "only real connections — if forced, skip and
+  say so" clause, exercised for the first time):
+    * [[concepts/agentic-systems]] — **strong (centerpiece):** the two agent
+      sources at two zoom levels; planning promoted to first-class; memory split
+      short/long-term; agent-loop = ReAct/Reflexion; cautions complementary.
+    * [[concepts/llm-wiki]] — **strong:** the wiki = Weng's *long-term* memory;
+      sharpens the RAG contrast (curated pages vs. MIPS-retrieved raw chunks).
+    * [[concepts/wiki-operations]] — **moderate, genuine:** plan = task
+      decomposition; retro/lint = self-reflection (Reflexion); evolve ≈ Algorithm
+      Distillation.
+    * [[concepts/three-layer-architecture]] — **SKIPPED (forced):** Weng's
+      external-store→raw+wiki mapping is already covered by loop #2's
+      augmented-LLM-substrate section there, and the sharper version now lives in
+      the llm-wiki enrichment; a 4th section would be redundant. No link forced.
 
 ## Result
 

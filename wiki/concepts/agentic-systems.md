@@ -94,8 +94,39 @@ workspace a vocabulary to describe — and critique — its own operating loop:
 - The raw/wiki/schema split is the **augmented-LLM substrate**, and the schema
   embodies **simplicity-first**. → [[concepts/three-layer-architecture]]
 
+## Cross-source: a finer decomposition — Weng's agent components (added loop #3)
+
+_Enriched by the third source, [[sources/llm-powered-autonomous-agents]] (Lilian
+Weng, 2023-06) — the **second** source on agents, predating this page's "Building
+Effective Agents" (2024-12). The gist's "one source touches several pages" pattern._
+
+The two agent sources zoom to different levels on the same territory, and line up
+cleanly:
+
+- BEA's **augmented LLM** = retrieval + tools + memory. Weng's
+  **Agent = LLM + Planning + Memory + Tool use** keeps tools and memory, folds
+  retrieval into memory, and **promotes planning to a first-class component** —
+  the thing BEA leaves implicit inside its agent loop. → [[concepts/agent-components]]
+- BEA's single "**memory**" splits, in Weng, into **short-term** (in-context,
+  context-window-bounded) vs. **long-term** (external vector store, retrieved by
+  MIPS/ANN). That split is what makes the [[concepts/llm-wiki]] "wiki as memory"
+  reading precise: the wiki is the *long-term* half.
+- BEA's **autonomous-agent loop** (act → observe ground truth → iterate) is, in
+  Weng's vocabulary, the **self-reflection** machinery — **ReAct** interleaves
+  reason+act; **Reflexion** adds correct-on-failure memory. Same loop, named at the
+  technique level.
+- The two sources' *cautions* are complementary: BEA prescribes **stopping
+  conditions + sandboxing + guardrails**; Weng diagnoses *why they are needed* —
+  **finite context, brittle long-horizon planning, an unreliable NL interface**.
+
+Net: Weng (earlier, technique-level) and BEA (later, architecture-level) are two
+lenses on one thing. [[concepts/agent-components]] is the **inside view** of the
+augmented LLM this page introduces.
+
 ## Related
 
-- Source: [[sources/building-effective-agents]]. Bridged concepts:
+- Sources: [[sources/building-effective-agents]] (origin) ·
+  [[sources/llm-powered-autonomous-agents]] (cross-source, loop #3). Finer
+  decomposition: [[concepts/agent-components]]. Bridged concepts:
   [[concepts/llm-wiki]] · [[concepts/wiki-operations]] ·
   [[concepts/three-layer-architecture]]. Spine: [[index]] · [[log]].
