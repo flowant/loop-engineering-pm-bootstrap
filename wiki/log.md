@@ -247,3 +247,23 @@ inbound links. **Stale placeholders:** 0 (only legit Projects `(none yet)`).
 `command grep` (BSD grep) **errored on `-P`** for the Hangul scan and only the harness's
 **ugrep** wrapper supplied it; the watch-item is confirmed real, and the query skill
 must not hard-code `grep -P`.
+
+## [2026-06-30] skill | Second skill minted — [[skills/query-synthesize]] (twice-rule fires for query)
+
+The **evolve** step, in its *create* form. The schema §7 "same kind of work twice →
+make a skill" rule fired on the **second** query (loop #4, the first query, deferred
+it — the exact symmetry of [[skills/ingest-source]], minted on the second *ingest*).
+Minted [[skills/query-synthesize]] (v1): when to use · inputs/outputs · a 7-step
+procedure (frame → recall → synthesize-with-citations → file-back/output-shape →
+spine → record → lint) · a required **PASS/FAIL verification section** generalized from
+the **two** query runs (loops #4–#5). That section deliberately closes the
+query-operation gaps loop #4 recorded: **G5** done-criteria (one question + a verdict),
+**G6** citation-faithfulness (every fact cited · synthesis labeled · spot-check each
+cited line · no external fetch), **G7** value/non-redundancy + a deliberate output
+shape (new page / extend / answer-and-drop) — and **E.3 forbids hard-coding `grep -P`**
+(the watch-item that bit this loop). Common skill, so its real file
+`wiki/skills/query-synthesize/SKILL.md` is exposed straight through the existing
+`.claude/skills → ../wiki/skills` symlink (no reverse link; the harness discovered it).
+The within-loop forward link [[skills/query-synthesize]] now resolves → **0 genuine
+broken links** (re-run, not asserted). The wiki now has **two** skills, one per
+demonstrated operation — the compounding the loop was built to show.

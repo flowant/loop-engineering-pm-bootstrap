@@ -25,6 +25,7 @@ _Single timeline of all activity records — common + project — under
 _Common, project-agnostic skills under `skills/` (each `<name>/SKILL.md`). This
 folder is the symlink target the CLI tool discovers skills through._
 - [[skills/ingest-source]] — **v2** · ingest one external source into the wiki (source page → concept page(s) → cross-source enrichment → spine → lint), with a PASS/FAIL verification section. Minted in loop #2 (first skill — the "twice → skill" trigger); **dogfooded in loop #3, which exposed a checker bug and fixed it to v2** (the link-checker now resolves skill/namespace pages, not just `<name>.md`).
+- [[skills/query-synthesize]] — **v1** · answer one cross-cutting question from the wiki **alone** (no new source), with citations → file the valuable finding back as a page wired bidirectionally → spine → lint. With a PASS/FAIL verification section. **The second skill — minted in loop #5 by the same "twice → skill" rule, on the second `query`** (loop #4 deferred it); its verification section closes the query-operation gaps G5–G7 (done-criteria · citation-faithfulness · value/non-redundancy) and refuses to hard-code `grep -P`.
 
 ## Concepts
 _Common concept pages under `concepts/`. (Folder created in loop #1.)_

@@ -96,7 +96,7 @@ activities, retros) + the existing concept pages this query synthesizes over:
 - [x] T2 — wire the cited source pages **back** to the new page (bidirectional). [query: file-back]
 - [x] T3 — register in spine (index, log) + 5W1H activity. [query: spine + record]
 - [x] T4 — lint the query output (reuse the v2 link-checker) + record result. **PASS — wiki clean** (one legit forward link to the not-yet-minted skill).
-- [ ] Evolve — **mint [[skills/query-synthesize]]** (twice-rule fires) with a PASS/FAIL section; expose it. [the climax]
+- [x] Evolve — **minted [[skills/query-synthesize]]** (twice-rule fired); PASS/FAIL section closes G5–G7; exposed via the existing symlink (harness discovered it). [the climax]
 - [ ] Capstone retro — close loop #5 + the five-sprint arc; honest gap accounting; sprint closed.
 
 ## Task index
@@ -145,6 +145,17 @@ _(filled as tasks complete; newest at the bottom)_
   on `-P`** for the Hangul scan; it ran only via the harness's **ugrep** wrapper. The
   watch-item carried since loop #3 is therefore **confirmed real**, not hypothetical —
   a query skill should not hard-code `grep -P`.
+- Evolve done [the climax] — the §7 twice-rule **fired** (query done in loops #4 + #5)
+  and minted the **second skill** [[skills/query-synthesize]] (v1): a 7-step procedure
+  + a PASS/FAIL verification section generalized from **two** runs, deliberately
+  closing the gaps loop #4 recorded — **G5** (done-criteria: one question + a verdict),
+  **G6** (citation-faithfulness: every fact cited, synthesis labeled, spot-check each
+  cited line, no external fetch), **G7** (value/non-redundancy + a deliberate
+  output-shape: new page / extend / answer-and-drop). E.3 bakes in the loop-#5 lesson
+  (**do not hard-code `grep -P`**). Common skill → exposed straight through
+  `.claude/skills → ../wiki/skills` (no reverse link; the harness discovered it). The
+  loop-#4→#5 forward link `[[skills/query-synthesize]]` now **resolves** (re-run: 49
+  OK / 6 MISS, all 6 the documented false-positive class ⇒ **0 genuine broken links**).
 
 ## Result
 
