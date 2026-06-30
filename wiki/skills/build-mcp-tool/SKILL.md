@@ -15,7 +15,7 @@ description: >-
 
 # Skill — build-mcp-tool
 
-_Common skill · **v4** · minted in loop #9 after the **second** build, when the schema
+_Common skill · **v5** · minted in loop #9 after the **second** build, when the schema
 §7 "same kind of work twice → make a skill" rule fired — the **autonomous twice-rule**
 (path 1), the exact symmetry of [[skills/ingest-source]] (minted on the 2nd *ingest*)
 and [[skills/query-synthesize]] (minted on the 2nd *query*). Loop #8, the **first**
@@ -62,7 +62,18 @@ extended from "renders" to **"handles interaction"**: a read-only **drill-down**
 single iframe swap → paint, via event delegation) is **user-verified**, one layer deeper than a
 static render. Step 3 + §C/§E/§F were generalized; the **data layer / spec-first /
 equivalence-smoke core is unchanged** — the **fifth** consecutive build with it intact.
-Generalized from the fifth build, [[activities/2026-06-30-235900-build-interactive-viewer]]._
+Generalized from the fifth build, [[activities/2026-06-30-235900-build-interactive-viewer]].
+**v5 (loop #13, the fourth dogfood — the sixth build):** dogfooding the **card → category
+navigation** build exposed that the skill framed the equivalence gate only as "product output
+== an **external** re-count (shell)" and named **no discipline** for when a build adds a
+**second internal view of data it already derives** — here `listCategory` enumerates exactly
+what `computeStats` counts. The honest move is a **self-consistency / drift gate**: assert the
+**two internal views agree** (`count == list length`) **in addition to** each == an
+independent shell re-count, so a drift between a derived count and its enumeration is **caught,
+not mirrored**, and stays correct as the wiki grows. §C (and step 3/5) gained this rule; the
+**data layer / spec-first / equivalence-smoke core is unchanged** — the **sixth** consecutive
+build with it intact. A dogfood-surfaced **fix**, like v2/v3/v4. Generalized from the sixth
+build, [[activities/2026-07-01-001500-build-category-nav]]._
 
 ## When to use
 
@@ -177,7 +188,13 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
    the actual server** and exercise it over the **real transport** (JSON-RPC over stdio;
    `curl` for an HTTP view) — not a unit call. Assert the product's output **==** an
    **independent re-count computed a DIFFERENT way** (shell `find`/`ls`/`wc`, `curl`), so
-   a data-layer bug is **caught, not mirrored**. **Never hard-code an expected number** —
+   a data-layer bug is **caught, not mirrored**. **When the build adds a SECOND internal view
+   of data it already derives (v5)** — e.g. an *enumeration* of exactly what another tool
+   *counts* (or a scalar + its aggregate) — also assert the **two views agree**: `list.length
+   == the count`, **and** both `== an independent shell re-count` (three ways). This
+   **self-consistency / drift gate** catches a drift between the two internal representations
+   that an each-against-shell check alone could miss, and stays correct as the wiki grows.
+   **Never hard-code an expected number** —
    equivalence survives the wiki growing (including the loop's own activity/sprint
    writes). Also assert **determinism** (two calls/requests identical), **negative
    cases** (unknown tool/method/id → the right error), and the **path-confine** (a
@@ -220,6 +237,12 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
 - [ ] Every asserted value is checked **== an independent re-count computed a DIFFERENT
       way** (shell/`curl`), and **no expected number is hard-coded**. → else FAIL (a
       hard-coded count rots the moment the wiki grows — including this loop's own writes).
+- [ ] **Second-view self-consistency / drift gate (only when a build adds a second view of
+      data it already derives, v5).** When the product exposes both a derived **count** and an
+      **enumeration** of the same domain (or a scalar + an aggregate of it), the smoke asserts
+      the two **agree** — `list.length == the count` — **and** both `== an independent shell
+      re-count` (three ways) — so a drift between the two internal views is **caught, not
+      mirrored**, and survives the wiki growing (including this loop's own writes). → else FAIL.
 - [ ] **Negative cases** fire: unknown method → `-32601`, unknown tool → `isError`,
       malformed input → the right error; and **untrusted input is confined** (a traversal
       id → `isError`/`null`). (With the SDK wrapper the exact codes are the SDK's — verify
@@ -291,6 +314,18 @@ FAIL.
 
 ## Changelog
 
+- **v5** (loop #13, the **fourth dogfood** — the sixth build) — running the **card → category
+  navigation + sort/refresh** build *through* this skill exposed that it framed the equivalence
+  gate only as "product output **== an external re-count (shell)**" and named **no discipline**
+  for when a build adds a **second internal view of data it already derives**: loop #13's
+  `listCategory` enumerates **exactly** what `computeStats` counts, so the honest gate is to
+  assert the **two internal views agree** (`list.length == the count`) **in addition to** each
+  `== an independent shell re-count` (three ways) — a **self-consistency / drift gate** that
+  catches a count↔enumeration drift an each-against-shell check alone could miss, and survives
+  the wiki growing. Generalized **step 5** (the drift-gate rule) and added a **§C** checkbox for
+  it. The **data layer / spec-first / equivalence-smoke core is unchanged** — the **sixth**
+  consecutive build with it intact; a dogfood-surfaced **fix**, like v2/v3/v4. Generalized from
+  the sixth build, [[activities/2026-07-01-001500-build-category-nav]].
 - **v4** (loop #12, the **third dogfood** — the fifth build) — running the **interactive
   multi-color viewer** build *through* this skill exposed that it named **no discipline for a
   hand-rolled renderer forced by a CSP/`eval` ban**. A host iframe that blocks `eval` cannot
@@ -364,4 +399,5 @@ FAIL.
   [[activities/2026-06-30-233000-build-dashboard-views]] · loop #10 (first dogfood → v2)
   [[activities/2026-06-30-234500-build-ext-apps-app]] · loop #11 (second dogfood → v3)
   [[activities/2026-06-30-235500-build-bundle-client-app]] · loop #12 (third dogfood → v4)
-  [[activities/2026-06-30-235900-build-interactive-viewer]]. Spine: [[index]].
+  [[activities/2026-06-30-235900-build-interactive-viewer]] · loop #13 (fourth dogfood → v5)
+  [[activities/2026-07-01-001500-build-category-nav]]. Spine: [[index]].
