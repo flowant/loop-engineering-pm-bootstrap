@@ -94,7 +94,7 @@ existing skills, whose embedded lint sub-steps this standalone lint generalizes:
 ## Checkpoint
 
 - [x] Plan — sprint scaffold (this file + `tasks/`) created and sprint-open logged.
-- [ ] T1 — run the FIRST standalone whole-wiki lint (6 dimensions) → short report. [lint: run]
+- [x] T1 — run the FIRST standalone whole-wiki lint (6 dimensions) → short report. **PASS — wiki clean** (0 genuine issues; 1 legit forward link to the not-yet-minted skill). [lint: run]
 - [ ] T2 — mint the `lint` skill (operator-instructed path) + schema §6/§7 record both paths. [evolve: skill — operator path]
 - [ ] T3 — dogfood the `lint` skill (re-run its own codified commands) + record. [lint: dogfood]
 - [ ] T4 — register in spine (index, log) + 5W1H activity. [lint: spine + record]
@@ -116,6 +116,17 @@ _(filled as tasks complete; newest at the bottom)_
   explicit deferral of the lint skill). This loop is the **first standalone lint**,
   and the skill it mints comes from the **operator-instructed path**, not the §7
   twice-rule (which has not fired for lint). Sprint-open entry appended to [[log]].
+- T1 done [lint: run] — **PASS, wiki clean.** Ran all **6 dimensions** over the whole
+  wiki, each command re-run and read (not asserted): **broken links 0 genuine** (62
+  targets, 54 OK, 8 MISS = 7 documented false-positives + 1 legit forward link
+  `skills/lint` to the skill T2 mints); **orphans 0**; **spine-registration** clean bar
+  one within-loop transient (this sprint not yet in [[index]] — T4 closes it);
+  **stale placeholders 0** (only the true Projects `(none yet)`); **format/vocabulary 0**
+  (all [[log]] headers + op-vocab + activity filenames conform); **English-only 0
+  Hangul** (via `rg`, not hard-coded `grep -P`). Two of the six dimensions
+  (spine-registration #3, format/vocabulary #5) are **new** vs the embedded sub-step.
+  No bugs found — the honest, expected result for a wiki pre-emptively linted every
+  loop. Report: [[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T1-run-standalone-lint]].
 
 ## Result
 

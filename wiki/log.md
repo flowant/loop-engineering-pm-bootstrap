@@ -301,3 +301,21 @@ standalone lint — this is the first — so the skill is honestly attributed to
 operator's direct request, not the rule), and record **both** creation paths in the
 schema; (3) **dogfood** the new skill once + a retro closing loop #6. This completes
 the three-operation triangle ingest · query · **lint**.
+
+## [2026-06-30] lint | First standalone whole-wiki health-check (loop #6) — clean
+
+The wiki's **first standalone `lint`** (the five `lint` entries above were all embedded
+sub-steps of an ingest/query). Ran **six dimensions** over all of `wiki/`, each command
+re-run and read: **broken links 0 genuine** (62 distinct targets · 54 OK · 8 MISS = 7
+documented false-positives — backtick illustrative syntax / the `[[^]]` regex — + 1
+legit within-loop **forward link** `skills/lint` to the skill the evolve step mints
+next); **orphans 0** (every content page ≥2 inbound); **spine-registration complete**
+(every page catalogued in [[index]] except this in-flight sprint, which T4 registers —
+a within-loop lag, not a gap); **stale placeholders 0** (only the true Projects
+`(none yet)`, verified empty on disk); **format/vocabulary 0** (all 23 [[log]] headers
+match the grammar, every op in the allowed set, all activity filenames conform);
+**English-only 0 Hangul** (scanned with `rg`, not hard-coded `grep -P`). **Dimensions 3
+and 5 are new** — the embedded per-loop sub-step never did a whole-wiki filesystem↔catalog
+reconciliation or a format/vocabulary sweep. **No bugs found**, the honest expected
+result for a wiki pre-emptively linted in every prior loop. Report:
+[[sprints/2026-06-30-203000-lint-whole-wiki/tasks/T1-run-standalone-lint]].
