@@ -103,8 +103,8 @@ prior loops + the three skills + the schema (`/CLAUDE.md`) + `MANUAL.md` §2.3/�
 - [x] T2 — `wiki/projects/m1-mcp-app-dashboard/` created (README + 4 subfolders);
       registered in [[index]] Projects. [project]
 - [x] T3 — `spec.md` written (data contract + `verify_command`) **before** any code. [spec]
-- [ ] T4 — server built under `services/m1-mcp-app-dashboard/` (pure data layer +
-      stdio JSON-RPC MCP server); dependency-free.
+- [x] T4 — server built under `services/m1-mcp-app-dashboard/` (pure data layer +
+      stdio JSON-RPC MCP server); dependency-free; hand-fed JSON-RPC round-trip OK. [build]
 - [ ] T5 — `test/smoke.mjs` runs over real JSON-RPC; **PASS count reported honestly**;
       counts cross-checked vs independent re-count.
 - [ ] Record — 5W1H activity + loop #8 registered in [[index]].
@@ -159,6 +159,18 @@ _(filled as tasks complete; newest at the bottom)_
   principle (assert == independent re-count, never hard-code — so it survives the wiki
   growing this very loop). Task:
   [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T3-spec]].
+- T4 done [build] — built the server under `services/m1-mcp-app-dashboard/` (outside the
+  wiki, schema §9): `package.json` (`type:module`, **no dependencies**, scripts
+  start/smoke); `src/wiki-stats.js` — the **pure read-only data layer** `computeStats()`
+  (the five counting rules, `node:fs` only, no `Date`/`Math.random`/write; `sprint.md`
+  walk recurses real dirs only → no cycles); `src/server.js` — a hand-rolled
+  **stdio newline-delimited JSON-RPC 2.0** MCP server (`initialize` / `notifications/
+  initialized` no-reply / `tools/list` / `tools/call`; unknown tool → `isError`, unknown
+  method → `-32601`, bad JSON → `-32700`; `WIKI_ROOT` override); plus a code `README.md`.
+  **Hand-fed JSON-RPC round-trip verified** before commit: init/list/call all correct,
+  counts `{activities:8, concepts:7, sources:3, skills:3, sprints:8}`, both negative cases
+  fire. Formal smoke is T5. Task:
+  [[projects/m1-mcp-app-dashboard/sprints/2026-06-30-214500-build-status-dashboard/tasks/T4-build-server]].
 
 ## Result
 
