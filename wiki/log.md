@@ -146,3 +146,15 @@ other three checks unchanged — an honest minimal fix. Re-ran the corrected che
 `skills/ingest-source` now resolves; **0 genuine broken links** (the 4 remaining
 MISS are all the documented illustrative/placeholder false-positive class). Goal of
 loop #3 met.
+
+## [2026-06-30] sprint | Loop #4 opened — first QUERY operation
+
+Fourth operating loop, and the **first `query`** in this run (loops #1–#3 were all
+`ingest`). Common sprint [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]]
+created; goal = run the gist's **query** operation — ask one cross-cutting question
+(*self-apply Weng's `Agent = LLM + Planning + Memory + Tool use` to this workspace:
+what maps, and where does it break?*), answer it **from the wiki with citations**
+(no new external source), and **file the finding back** as a new concept page wired
+**bidirectionally** to its sources; then lint. In the retro: **no skill** (first
+query — the §7 twice-rule has not fired) + record any gap the schema/manual leaves
+about the query operation.
