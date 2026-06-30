@@ -39,7 +39,7 @@ asserted):
   the wiki-link *mechanism* generically, not to pages. Same phenomenon loops #1–#3
   noted; still not worth a real parser.
 - **Orphans = 0.** [[concepts/workspace-as-agent]] has **12 inbound links** (5 cited
-  concept pages + [[index]] + [[log]] + the activity + the sprint + 3 task files) —
+  concept pages + [[index]] + `log.md` + the activity + the sprint + 3 task files) —
   far past the ≥2 bar; the bidirectional wiring held.
 - **Stale placeholders = 0.** The only live catalog `(none yet)` is Projects in
   [[index]] (correct — no project yet); every other match is prose *about* the

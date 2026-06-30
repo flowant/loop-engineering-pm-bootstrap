@@ -73,7 +73,7 @@ _Activity record · 5W1H · written at completion. Previous activity:
   3. **T2 [query: file-back]** — wired all five cited pages **back** to the new
      page (one surgical Related-section line each) → bidirectional, no orphan.
   4. **T3 [query: spine + record]** — registered the new page, activity, and sprint
-     in [[index]]; appended the `query` entry to [[log]]; wrote this 5W1H activity.
+     in [[index]]; appended the `query` entry to `log.md`; wrote this 5W1H activity.
   5. **T4 [query: lint]** — health-checked the result, reusing the v2 link-checker
      (the only lint tooling the wiki has), recorded separately.
   6. **retro + evolve** — honest verdict: **no skill** (first query; the §7 twice-
@@ -104,6 +104,5 @@ _Activity record · 5W1H · written at completion. Previous activity:
   [[concepts/agent-components]] (the lens) · [[concepts/llm-wiki]] ·
   [[concepts/wiki-operations]] · [[concepts/agentic-systems]] ·
   [[concepts/three-layer-architecture]]. Sprint:
-  [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]]. Spine: [[index]] ·
-  [[log]]. Previous activity:
+  [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]]. Spine: [[index]]. Previous activity:
   [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]].

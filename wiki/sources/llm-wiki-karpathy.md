@@ -65,5 +65,5 @@ that historically stalled such systems.
 
 ## Related
 
-- Spine: [[index]] · [[log]]. Sprint: [[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]].
+- Spine: [[index]]. Sprint: [[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]].
 - Methodology built on this source: `MANUAL.md`. Schema: `/CLAUDE.md`.

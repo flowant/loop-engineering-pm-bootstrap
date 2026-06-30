@@ -76,4 +76,4 @@ first applied to the rulebook itself.
 - **Cited by the loop-#5 query:** [[concepts/honesty-as-ground-truth]] places the
   honesty invariant as a **schema guardrail** (this layer's "operating instructions,
   distinct from what the model knows") — a rule imposed on the model, not left to its
-  self-assessment. Spine: [[index]] · [[log]].
+  self-assessment. Spine: [[index]].

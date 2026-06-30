@@ -26,7 +26,7 @@ and fixed it v1→v2.
    grammar; with `log.md` gone, dim 5 keeps only the activity-filename-format
    check, and may add an [[index]]-Activities-entry well-formedness check);
    remove `log.md` from Inputs, Outputs, the procedure's "append entry to log.md",
-   and Verification D; add a v2 changelog entry. Drop the footer `[[log]]` if T2
+   and Verification D; add a v2 changelog entry. Drop the footer log link if T2
    left it.
 4. Re-run the corrected dim 5 + a full pass; record counts read, not asserted.
 

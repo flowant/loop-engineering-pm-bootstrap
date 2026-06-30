@@ -77,7 +77,7 @@ _Activity record · 5W1H · written at completion. Previous activity:
      ([[concepts/three-layer-architecture]]), recording the skip — the first
      exercise of the skill's "only real connections" clause.
   6. **T5 [skill steps 5–6]** — registered the new/changed pages in [[index]] and
-     [[log]]; wrote this 5W1H activity.
+     `log.md`; wrote this 5W1H activity.
   7. **T6 [skill step 7]** — lint, running the skill's **actual verification
      commands** (recorded separately).
   8. **retro + evolve** — honest dogfood verdict (skill v2 or "no change") — see
@@ -108,5 +108,5 @@ _Activity record · 5W1H · written at completion. Previous activity:
   [[concepts/wiki-operations]]. Skipped (honest): [[concepts/three-layer-architecture]].
 - Skill dogfooded: [[skills/ingest-source]]. Sprint:
   [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]]. Spine:
-  [[index]] · [[log]]. Previous activity:
+  [[index]]. Previous activity:
   [[activities/2026-06-30-193059-ingest-building-effective-agents]].

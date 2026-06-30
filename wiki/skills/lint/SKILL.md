@@ -204,4 +204,4 @@ unfixed and unrecorded.
   [[concepts/three-layer-architecture]].
 - Run that seeded this skill: loop #6
   [[sprints/2026-06-30-203000-lint-whole-wiki/sprint]] (the first standalone lint) →
-  [[activities/2026-06-30-204500-lint-whole-wiki]]. Spine: [[index]] · [[log]].
+  [[activities/2026-06-30-204500-lint-whole-wiki]]. Spine: [[index]].

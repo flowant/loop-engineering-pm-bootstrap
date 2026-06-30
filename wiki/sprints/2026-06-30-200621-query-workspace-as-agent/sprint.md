@@ -32,7 +32,7 @@ schema §7 "same kind of work **twice** → make a skill" rule has **not** trigg
 
 ## Context (recall)
 
-Recall scanned the spine ([[index]], [[log]]) + loops #1–#3 (sprints, activities,
+Recall scanned the spine ([[index]]) + loops #1–#3 (sprints, activities,
 retros) + the existing concept pages this query will synthesize over:
 
 - **Loops #1–#3 were all `ingest`** (Karpathy's gist → BEA → Weng). Three sources,
@@ -92,7 +92,7 @@ _(filled as tasks complete; newest at the bottom)_
 
 - Plan done — sprint scaffold created; recall captured (spine + loops #1–#3 + the
   five concept pages the answer synthesizes over); sprint-open entry appended to
-  [[log]]. This is the **first query** in the run; each task below maps to a clause
+  `log.md`. This is the **first query** in the run; each task below maps to a clause
   of the gist's one-line query definition (search → synthesize-with-citations →
   file valuable findings back).
 - T1 done [query: synthesize] — wrote [[concepts/workspace-as-agent]]: the question,
@@ -109,7 +109,7 @@ _(filled as tasks complete; newest at the bottom)_
   rewritten beyond the added line — a query files a finding back, it does not re-ingest.
 - T3 done [query: spine + record] — registered in the spine: [[index]] gained the
   new concept (flagged as the loop-#4 query synthesis), the loop-#4 activity, and the
-  loop-#4 sprint; [[log]] gained the **first `query`** op entry. 5W1H activity
+  loop-#4 sprint; `log.md` gained the **first `query`** op entry. 5W1H activity
   [[activities/2026-06-30-200621-query-workspace-as-agent]] written (human prompt
   verbatim, actions summarized). Lint/retro log entries deferred so the log never
   claims an unrun check.
@@ -130,7 +130,7 @@ does it break?*), **answered from the wiki's own pages with citations** (no new
 external source was read — verified: `raw/` and `sources/` untouched), and the
 finding was **filed back** as a new concept page [[concepts/workspace-as-agent]],
 wired **bidirectionally** to the five pages it drew on (12 inbound links, 0 orphan).
-The spine was updated ([[index]] + the first `query` entry in [[log]]); a 5W1H
+The spine was updated ([[index]] + the first `query` entry in `log.md`); a 5W1H
 activity was recorded ([[activities/2026-06-30-200621-query-workspace-as-agent]]);
 and lint **PASSED clean** (0 genuine broken links, 0 orphans, 0 stale placeholders,
 0 Hangul). The answer's substance: the wiki really is the agent's *long-term memory*

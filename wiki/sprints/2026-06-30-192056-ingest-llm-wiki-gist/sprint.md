@@ -9,7 +9,7 @@ Ingest the one archived source `raw/llm-wiki-gist.md` (Karpathy, "LLM Wiki")
 into the wiki per `MANUAL.md` §2.5 / schema §7: produce a **source-summary
 page** under `sources/` plus **one or more concept pages** under `concepts/`
 (both lazy folders, created now on first use), register everything in the wiki
-spine ([[index]], [[log]]), record a 5W1H activity, and run a **pre-emptive
+spine ([[index]]), record a 5W1H activity, and run a **pre-emptive
 lint**. End with an honest retro on skill genesis.
 
 ## Context (recall)
@@ -63,7 +63,7 @@ lint**. End with an honest retro on skill genesis.
 **Goal met.** The lone raw source was ingested into the wiki:
 [[sources/llm-wiki-karpathy]] + three concepts ([[concepts/llm-wiki]],
 [[concepts/three-layer-architecture]], [[concepts/wiki-operations]]),
-registered in [[index]]/[[log]], recorded in the 5W1H activity
+registered in [[index]]/`log.md`, recorded in the 5W1H activity
 [[activities/2026-06-30-192056-ingest-llm-wiki-gist]], and lint-checked clean.
 The lazy folders `sources/` and `concepts/` now exist (first use). **No skill
 minted** — honest, see Evolve.

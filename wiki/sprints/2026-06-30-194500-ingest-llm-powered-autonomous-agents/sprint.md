@@ -18,7 +18,7 @@ archive a clearly-labeled **non-verbatim** summary + the canonical URL under
 `raw/` (MANUAL §1). Then ingest per the skill — a source page under `sources/`,
 **≥1 new concept page** under `concepts/`, and **cross-source enrichment** of the
 existing concepts (the wiki now holds 3 sources, so the enrichment clause
-applies). Register in the spine ([[index]], [[log]]), record a 5W1H activity, and
+applies). Register in the spine ([[index]]), record a 5W1H activity, and
 run the skill's **lint/verification**.
 
 In the retro, apply the **evolve** step honestly: if dogfooding the skill exposed
@@ -90,7 +90,7 @@ new this loop — the skill itself:
 _(filled as tasks complete; newest at the bottom)_
 
 - Plan done — sprint scaffold created, recall captured (loops #1–#2 + the skill),
-  sprint-open entry appended to [[log]]. Running the loop **as a dogfood** of
+  sprint-open entry appended to `log.md`. Running the loop **as a dogfood** of
   [[skills/ingest-source]]: each task below maps to a numbered step of the skill.
 - T1 done [skill step 1] — WebFetch'd the canonical URL; archived
   `raw/llm-powered-autonomous-agents.md` as a labeled NON-VERBATIM summary + URL

@@ -1,6 +1,6 @@
 # Bootstrap setup complete (steps 1–3)
 
-_Activity record · 5W1H · written at completion. First entry in the [[log]] /
+_Activity record · 5W1H · written at completion. First entry in the `log.md` /
 [[index]] timeline; no previous activity to link back to._
 
 - **What** — Bootstrapped this workspace per `MANUAL.md` steps 1–3: archived the
@@ -20,7 +20,7 @@ _Activity record · 5W1H · written at completion. First entry in the [[log]] /
   1. **1-a** — archived the gist under `raw/llm-wiki-gist.md` as a faithful
      summary + canonical URL, explicitly **non-verbatim** (a byte-exact copy was
      not securable via automated fetch — recorded honestly).
-  2. **1-b** — created the wiki spine ([[index]], [[log]]) and the
+  2. **1-b** — created the wiki spine ([[index]]) and the
      bootstrap-mandatory folders `activities/`, `skills/`, `projects/`. The lazy
      folders `concepts/`, `sources/`, `sprints/` were deliberately left absent.
   3. **2-a** — wrote the schema `/CLAUDE.md`, codifying §2.2–§2.5 (folder rules,
@@ -28,7 +28,7 @@ _Activity record · 5W1H · written at completion. First entry in the [[log]] /
      wiki conventions (link syntax, `index`/`log` rules, activity naming).
   4. **2-b** — symlinked `.claude/skills → ../wiki/skills` (git mode 120000),
      so the CLI tool discovers skills straight from the wiki.
-  5. **3** — this activity record; updated [[index]] and [[log]].
+  5. **3** — this activity record; updated [[index]] and `log.md`.
 
 ## State at completion (honest inventory)
 
@@ -44,4 +44,4 @@ _Activity record · 5W1H · written at completion. First entry in the [[log]] /
 ## Related
 
 - Methodology: `MANUAL.md`. Schema: `/CLAUDE.md`. Source: `raw/llm-wiki-gist.md`.
-- Spine: [[index]] · [[log]].
+- Spine: [[index]].

@@ -133,7 +133,7 @@ augmented LLM this page introduces.
 - **Self-application (loop #4 query):** [[concepts/workspace-as-agent]] draws on the
   augmented-LLM and **ACI** material here to show that "skills/ACI = tool-use" is the
   *loosest* leg — the ACI is a principle, not one of Weng's components. Spine:
-  [[index]] · [[log]].
+  [[index]].
 - **Cited by the loop-#5 query:** [[concepts/honesty-as-ground-truth]] maps the
   methodology's honesty invariant onto this page's *ground-truth feedback "keeps the
   loop honest"* and the **Transparency** principle — the agent-design spine the

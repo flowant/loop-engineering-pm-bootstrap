@@ -13,7 +13,7 @@ under `sources/`, **at least one new concept page** under `concepts/`, and —
 because the wiki now holds **two** sources — perform **cross-source enrichment**:
 let this source extend the *existing* concept pages, demonstrating the gist's
 "one source touches several pages" pattern, not just create new ones. Register in
-the spine ([[index]], [[log]]), record a 5W1H activity, and run a **lint**.
+the spine ([[index]]), record a 5W1H activity, and run a **lint**.
 
 In the retro, apply skill genesis **honestly**: this is the **second** ingest, so
 the schema §7 "same kind of work twice → make a skill" trigger **fires**. Mint

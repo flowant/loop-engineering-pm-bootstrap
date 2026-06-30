@@ -11,11 +11,12 @@ description: >-
 
 # Skill — query-synthesize
 
-_Common skill · **v1** · minted in loop #5 after the **second** query, when the
+_Common skill · **v2** · minted in loop #5 after the **second** query, when the
 schema §7 "same kind of work twice → make a skill" rule fired (loop #4, the first
 query, deliberately deferred it — the exact symmetry of [[skills/ingest-source]],
-minted on the second *ingest*, not the first). Generalized from the two concrete
-runs it codifies:
+minted on the second *ingest*, not the first); **updated to v2 in loop #7** when
+`log.md` was abolished (the record step no longer writes a log — see the
+Changelog). Generalized from the two concrete runs it codifies:
 [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]] (loop #4 →
 [[concepts/workspace-as-agent]]) and
 [[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]] (loop #5 →
@@ -42,9 +43,9 @@ though this skill ends with one).
 
 - **One cross-cutting question** — supplied by the human, or framed by the agent —
   whose answer cuts across multiple existing pages.
-- The wiki's current state (the spine `index.md` / `log.md`; the `concepts/`,
-  `sources/`, `skills/` pages that bear on the question) — this is the **only**
-  corpus a query may read.
+- The wiki's current state (the spine `index.md` — catalog + the Activities
+  timeline — and the `concepts/`, `sources/`, `skills/` pages that bear on the
+  question) — this is the **only** corpus a query may read.
 
 ## Outputs
 
@@ -53,8 +54,8 @@ though this skill ends with one).
   existing page, **or**, when filing back would duplicate, an answer recorded only in
   the activity (an honest *answer-and-drop*; see step 4 / check C).
 - If a page is filed back: **back-link edits** to every page it cites (bidirectional).
-- Updated `index.md` + `log.md`; a 5W1H `activities/<ts>-<slug>.md`; a recorded lint
-  result.
+- Updated `index.md` (the new page catalogued + the `query` entry added to its
+  Activities timeline); a 5W1H `activities/<ts>-<slug>.md`; a recorded lint result.
 
 ## Procedure
 
@@ -79,8 +80,10 @@ though this skill ends with one).
    each cited page gains **one surgical back-link line** (do not rewrite source prose
    — a query files a finding back, it does not re-ingest).
 5. **Register in the spine.** Add the new page to `index.md` under its category (+ the
-   activity and sprint); append a terse `query` entry to `log.md`. Defer the `lint`
-   (and any `skill`) entry until that step runs — never log an unrun check.
+   activity and sprint), and add the loop's `query` entry to its **Activities**
+   timeline (the activity written in step 6 is that entry's detail). There is no
+   separate log to append to. Defer recording the `lint` (and any `skill`) result
+   until that step runs — never record an unrun check.
 6. **Record the activity (→ `activities/`).** Write the 5W1H record at completion:
    **human prompt verbatim**, own actions **summarized**, linked to the previous
    activity and every page touched.
@@ -125,8 +128,9 @@ where the rule explicitly allows — e.g. *answer-and-drop* with no new page).
 - [ ] The new/extended page links **out** to every page it cites, and **each cited
       page links back** → ≥2 inbound links, so the page is **not an orphan**. → else
       FAIL.
-- [ ] `index.md` lists the new page (+ activity + sprint); `log.md` has the `query`
-      (+ later `lint`) entry; `activities/<ts>-<slug>.md` exists with the **human
+- [ ] `index.md` lists the new page (+ activity + sprint) **and** carries the
+      loop's `query` entry in its Activities timeline (the `lint` result added only
+      after the lint runs); `activities/<ts>-<slug>.md` exists with the **human
       prompt verbatim**. → else FAIL.
 
 **E. Lint (run these and read the result honestly — re-run, do not assert).** The wiki's
@@ -172,6 +176,14 @@ and *estimates marked as estimates* are all valid results recorded as-is. → el
   that **does not hard-code `grep -P`** (E), the portability watch-item that *bit* in
   loop #5. Mirrors how [[skills/ingest-source]] was written from loops #1–#2, not a
   single run.
+- **v2** (loop #7) — **`log.md` abolished.** Loop #7 removed the wiki's redundant
+  `log.md` timeline; the `activities/` timeline (cataloged by `index.md`'s
+  Activities section) is now the sole chronological spine. So this skill's record
+  step no longer appends to `log.md`: step 5 registers the new page in `index.md`
+  and adds the loop's `query` entry to its Activities timeline; the activity (step
+  6) is that entry's detail. Inputs · Outputs · Verification D updated to match.
+  **No change** to the 7-step shape, the synthesis/citation/value rules, or the
+  borrowed checker (E already uses the correct non-`grep -P` Hangul scan).
 
 ## Related
 
@@ -184,4 +196,4 @@ and *estimates marked as estimates* are all valid results recorded as-is. → el
   [[activities/2026-06-30-200621-query-workspace-as-agent]] (→
   [[concepts/workspace-as-agent]]) · loop #5
   [[activities/2026-06-30-201957-query-honesty-as-ground-truth]] (→
-  [[concepts/honesty-as-ground-truth]]). Spine: [[index]] · [[log]].
+  [[concepts/honesty-as-ground-truth]]). Spine: [[index]].

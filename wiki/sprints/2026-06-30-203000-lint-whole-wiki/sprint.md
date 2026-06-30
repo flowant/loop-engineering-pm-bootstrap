@@ -46,7 +46,7 @@ or is that deferred as churn?) as a deliberate, honest call.
 
 ## Context (recall)
 
-Recall scanned the spine ([[index]], [[log]]) + all five prior loops + the two
+Recall scanned the spine ([[index]]) + all five prior loops + the two
 existing skills, whose embedded lint sub-steps this standalone lint generalizes:
 
 - **The arc so far:** bootstrap → loop #1 ingest, loop #2 ingest + first skill
@@ -68,7 +68,7 @@ existing skills, whose embedded lint sub-steps this standalone lint generalizes:
   resolution) + a Hangul scan. The standalone lint **owns and extends** that
   check: it adds two dimensions the embedded sub-step never ran — **whole-wiki
   spine-registration completeness** (every file on disk is catalogued in
-  [[index]]) and **format/vocabulary consistency** (every [[log]] header matches
+  [[index]]) and **format/vocabulary consistency** (every `log.md` header matches
   the schema grammar `## [YYYY-MM-DD] <op> | <title>` with an op from the allowed
   set; every activity filename matches `YYYY-MM-DD-HHMMSS-<slug>.md`).
 - **Lint is the operation concept of [[concepts/wiki-operations]]** ("lint =
@@ -115,14 +115,14 @@ _(filled as tasks complete; newest at the bottom)_
   two skills' embedded lint sub-steps this standalone lint generalizes + loop #5's
   explicit deferral of the lint skill). This loop is the **first standalone lint**,
   and the skill it mints comes from the **operator-instructed path**, not the §7
-  twice-rule (which has not fired for lint). Sprint-open entry appended to [[log]].
+  twice-rule (which has not fired for lint). Sprint-open entry appended to `log.md`.
 - T1 done [lint: run] — **PASS, wiki clean.** Ran all **6 dimensions** over the whole
   wiki, each command re-run and read (not asserted): **broken links 0 genuine** (62
   targets, 54 OK, 8 MISS = 7 documented false-positives + 1 legit forward link
   `skills/lint` to the skill T2 mints); **orphans 0**; **spine-registration** clean bar
   one within-loop transient (this sprint not yet in [[index]] — T4 closes it);
   **stale placeholders 0** (only the true Projects `(none yet)`); **format/vocabulary 0**
-  (all [[log]] headers + op-vocab + activity filenames conform); **English-only 0
+  (all `log.md` headers + op-vocab + activity filenames conform); **English-only 0
   Hangul** (via `rg`, not hard-coded `grep -P`). Two of the six dimensions
   (spine-registration #3, format/vocabulary #5) are **new** vs the embedded sub-step.
   No bugs found — the honest, expected result for a wiki pre-emptively linted every
@@ -193,7 +193,7 @@ skill. Final lint at close: **56 OK / 7 MISS = 0 genuine broken links**, 0 orpha
 **What worked (loop #6):**
 1. **The standalone lint did something the embedded sub-step never could.** Two new
    whole-wiki dimensions — spine-registration completeness (filesystem↔[[index]]
-   reconciliation) and format/vocabulary consistency ([[log]] header grammar +
+   reconciliation) and format/vocabulary consistency (`log.md` header grammar +
    op-vocabulary + activity filenames) — only make sense over the *whole* corpus, not
    one loop's new pages. Running them is the standalone op's reason to exist, and it
    surfaced a real, if telling, datum: **`lint` had already run 5× embedded** before

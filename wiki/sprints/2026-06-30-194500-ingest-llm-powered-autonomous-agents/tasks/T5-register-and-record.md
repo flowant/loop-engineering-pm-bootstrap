@@ -5,7 +5,7 @@ record.
 
 - **Spine (skill step 5):** add the new source + concept pages to [[index]] under
   their categories; annotate the enriched concepts (loop #3 note). Append the
-  terse **ingest** entry to [[log]]. Defer the **lint** log entry to T6 and the
+  terse **ingest** entry to `log.md`. Defer the **lint** log entry to T6 and the
   **evolve/skill** entry to the retro — never log an unrun check.
 - **Activity (skill step 6):** write the 5W1H record
   `activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents.md` at

@@ -21,7 +21,7 @@ Two deliverables, then a capstone.
 
 File the finding back as a **new concept page** wired **bidirectionally** to the
 pages it draws on (the new page links out to its sources; each source page links
-back in). Register in the spine ([[index]], [[log]]), record a 5W1H activity, and
+back in). Register in the spine ([[index]]), record a 5W1H activity, and
 **lint** the result.
 
 **2) Evolve — mint the second skill (the climax).** Query has now been done
@@ -40,7 +40,7 @@ remaining gap honestly.
 
 ## Context (recall)
 
-Recall scanned the spine ([[index]], [[log]]) + all four prior loops (sprints,
+Recall scanned the spine ([[index]]) + all four prior loops (sprints,
 activities, retros) + the existing concept pages this query synthesizes over:
 
 - **The arc so far:** loop #1 ingest (Karpathy gist), loop #2 ingest (BEA) + first
@@ -112,7 +112,7 @@ _(filled as tasks complete; newest at the bottom)_
 
 - Plan done — sprint scaffold created; recall captured (spine + loops #1–#4 + the
   concept pages the answer synthesizes over + loop #4's explicit deferral of the
-  query skill to this second query); sprint-open entry appended to [[log]]. This is
+  query skill to this second query); sprint-open entry appended to `log.md`. This is
   the **second query**, so this loop carries an **evolve** step the first query could
   not (the twice-rule).
 - T1 done [query: synthesize] — wrote [[concepts/honesty-as-ground-truth]]: the
@@ -129,7 +129,7 @@ _(filled as tasks complete; newest at the bottom)_
   spine ⇒ not an orphan. No source prose rewritten beyond the added line.
 - T3 done [query: spine + record] — registered in the spine: [[index]] gained the new
   concept (flagged as the loop-#5 query synthesis), the loop-#5 activity, and the
-  loop-#5 sprint; [[log]] gained the **second `query`** op entry. 5W1H activity
+  loop-#5 sprint; `log.md` gained the **second `query`** op entry. 5W1H activity
   [[activities/2026-06-30-201957-query-honesty-as-ground-truth]] written (human prompt
   verbatim, actions summarized). Lint/evolve/retro log entries deferred.
 - T4 done [query: lint] — **PASS, wiki clean.** Re-ran the v2 link-checker + Hangul

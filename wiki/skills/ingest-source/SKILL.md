@@ -10,10 +10,11 @@ description: >-
 
 # Skill — ingest-source
 
-_Common skill · **v2** · minted in loop #2 after the **second** ingest, when the
+_Common skill · **v3** · minted in loop #2 after the **second** ingest, when the
 schema §7 "same kind of work twice → make a skill" rule fired; **fixed to v2 in
-loop #3** when dogfooding the skill exposed a defect in its own link-checker (see
-the Changelog). Codifies the procedure run in
+loop #3** when dogfooding the skill exposed a defect in its own link-checker;
+**updated to v3 in loop #7** when `log.md` was abolished (the record step no
+longer writes a log — see the Changelog). Codifies the procedure run in
 [[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]] (loop #1),
 [[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]] (loop #2),
 and [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]]
@@ -34,9 +35,9 @@ or health-checking the wiki (that is *lint* — though this skill ends with a li
 ## Inputs
 
 - **A source**, as a URL to fetch or a file already in `raw/`.
-- The wiki's current state (the spine `index.md` / `log.md`, existing
-  `concepts/` and `sources/` pages) — needed so the source can *enrich* what
-  already exists, not just append.
+- The wiki's current state (the spine `index.md` — catalog + the Activities
+  timeline — and existing `concepts/` and `sources/` pages) — needed so the source
+  can *enrich* what already exists, not just append.
 
 ## Outputs
 
@@ -45,8 +46,8 @@ or health-checking the wiki (that is *lint* — though this skill ends with a li
 - `sources/<slug>.md` — the LLM-owned source-summary page.
 - One or more `concepts/<name>.md` — new concept page(s) for genuinely new ideas.
 - **Edits to existing concept pages** the source touches (cross-source enrichment).
-- Updated `index.md` + `log.md`; a 5W1H `activities/<ts>-<slug>.md`; a recorded
-  lint result.
+- Updated `index.md` (new pages catalogued + the `ingest` entry added to its
+  Activities timeline); a 5W1H `activities/<ts>-<slug>.md`; a recorded lint result.
 
 ## Procedure
 
@@ -67,9 +68,11 @@ or health-checking the wiki (that is *lint* — though this skill ends with a li
    the new source/concept. **Only real connections** — if one is forced, skip it
    and say so. (On the *first-ever* ingest there is nothing to enrich; record that
    honestly and move on.)
-5. **Register in the spine.** Add new pages to `index.md` under their categories;
-   append terse `sprint` / `ingest` entries to `log.md`. Defer the `lint` (and any
-   `skill`) log entry until that step actually runs — never log an unrun check.
+5. **Register in the spine.** Add new pages to `index.md` under their categories,
+   and add the loop's `ingest` entry to its **Activities** timeline (the activity
+   written in step 6 is that entry's detail). There is no separate log to append
+   to. Defer recording the `lint` (and any `skill`) result until that step actually
+   runs — never record an unrun check.
 6. **Record the activity (→ `activities/`).** Write the 5W1H record at completion:
    **human prompt verbatim**, own actions **summarized**, linked to the previous
    activity and every page touched.
@@ -100,8 +103,9 @@ this one).**
       explaining why no genuine connection existed. → else FAIL.
 
 **C. Spine + record.**
-- [ ] `index.md` lists every new page under the right category; `log.md` has the
-      `sprint` + `ingest` (+ `lint`) entries. → else FAIL.
+- [ ] `index.md` lists every new page under the right category **and** carries the
+      loop's `ingest` entry in its Activities timeline (the `lint` result added only
+      after the lint actually runs). → else FAIL.
 - [ ] `activities/<ts>-<slug>.md` exists with the **human prompt verbatim**. → else
       FAIL.
 
@@ -157,6 +161,17 @@ estimates; any skipped enrichment / no-op recorded explicitly. → else FAIL.
   other three checks — the dogfood found exactly one defect and it was in D.1. The
   illustrative-syntax false-positive class is intentionally left documented, not
   parsed away (loop #1's standing judgement: not worth a real parser).
+- **v3** (loop #7) — **`log.md` abolished.** Loop #7 removed the wiki's redundant
+  `log.md` timeline; the `activities/` timeline (cataloged by `index.md`'s
+  Activities section) is now the sole chronological spine. So this skill's record
+  step no longer appends to `log.md`: step 5 registers new pages in `index.md` and
+  adds the loop's `ingest` entry to its Activities timeline; the activity (step 6)
+  is that entry's detail. Inputs · Outputs · Verification C updated to match. **No
+  change** to the 7-step shape, the cross-source/skip rules, or the D.1 checker.
+  *Honest carry-over (unchanged):* D.4's Hangul scan still uses the `grep -rlP`
+  form — the standing carry to fix on the next *ingest* dogfood ([[skills/lint]]
+  dim 6 already has the correct non-`-P` form). This loop is a refactor, not an
+  ingest, so that carry is left as-is rather than churned blind.
 
 ## Related
 
@@ -169,4 +184,4 @@ estimates; any skipped enrichment / no-op recorded explicitly. → else FAIL.
   [[activities/2026-06-30-193059-ingest-building-effective-agents]]. First dogfood
   (and the v2 fix): loop #3
   [[activities/2026-06-30-194500-ingest-llm-powered-autonomous-agents]]. Spine:
-  [[index]] · [[log]].
+  [[index]].

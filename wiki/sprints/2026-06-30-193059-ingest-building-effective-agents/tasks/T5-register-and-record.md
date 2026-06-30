@@ -5,7 +5,7 @@
 **Procedure:**
 1. [[index]] — add the new source + concept under their categories; the existing
    concept summaries stay (their content grew, the one-liners still hold).
-2. [[log]] — append `sprint` (loop #2 opened) + `ingest` entries (terse).
+2. `log.md` — append `sprint` (loop #2 opened) + `ingest` entries (terse).
 3. Write the 5W1H activity `activities/<ts>-ingest-building-effective-agents.md`:
    human prompt **verbatim**, own actions **summarized**, linked to the previous
    activity [[activities/2026-06-30-192056-ingest-llm-wiki-gist]] and related pages.

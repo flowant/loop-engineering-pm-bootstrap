@@ -5,7 +5,7 @@
 **Do:**
 - [[index]]: add the new concept (flagged as the loop-#5 query synthesis), the
   loop-#5 activity, and the loop-#5 sprint under their categories.
-- [[log]]: append the **second `query`** op entry (terse).
+- `log.md`: append the **second `query`** op entry (terse).
 - `activities/<ts>-query-honesty-as-ground-truth.md`: 5W1H, **human prompt
   verbatim**, own actions **summarized**, chained to the loop-#4 activity.
 - Defer the `lint` / `skill` / capstone log entries until those steps actually run —

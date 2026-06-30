@@ -17,7 +17,7 @@ dogfood) is executing a decision the schema already records.
    (catalog **+** chronological timeline via its Activities section).
 2. §2 bootstrap-mandatory list — the spine is now `index.md` alone (drop
    `log.md`); `activities/` stays mandatory as the chronological record.
-3. §3 wiki-link example — replace the `[[log]]` example with a still-valid one.
+3. §3 wiki-link example — replace the `log.md` example with a still-valid one.
 4. §3 — **delete** the `log.md` bullet; rewrite the **Activities** bullet so
    `activities/` is named as the single chronological timeline (no "distinct from
    the terse `log.md`").
@@ -31,7 +31,7 @@ dogfood) is executing a decision the schema already records.
    describe `index.md` (catalog + Activities timeline) as the spine; keep the
    `<op>` notion attached to activities.
 2. The "`<op>` logged in `log.md`" line in "Relation to the operating loop".
-3. Footer `Spine: [[index]] · [[log]]` → `Spine: [[index]]`.
+3. Footer — drop the trailing `· <log>` target so `Spine: [[index]] · …` becomes `Spine: [[index]]`.
 
 **C. Do NOT edit** `MANUAL.md` (read-only) or `raw/` (immutable). The manual still
 names `index·log`; that divergence is recorded in the retro, not patched.
@@ -47,6 +47,6 @@ spine file or a write target in either.
 - [ ] `/CLAUDE.md` contains **no** reference to `log.md` as a live spine file or
       write target (a historical/explanatory mention, if any, is clearly past-tense).
 - [ ] [[concepts/wiki-operations]] "spine" section names `index.md` + activities
-      timeline only; footer drops `[[log]]`.
+      timeline only; footer drops the `log.md` link.
 - [ ] The `<op>` vocabulary survives, now attached to activities (not lost).
 - [ ] `MANUAL.md` and `raw/` untouched. → else FAIL.

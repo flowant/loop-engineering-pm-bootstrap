@@ -20,7 +20,7 @@ output**, not to manufacture findings.
    every [[index]] link resolves (index → filesystem).
 4. **Stale placeholders** — no falsified "(none yet)"; a section that gained
    content must not still claim to be empty.
-5. **Format / vocabulary consistency** _(NEW)_ — every [[log]] header matches
+5. **Format / vocabulary consistency** _(NEW)_ — every `log.md` header matches
    `## [YYYY-MM-DD] <op> | <title>` with `<op>` from the allowed set
    {bootstrap, ingest, query, lint, sprint, skill}; every activity filename matches
    `YYYY-MM-DD-HHMMSS-<slug>.md`.
@@ -33,7 +33,7 @@ output**, not to manufacture findings.
   genuine** issues OR every genuine issue fixed-and-re-verified; the documented
   illustrative/placeholder backtick strings remain the known false-positive class
   (not links); the report records counts honestly.
-- Record the report in this file's Result + a terse `lint` entry in [[log]] only
+- Record the report in this file's Result + a terse `lint` entry in `log.md` only
   **after** the commands actually run.
 
 ## Result
@@ -47,7 +47,7 @@ dimension was run with its actual command and the output **read, not asserted**.
 | 2 | Orphan pages | **0** (every content page ≥2 inbound) |
 | 3 | Spine-registration completeness | **0 real gaps** (1 within-loop transient, closed by T4) |
 | 4 | Stale placeholders | **0** (only the legit Projects `(none yet)`, verified empty on disk) |
-| 5 | Format / vocabulary consistency | **0** (all [[log]] headers + op-vocab + activity filenames conform) |
+| 5 | Format / vocabulary consistency | **0** (all `log.md` headers + op-vocab + activity filenames conform) |
 | 6 | English-only | **0 Hangul** |
 
 **Dimension detail (honest):**
@@ -75,7 +75,7 @@ dimension was run with its actual command and the output **read, not asserted**.
    **true, not stale**. (Note: a naïve `\(none yet\)` grep *under*-matches it — the live
    text is `(none yet — created …)` with no `)` after "yet" — caught and corrected
    in-task; the honest check is "find `(none yet` and confirm the section is empty.")
-5. **Format / vocabulary consistency — 0.** All 23 [[log]] entry headers match
+5. **Format / vocabulary consistency — 0.** All 23 `log.md` entry headers match
    `## [YYYY-MM-DD] <op> | <title>`; every `<op>` is in the allowed set
    {bootstrap 2 · ingest 3 · lint 5 · query 2 · skill 3 · sprint 8}. All 6 activity
    filenames match `YYYY-MM-DD-HHMMSS-<slug>.md`. _Also a **new** dimension._ A telling

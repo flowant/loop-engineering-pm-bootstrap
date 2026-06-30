@@ -61,7 +61,7 @@ _Activity record · 5W1H · written at completion. Previous activity:
      [[concepts/three-layer-architecture]], [[concepts/wiki-operations]] — a
      what / structure / operations split, mutually and source cross-linked.
   4. **T3** — registered everything in [[index]] (filled the Concepts / Sources /
-     Sprints sections that were lazy placeholders) and [[log]] (sprint · ingest ·
+     Sprints sections that were lazy placeholders) and `log.md` (sprint · ingest ·
      lint entries); wrote this activity.
   5. **T4** — pre-emptive lint: verified links resolve, no orphans, no
      contradictions, no falsified placeholders left. Result clean.
@@ -83,5 +83,5 @@ _Activity record · 5W1H · written at completion. Previous activity:
 - Concepts: [[concepts/llm-wiki]] · [[concepts/three-layer-architecture]] ·
   [[concepts/wiki-operations]].
 - Sprint: [[sprints/2026-06-30-192056-ingest-llm-wiki-gist/sprint]]. Spine:
-  [[index]] · [[log]]. Previous activity:
+  [[index]]. Previous activity:
   [[activities/2026-06-30-190842-bootstrap-setup-complete]].

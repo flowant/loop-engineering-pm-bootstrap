@@ -88,7 +88,7 @@ than loop #2's did:
 
 ## Related
 
-- Spine: [[index]] · [[log]]. Sprint:
+- Spine: [[index]]. Sprint:
   [[sprints/2026-06-30-194500-ingest-llm-powered-autonomous-agents/sprint]].
 - Prior sources: [[sources/llm-wiki-karpathy]] (loop #1) ·
   [[sources/building-effective-agents]] (loop #2, the other agent source).

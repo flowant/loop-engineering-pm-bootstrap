@@ -113,7 +113,7 @@ loop #2's augmented-LLM reading:
   decomposition/reflection).
 - **Self-applied (loop #4 query):** [[concepts/workspace-as-agent]] uses this
   decomposition as its lens — mapping the workspace onto LLM+Planning+Memory+Tool-use
-  and finding where the mapping breaks. Spine: [[index]] · [[log]].
+  and finding where the mapping breaks. Spine: [[index]].
 - **Cited by the loop-#5 query:** [[concepts/honesty-as-ground-truth]] draws on
   **Reflexion** (honest failure detection) and the **ChemCrow** finding (an LLM
   self-evaluates specialist work poorly) to argue the honesty invariant must sit

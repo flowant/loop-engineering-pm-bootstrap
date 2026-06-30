@@ -73,7 +73,7 @@ _Activity record · 5W1H · written at completion. Previous activity:
      three loop-#1 concepts, linking them to the new source/concept; found three
      genuine connections, wrote all three, and flagged the weakest
      (three-layer-architecture) honestly *in the page itself*.
-  6. **T5** — registered the new/changed pages in [[index]] and [[log]]; wrote
+  6. **T5** — registered the new/changed pages in [[index]] and `log.md`; wrote
      this 5W1H activity.
   7. **T6** — lint (recorded separately).
   8. **evolve** — minted [[skills/ingest-source]] and exposed it under
@@ -103,5 +103,5 @@ _Activity record · 5W1H · written at completion. Previous activity:
   [[concepts/three-layer-architecture]].
 - Skill: [[skills/ingest-source]]. Sprint:
   [[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]]. Spine:
-  [[index]] · [[log]]. Previous activity:
+  [[index]]. Previous activity:
   [[activities/2026-06-30-192056-ingest-llm-wiki-gist]].

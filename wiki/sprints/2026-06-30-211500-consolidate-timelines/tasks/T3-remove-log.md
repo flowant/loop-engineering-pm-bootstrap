@@ -6,7 +6,7 @@ Op: **refactor** (remove). Commit 3._
 ## Objective
 
 Delete `wiki/log.md` from the repository — a **deliberate file removal**, the act
-the whole loop exists for. This must come **after** T2 (every `[[log]]` link
+the whole loop exists for. This must come **after** T2 (every `log.md` wiki-link
 already repointed/de-linked), so the deletion leaves **zero** dangling links.
 
 ## Procedure

@@ -2,18 +2,22 @@
 
 Content-oriented catalog of this LLM wiki. Every wiki page is listed here under
 a category with a one-line summary; new knowledge is filed here as it is
-created. For the time-ordered record of activity, see [[log]].
+created. For the time-ordered record of activity, see the **Activities** section
+below — the wiki's single chronological timeline.
 
 Conventions for this wiki are defined in the schema (`/CLAUDE.md`). Wiki-links
 use `[[page]]` (paths are relative to `wiki/`, the `.md` extension omitted).
 
 ## Meta
-- [[index]] — this catalog.
-- [[log]] — append-only chronological activity log.
+- [[index]] — this catalog **and** the chronological timeline (its Activities
+  section below). The spine is single-file: there is no separate log.
 
 ## Activities
-_Single timeline of all activity records — common + project — under
-`activities/`, named `YYYY-MM-DD-HHMMSS-<slug>.md`._
+_The wiki's **single chronological timeline** — all activity records (common +
+project) under `activities/`, named `YYYY-MM-DD-HHMMSS-<slug>.md`, newest at the
+bottom; each records one operation `<op>`. This section **is** the time-ordered
+spine. (The former terse `log.md`, a redundant second timeline, was **abolished**
+in loop #7 — see [[activities/2026-06-30-213000-refactor-abolish-log]].)_
 - [[activities/2026-06-30-190842-bootstrap-setup-complete]] — bootstrap setup (steps 1–3) complete; awaiting first user goal.
 - [[activities/2026-06-30-192056-ingest-llm-wiki-gist]] — loop #1: ingested the "LLM Wiki" source into a source page + 3 concept pages; pre-emptive lint clean.
 - [[activities/2026-06-30-193059-ingest-building-effective-agents]] — loop #2: ingested "Building Effective Agents" (new source + 1 new concept + cross-source enrichment of 3 existing concepts); minted the first skill.
@@ -25,8 +29,8 @@ _Single timeline of all activity records — common + project — under
 ## Skills
 _Common, project-agnostic skills under `skills/` (each `<name>/SKILL.md`). This
 folder is the symlink target the CLI tool discovers skills through._
-- [[skills/ingest-source]] — **v2** · ingest one external source into the wiki (source page → concept page(s) → cross-source enrichment → spine → lint), with a PASS/FAIL verification section. Minted in loop #2 (first skill — the "twice → skill" trigger); **dogfooded in loop #3, which exposed a checker bug and fixed it to v2** (the link-checker now resolves skill/namespace pages, not just `<name>.md`).
-- [[skills/query-synthesize]] — **v1** · answer one cross-cutting question from the wiki **alone** (no new source), with citations → file the valuable finding back as a page wired bidirectionally → spine → lint. With a PASS/FAIL verification section. **The second skill — minted in loop #5 by the same "twice → skill" rule, on the second `query`** (loop #4 deferred it); its verification section closes the query-operation gaps G5–G7 (done-criteria · citation-faithfulness · value/non-redundancy) and refuses to hard-code `grep -P`.
+- [[skills/ingest-source]] — **v3** · ingest one external source into the wiki (source page → concept page(s) → cross-source enrichment → spine → lint), with a PASS/FAIL verification section. Minted in loop #2 (first skill — the "twice → skill" trigger); **dogfooded in loop #3, which exposed a checker bug and fixed it to v2** (the link-checker now resolves skill/namespace pages, not just `<name>.md`); **v3 in loop #7** — its record step no longer writes the abolished `log.md` (now the Activities timeline + `index.md`).
+- [[skills/query-synthesize]] — **v2** · answer one cross-cutting question from the wiki **alone** (no new source), with citations → file the valuable finding back as a page wired bidirectionally → spine → lint. With a PASS/FAIL verification section. **The second skill — minted in loop #5 by the same "twice → skill" rule, on the second `query`** (loop #4 deferred it); its verification section closes the query-operation gaps G5–G7 (done-criteria · citation-faithfulness · value/non-redundancy) and refuses to hard-code `grep -P`. **v2 in loop #7** — its record step no longer writes the abolished `log.md`.
 - [[skills/lint]] — **v1** · run a deterministic **whole-wiki** health check across six dimensions (broken links · orphans · **spine-registration completeness** · stale placeholders · **format/vocabulary consistency** · English-only), report, and fix-or-honestly-record. With a PASS/FAIL verification section. **The third skill — minted in loop #6 via the OPERATOR-INSTRUCTED path** (schema §7 path 2), **not** the twice-rule (this was the first standalone lint, so the rule had not fired). The canonical owner of the wiki's link-checker, which [[skills/ingest-source]] §D and [[skills/query-synthesize]] §E embed as a subset; it adds the two whole-wiki dimensions those sub-steps never ran.
 
 ## Concepts

@@ -12,7 +12,7 @@ accumulate (MANUAL: lint = periodic health-check; pre-emptive after an ingest).
    particular must flip from "(none yet)" once the skill is minted.
 4. **English-only** — no Hangul anywhere in `wiki/` or `raw/`.
 
-**Output:** lint result appended to [[log]] + the sprint log; fixes if any.
+**Output:** lint result appended to `log.md` + the sprint log; fixes if any.
 
 **Done when:** all four checks run and their result is recorded honestly (clean or
 with fixes listed).

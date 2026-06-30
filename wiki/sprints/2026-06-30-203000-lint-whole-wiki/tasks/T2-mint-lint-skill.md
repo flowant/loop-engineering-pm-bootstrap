@@ -32,7 +32,7 @@ documented, not implicit, and attributes this skill honestly to path 2.
    the v2 broken-link checker the other two skills currently embed.
 2. Update the schema (`/CLAUDE.md`) §6/§7 to document the **two** skill-creation
    paths and that the canonical *autonomous* trigger is the twice-rule.
-3. Register the skill in [[index]] (Skills) + a `skill` entry in [[log]].
+3. Register the skill in [[index]] (Skills) + a `skill` entry in `log.md`.
 4. De-dup decision: state explicitly whether the two existing skills are
    refactored to delegate here now, or whether that is deferred (churn avoidance).
 
@@ -53,7 +53,7 @@ documented, not implicit, and attributes this skill honestly to path 2.
   report + a verdict · E honesty). Procedure = the six dimensions of T1, each a
   runnable command; the skill is the **canonical owner** of the v2 link-checker and
   adds the two whole-wiki dimensions (spine-registration, format/vocabulary).
-- **Honest provenance recorded:** the skill's header and the [[log]] `skill` entry
+- **Honest provenance recorded:** the skill's header and the `log.md` `skill` entry
   both state it came from the **operator-instructed path**, and that the §7
   twice-rule did **not** fire (first standalone lint). No false claim of repetition.
 - **Schema updated** (`/CLAUDE.md` §7): the Evolve bullet now names **two paths** —
@@ -65,7 +65,7 @@ documented, not implicit, and attributes this skill honestly to path 2.
   surfaced straight through the existing `.claude/skills → ../wiki/skills` symlink
   (no reverse link). Verified: `.claude/skills/lint/SKILL.md` resolves, and the
   harness now **lists `lint`** as an available skill.
-- **Registered in the spine:** [[index]] Skills gained [[skills/lint]]; [[log]] got
+- **Registered in the spine:** [[index]] Skills gained [[skills/lint]]; `log.md` got
   the `skill` entry.
 - **De-dup decision (deliberate, honest):** the two sibling skills keep their
   embedded checker copy this loop. Refactoring them to delegate to [[skills/lint]] is

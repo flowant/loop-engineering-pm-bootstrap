@@ -85,7 +85,7 @@ threads this reading into the existing concepts:
 
 ## Related
 
-- Spine: [[index]] · [[log]]. Sprint:
+- Spine: [[index]]. Sprint:
   [[sprints/2026-06-30-193059-ingest-building-effective-agents/sprint]].
 - Prior source: [[sources/llm-wiki-karpathy]] (loop #1). Previous activity:
   [[activities/2026-06-30-192056-ingest-llm-wiki-gist]].

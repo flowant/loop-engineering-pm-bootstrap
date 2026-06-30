@@ -72,7 +72,7 @@ _Activity record · 5W1H · written at completion. Previous activity:
   3. **T2 [query: file-back]** — wired all six cited pages **back** to the new page
      (one surgical Related-section line each) → bidirectional, no orphan.
   4. **T3 [query: spine + record]** — registered the new page, activity, and sprint in
-     [[index]]; appended the second `query` entry to [[log]]; wrote this 5W1H activity.
+     [[index]]; appended the second `query` entry to `log.md`; wrote this 5W1H activity.
   5. **T4 [query: lint]** — health-checked the result, reusing the v2 link-checker.
   6. **evolve [the climax]** — the twice-rule fired; minted [[skills/query-synthesize]]
      generalized from loops #4–#5, with the PASS/FAIL section G5–G7 called for.
@@ -105,6 +105,5 @@ _Activity record · 5W1H · written at completion. Previous activity:
   [[concepts/agentic-systems]] · [[concepts/agent-components]] ·
   [[concepts/wiki-operations]] · [[concepts/workspace-as-agent]] ·
   [[concepts/llm-wiki]] · [[concepts/three-layer-architecture]]. Sprint:
-  [[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]]. Spine: [[index]]
-  · [[log]]. Previous activity:
+  [[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]]. Spine: [[index]]. Previous activity:
   [[activities/2026-06-30-200621-query-workspace-as-agent]].

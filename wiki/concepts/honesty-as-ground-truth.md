@@ -138,4 +138,4 @@ never need, because here the agent writes the very memory it must not lie to.*
   memory that stays trustworthy rather than rotting). Where it lives:
   [[concepts/three-layer-architecture]] (the schema as guardrails). Sibling
   self-application: [[concepts/workspace-as-agent]] (the loop-#4 query; the human
-  curator the agent lens cannot name). Spine: [[index]] · [[log]].
+  curator the agent lens cannot name). Spine: [[index]].

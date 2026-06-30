@@ -27,9 +27,9 @@ each its own commit, in order:
    names `index·log` as the spine — recorded as a **manual↔schema divergence**,
    not edited (the schema is the legitimate home for a repo decision).
 
-2. **Repoint / de-link every `[[log]]` reference**, guaranteeing **ZERO** dangling
+2. **Repoint / de-link every wiki-link to `log.md`**, guaranteeing **ZERO** dangling
    wiki-links after `log.md` is gone. Rule: **navigational spine footers** drop
-   `[[log]]` and keep `[[index]]` (the spine is now single-file `index.md`, whose
+   the `log.md` link and keep `[[index]]` (the spine is now single-file `index.md`, whose
    **Activities** section is the timeline); **historical prose** that narrates an
    append to the log is **de-linked** to the plain code-span `` `log.md` `` (it
    names the now-abolished file truthfully, and matches the `` `log.md` `` mentions
@@ -75,7 +75,7 @@ skills (which are the live consumers of the spine):
 - **Why delete, not demote.** A demotion (e.g. shrinking `log.md` to a pointer
   index) would keep two files to maintain. The decision is the cleaner one:
   **one timeline**, owned by `activities/` and indexed by [[index]]. The honest
-  cost is that ~69 `[[log]]` wiki-links and a set of `log.md` prose mentions must
+  cost is that ~69 `log.md` wiki-links and a set of `log.md` prose mentions must
   be repointed/de-linked first (step 2) so the deletion (step 3) leaves zero
   dangling links.
 - **The lint skill is a live consumer of `log.md`** ([[skills/lint]] dim 5 greps
@@ -92,7 +92,7 @@ skills (which are the live consumers of the spine):
   Volume is moderate (the repoint touches many files) but each edit is small.
 - **Termination:** goal met = (1) schema + [[concepts/wiki-operations]] updated so
   `activities/` is the chronological spine and `log.md` is abolished; (2) **zero**
-  `[[log]]` wiki-links remain anywhere in `wiki/` (verified by grep) so step 3
+  `log.md` wiki-links remain anywhere in `wiki/` (verified by grep) so step 3
   leaves zero dangling links; (3) `wiki/log.md` removed via `git rm`; (4) the lint
   skill dogfooded on the new structure, its surfaced `log.md` staleness **fixed to
   v2** and re-run clean; spine updated; 5W1H activity recorded **without a `log.md`
@@ -109,7 +109,7 @@ skills (which are the live consumers of the spine):
       [[index]] only.
 - [ ] T1 — update the schema (`/CLAUDE.md` + [[concepts/wiki-operations]]):
       `activities/` becomes the chronological spine, `log.md` abolished. [refactor: schema]
-- [ ] T2 — repoint/de-link every `[[log]]` reference → **0 `[[log]]` links
+- [ ] T2 — repoint/de-link every `log.md` wiki-link → **0 `log.md` links
       remain**; sibling-skill `log.md` prose corrected. [refactor: links]
 - [ ] T3 — `git rm wiki/log.md` (explicit pathspec). [refactor: remove]
 - [ ] T4 — dogfood [[skills/lint]] on the new structure; fix the surfaced `log.md`
