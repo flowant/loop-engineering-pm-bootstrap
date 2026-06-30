@@ -38,7 +38,7 @@ lint**. End with an honest retro on skill genesis.
 - [x] T1 — source-summary page under `sources/`.
 - [x] T2 — concept page(s) under `concepts/`.
 - [x] T3 — register in spine (index, log) + 5W1H activity.
-- [ ] T4 — pre-emptive lint + record result.
+- [x] T4 — pre-emptive lint + record result.
 - [ ] Retro + evolve (skill genesis judged honestly).
 
 ## Task index
@@ -55,6 +55,8 @@ lint**. End with an honest retro on skill genesis.
   three-layer-architecture · wiki-operations), mutually + source cross-linked.
 - T3 done — index Concepts/Sources/Sprints filled; log sprint+ingest entries;
   5W1H activity written (lint log entry deferred to T4).
+- T4 done — pre-emptive lint CLEAN (links 13/13, 0 orphans, 0 stale, no Hangul);
+  lint entry appended to log; no fixes.
 
 ## Result
 
