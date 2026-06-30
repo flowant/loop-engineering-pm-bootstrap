@@ -1,20 +1,25 @@
 {
   "name": "m1-mcp-app-dashboard",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Local ext-apps MCP App server over a deterministic, read-only data layer for the LLM wiki: App tools status_dashboard / status_list (with UI resources) + plain tool status_item, plus a self-contained --http view.",
+  "description": "Local ext-apps MCP App server over a deterministic, read-only data layer for the LLM wiki: App tools status_dashboard / status_list (each backed by a BUNDLED ext-apps client App UI resource) + plain tool status_item, plus a self-contained --http view.",
   "bin": {
     "m1-mcp-app-dashboard": "src/server.js"
   },
   "scripts": {
     "start": "node src/server.js",
     "http": "node src/server.js --http",
+    "build": "node build.mjs",
     "smoke": "node test/smoke.mjs"
   },
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.4",
     "@modelcontextprotocol/sdk": "^1.29.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.6",
+    "vite-plugin-singlefile": "^2.3.3"
   }
 }

@@ -178,7 +178,7 @@ the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing product
 - [x] Plan — sprint scaffold created (this file + 5 task files); toolchain de-risked by a throwaway probe (discarded).
 - [x] T1 — `spec.md` extended (§13 bundled client App + §14 extended `verify_command`) **before** any code. [spec]
 - [x] T2 — `render.js` → `render-html.js` (pure, browser-bundlable; `STYLE_CSS` + body/document builders); `--http` unchanged. [build: render-html]
-- [ ] T3 — `ui/` client Apps + `build.mjs` + devDeps/`build` script/`0.4.0`; bundles produced + verified self-contained. [build: client App + bundler]
+- [x] T3 — `ui/` client Apps + `build.mjs` + devDeps/`build` script/`0.4.0`; bundles produced + verified self-contained. [build: client App + bundler]
 - [ ] T4 — `server.js` App resources serve `readFileSync(dist/<app>.html)`; `--http` server-rendered; README updated. [build: server]
 - [ ] T5 — `smoke.mjs` builds the bundles + asserts the new contract + regression; **smoke PASS N/N, exit 0**. [smoke]
 - [ ] Record — 5W1H activity + loop #11 registered in [[index]] Activities.
@@ -234,6 +234,23 @@ _(filled as tasks complete; newest at the bottom)_
   Connecting/error states) — the body markup is byte-identical, so the `--http` smoke stays
   green; body builders are doctype-free escaped inner markup; `STYLE_CSS` is raw CSS;
   determinism holds.
+- T3 done [build: client App + bundler] — added the two **client Apps**
+  (`ui/dashboard.{html,js}`, `ui/list.{html,js}`): each imports `App` from
+  `@modelcontextprotocol/ext-apps` + the shared renderer from `../src/render-html.js`,
+  injects `STYLE_CSS`, sets `app.ontoolresult` before connecting, `await app.connect()`,
+  fetches the model via `callServerTool` (dashboard → `status_dashboard` + `status_list`;
+  list → `status_list`), renders into `#root`, with honest **Connecting…/error** states.
+  Added **`build.mjs`** (vite + `viteSingleFile`, bundles **each** entry into one
+  `dist/<app>.html`) + a `build` script + the `vite`/`vite-plugin-singlefile` **devDeps** +
+  version **`0.4.0`** in `package.json`. **Verified by `npm run build` before commit:**
+  `dist/{dashboard,list}.html` each = **one** inline `<script type="module">` (0 `src=`,
+  0 `<link href>`, 0 CSS `url(http…)` → self-contained by **resource reference**), ext-apps
+  traces present (`mcp-app`/`ui/initialize`/`callServerTool`), inline CSS
+  (`grid-template-columns`, `#0f1115`), references the tools it calls, and — the honest
+  inversion — contains **no** real activity id (the first/last ids both 0 hits), proving the
+  wiki data is fetched **live** through the App session, not baked into the bundle. `dist/`
+  stays gitignored (verified `git check-ignore`); only `ui/`, `build.mjs`, `package.json`,
+  `package-lock.json` committed.
 
 ## Result
 
