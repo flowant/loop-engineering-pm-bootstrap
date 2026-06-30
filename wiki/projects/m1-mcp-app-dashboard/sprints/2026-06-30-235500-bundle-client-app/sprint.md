@@ -176,7 +176,7 @@ the four skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing product
 ## Checkpoint
 
 - [x] Plan — sprint scaffold created (this file + 5 task files); toolchain de-risked by a throwaway probe (discarded).
-- [ ] T1 — `spec.md` extended (§13 bundled client App + §14 extended `verify_command`) **before** any code. [spec]
+- [x] T1 — `spec.md` extended (§13 bundled client App + §14 extended `verify_command`) **before** any code. [spec]
 - [ ] T2 — `render.js` → `render-html.js` (pure, browser-bundlable; `STYLE_CSS` + body/document builders); `--http` unchanged. [build: render-html]
 - [ ] T3 — `ui/` client Apps + `build.mjs` + devDeps/`build` script/`0.4.0`; bundles produced + verified self-contained. [build: client App + bundler]
 - [ ] T4 — `server.js` App resources serve `readFileSync(dist/<app>.html)`; `--http` server-rendered; README updated. [build: server]
@@ -209,6 +209,20 @@ _(filled as tasks complete; newest at the bottom)_
   v3** (v2's §E/§F mis-describe the App resource). Honest boundary fixed up front: the
   smoke proves the **server-side** bundled-client-App contract + the node renderer, **not**
   whether a host actually connects the App session and paints.
+- T1 done [spec] — extended [[projects/m1-mcp-app-dashboard/spec]] **before any code**
+  (spec-first, schema §9 — this commit precedes the `services/` edits in `git log`).
+  Added **§13 the bundled client App surface** (§13.1 the real cause — a UI resource is a
+  client App that `connect()`s an App session, not a static blob; §13.2 the `ui/` source +
+  the client bootstrap contract `App`+`ontoolresult`+`connect`+`callServerTool`+DOM render;
+  §13.3 the `vite-plugin-singlefile` bundle into one self-contained `dist/<app>.html`, with
+  **self-containment redefined** as *zero external resource references*, not *no
+  `http(s)://`* — a bundle inlines library URL strings; §13.4 the server serving the bundle
+  via `readFileSync`, **superseding §11.3** — the resource now carries **no** baked-in data;
+  §13.5 the shared pure browser-bundlable `render-html.js`; §13.6 `--http` stays
+  server-rendered; §13.7 the honest boundary — host render still user-verified) and **§14
+  the extended `verify_command`** (build first; assert the bundled-client-App contract +
+  the node renderer + prior regression; **remove** the loop-#10 "resource carries the live
+  count / == `GET /` body" checks). §1 history note updated; §1–§12 left intact.
 
 ## Result
 

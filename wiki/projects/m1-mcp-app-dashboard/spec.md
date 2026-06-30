@@ -23,7 +23,10 @@ A **local stdio MCP server** over a **pure, read-only data layer over the wiki f
 > **loop-#9 delta** — two more read-only tools + the `--http` view. §11–§12 are the
 > **loop-#10 delta** — the **ext-apps MCP App surface** (the two App tools' UI metadata +
 > the two `ui://` resources, served from the live wiki, so a host can render the
-> dashboard). Each delta is added spec-first (committed **before** the code that satisfies
+> dashboard). §13–§14 are the **loop-#11 delta** — the `ui://` resources become **bundled
+> ext-apps CLIENT Apps** (a static HTML blob is not renderable by a host; a client App that
+> `connect()`s an App session is), **superseding** §11.3's server-rendered resource content.
+> Each delta is added spec-first (committed **before** the code that satisfies
 > it). Everything stays a **pure function of the wiki files**, so the smoke can assert by
 > equivalence.
 
@@ -309,3 +312,166 @@ adds the App contract, **all by equivalence** (never a hard-coded number):
 `smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion
 count — never fabricated. The **honest boundary** (§11.4) stands: the server side is
 proven; the host render is not.
+
+---
+
+# Loop-#11 delta — the UI resource is a bundled ext-apps CLIENT App
+
+_Added **spec-first**: this section is committed **before** the code that satisfies it
+(provable from `git log`). It **supersedes §11.3's resource content**: the `ui://`
+resources stop being server-rendered static HTML and become **bundled ext-apps client
+Apps**. The data layer (§3.1/§4) and the `--http` view (§9) are **unchanged** — still pure
+functions of the wiki files — so §6's equivalence principle still applies (now to the
+`--http` view and to the shared renderer run in node)._
+
+## 13. The bundled client App surface
+
+### 13.1 Why (the real cause loop #10 seeded)
+
+Loop #10 served each `ui://` resource as **server-rendered static HTML** (the counts +
+timeline already baked into the bytes, inline CSS). That resource is **served** but does
+**not render** in an MCP host (e.g. Claude Desktop), because an ext-apps App UI resource is
+**not** a static document — the host renders a UI resource by creating an **App session**
+with a **client App** running inside it. A client App must:
+
+1. **import the ext-apps App runtime** (`App` from `@modelcontextprotocol/ext-apps`),
+2. **register a tool-result handler** (`app.ontoolresult = …`) **before** connecting,
+3. **`await app.connect()`** — perform the `ui/initialize` handshake with the host (this is
+   what makes the host open an App session),
+4. **fetch data from the server tools** at runtime via **`app.callServerTool({ name,
+   arguments })`**, and
+5. **render into the DOM**.
+
+A static HTML blob does none of this, so the host has nothing to connect to. This delta
+makes the resource a real client App.
+
+### 13.2 The `ui/` client App source
+
+Authored (not bundled) under `services/m1-mcp-app-dashboard/ui/`:
+
+| file | role |
+| --- | --- |
+| `ui/dashboard.html` | entry document — a root element + `<script type="module" src="./dashboard.js">` |
+| `ui/dashboard.js`   | the dashboard client App (bootstrap below) |
+| `ui/list.html`      | entry document for the list App |
+| `ui/list.js`        | the list client App |
+
+**Client bootstrap contract** (both Apps):
+
+- Import `App` from `@modelcontextprotocol/ext-apps` and the shared **pure** renderer
+  (`STYLE_CSS` + a body builder) from `../src/render-html.js` (§13.5).
+- Inject `STYLE_CSS` once (a `<style>` element) — the styling is in the **single file**,
+  not external.
+- Construct `const app = new App({ name, version })`; set `app.ontoolresult = …` **before**
+  `connect` (so a host-pushed tool result re-fetches + re-renders); `await app.connect()`.
+- Build the model from the server tools via `callServerTool`:
+  - **dashboard** → `{ stats, activities }` from `status_dashboard` **and** `status_list`
+    (the dashboard view needs both counts and the timeline);
+  - **list** → `{ activities }` from `status_list`.
+- Render the model into the DOM with the body builder. Show an honest **"Connecting…"**
+  state before data and a **visible error** message if a `callServerTool` rejects.
+
+The model the client App renders is **exactly** the §3.1 counts + §7.1 timeline — the same
+shape the `--http` view renders — so the displayed numbers are the live wiki, fetched
+through the App session.
+
+### 13.3 The bundle (`vite-plugin-singlefile` → `dist/<app>.html`)
+
+- A build step (`build.mjs`, run by `npm run build`) bundles **each** `ui/<app>.html` entry
+  with **`vite` + `vite-plugin-singlefile`** into **one self-contained file**
+  `dist/<app>.html`:
+  - exactly one **inline `<script type="module">`** (all JS — the App runtime, the SDK, the
+    shared renderer — inlined; **no** `<script src>`);
+  - **inline CSS** (the `STYLE_CSS` string is inlined into that script);
+  - **zero external resource references.**
+- **Self-containment redefined (the load-bearing correction to §9/§11.3).** A bundle that
+  inlines its libraries legitimately contains **library URL strings** (spec URLs, JSON-schema
+  `$id`s, comments) — so a bare-`http(s)://` test is **wrong** here. Self-containment is
+  judged by **resource references**: the file contains **no** `<script src=…>`, **no** `<link
+  … href=…>`, and **no** CSS `url(http(s)://…)`. The page therefore loads **no external
+  resource** and needs no CSP allowlist — even though it contains URL strings inside the
+  inlined library code.
+- `dist/` is a **build artifact**: gitignored (schema §9). It is **not** committed; the
+  `verify_command` (§14) **rebuilds** it. Only `ui/`, `build.mjs`, and `package.json` /
+  `package-lock.json` (the `vite` + `vite-plugin-singlefile` **devDeps**, the `build`
+  script) are committed.
+
+### 13.4 The server serves the bundle (supersedes §11.3 content)
+
+- Each `registerAppResource` `resources/read` callback now returns the **bundle bytes**:
+  `readFileSync(<server-dir>/../dist/<app>.html, 'utf8')`, MIME
+  `text/html;profile=mcp-app` (`RESOURCE_MIME_TYPE`, **unchanged**). If the bundle is
+  missing (build not run), the read fails with a clear error.
+- **Consequence (intended):** the resource bytes now carry **no** baked-in wiki data — no
+  counts, no activity ids. The data arrives **at runtime** through the App session
+  (`callServerTool`). This is the opposite of §11.3, and it is the point: the resource is a
+  **client App**, not a snapshot. The loop-#10 assertions "the resource carries the live
+  count" and "the dashboard resource == the `--http` `GET /` body" therefore **no longer
+  hold and are removed** (§14).
+- The App tools' `_meta.ui.resourceUri` (§11.2) and the plain `status_item` tool (§8) are
+  **unchanged**. `resources/list` still advertises both `ui://` resources with the mcp-app
+  MIME.
+
+### 13.5 The shared `render-html.js` (pure, browser-bundlable)
+
+`src/render.js` is renamed to **`src/render-html.js`** and split so the **same** pure module
+serves both surfaces — **no `node:fs`, no `Date`, no `Math.random`, no network**:
+
+- `STYLE_CSS` — the raw CSS string (single source of truth);
+- `dashboardBodyHTML(model)` / `listBodyHTML(model)` — the **inner** markup the **client
+  App** injects into `document.body`;
+- `renderDashboardHTML(model)` / `renderListHTML(model)` — the **full `<!doctype html>`
+  document** (body + `<style>${STYLE_CSS}</style>`) the **`--http` view** serves
+  (server-rendered) — **byte-identical** to the loop-#10 `render.js` output, so the §9/§10
+  `--http` checks are unchanged.
+
+All injected wiki text stays HTML-escaped; two renders of one model are byte-identical.
+
+### 13.6 The `--http` view is unchanged
+
+The `--http` view (§9) stays **server-rendered**: `GET /` returns
+`renderDashboardHTML(buildModel(WIKI_ROOT))` (self-contained, live counts, deterministic),
+`GET /api/status` the JSON model. A plain browser has **no MCP host** to `connect()` to, so
+a client App would hang there — the server-rendered page is the right local-eyeball surface.
+The client App (§13.2) is **only** for a host that opens an App session.
+
+### 13.7 Honest boundary (what this delta does and does not prove)
+
+The smoke proves the **server side**: each `ui://` resource is a **bundled client App** —
+one inline module script, ext-apps traces, inline CSS, zero external resource references,
+referencing the tools it calls — served with the mcp-app MIME, deterministic; and the
+**shared renderer**, run in **node**, renders the live model correctly. It does **NOT**
+prove that **Claude Desktop actually opens the App session and paints the DOM** — running
+the client App's `connect()` + `callServerTool` + render needs a real host and a browser,
+neither of which a `node` smoke drives. That is **user-verified** (rebuild + restart the
+host). Loop #10's boundary persists, one layer deeper: the bytes are now a real client App,
+but the host's render remains the human's part.
+
+## 14. `verify_command` (loop-#11 — extends §5/§10/§12)
+
+The `verify_command` is unchanged in form (`node test/smoke.mjs`, equivalently `npm run
+smoke`); the smoke now **builds the bundles first** (runs `node build.mjs`) so
+`dist/<app>.html` exists, then asserts — **all by equivalence**, never a hard-coded number:
+
+- **(a) Bundled client App** — `resources/read` of each `ui://`: MIME
+  `text/html;profile=mcp-app`; **exactly one** inline `<script type="module">`; **ext-apps
+  traces** (`mcp-app` / `ui/initialize` / `callServerTool`); **inline CSS** (a `STYLE_CSS`
+  token present in-file); **references** the server tools it calls (`status_dashboard` /
+  `status_list`); **self-contained by resource reference** (no `<script src>` / `<link
+  href>` / `url(http…)`) — **not** the bare-`http(s)://` test; **deterministic** (two reads
+  byte-identical). It is asserted that the bundle carries **no** baked-in live data (the
+  inversion of §11.3).
+- **(b) Shared renderer in node** — import `render-html.js`; `dashboardBodyHTML` /
+  `listBodyHTML` over `buildModel(WIKI_ROOT)` carry the **live** timeline count + the
+  first/last real ids, HTML-escape injected text, two renders identical.
+- **(c) Regression** — every §5/§6 tool assertion, the §10 `--http` curl checks (still
+  server-rendered, self-contained, live, deterministic), and the §12 App-tool
+  `_meta.ui.resourceUri` + `resources/list` mcp-app MIME. The §12 "resource carries the
+  live count" / "resource == `--http` `GET /` body" checks are **removed** (§13.4).
+- **Negative** (kept): unknown tool → `isError`, unknown method → `-32601`, unknown
+  resource → `-32602`, traversal id → `isError`.
+
+`smoke PASS N/N`, two numbers equal, exit `0`. The reported `N` is the literal assertion
+count — never fabricated. The **honest boundary** (§13.7) stands: the server-side
+bundled-client-App contract + the node renderer are proven; the host's actual render is
+user-verified.
