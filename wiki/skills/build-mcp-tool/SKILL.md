@@ -15,7 +15,7 @@ description: >-
 
 # Skill — build-mcp-tool
 
-_Common skill · **v5** · minted in loop #9 after the **second** build, when the schema
+_Common skill · **v6** · minted in loop #9 after the **second** build, when the schema
 §7 "same kind of work twice → make a skill" rule fired — the **autonomous twice-rule**
 (path 1), the exact symmetry of [[skills/ingest-source]] (minted on the 2nd *ingest*)
 and [[skills/query-synthesize]] (minted on the 2nd *query*). Loop #8, the **first**
@@ -73,7 +73,23 @@ independent shell re-count, so a drift between a derived count and its enumerati
 not mirrored**, and stays correct as the wiki grows. §C (and step 3/5) gained this rule; the
 **data layer / spec-first / equivalence-smoke core is unchanged** — the **sixth** consecutive
 build with it intact. A dogfood-surfaced **fix**, like v2/v3/v4. Generalized from the sixth
-build, [[activities/2026-07-01-001500-build-category-nav]]._
+build, [[activities/2026-07-01-001500-build-category-nav]].
+**v6 (loop #14, the fifth dogfood — the seventh build):** dogfooding the **three inline-SVG
+charts** build exposed two real gaps. First, v5's drift-gate rule was framed for an
+**enumeration** (`list.length == the count`, a 1:1 view) and only **gestured** at aggregates
+("a scalar + its aggregate"); loop #14 is the first build to actually expose an **aggregate** —
+`sprintStatusCounts`/`activitiesByDay`/`opCounts` each **partition** a count, where `list.length
+≠ count` and the honest invariant is **`Σ values == the count`**, and where **one count
+partitions in multiple shapes** (activities → by-day AND by-op). Second — genuinely new — the
+build **renders a number from data** (a donut's center total, a bar's value): a chart can **lie
+visually** in a way a tool's JSON cannot, so the smoke must assert the **figure the chart draws
+== the underlying aggregate** ("**zero faked chart numbers**"). **Step 5 + §C** were generalized
+(the drift gate now reads `Σ aggregate == the count`, in N shapes, **and** the rendered-number
+honesty); **§F** notes the host-paint boundary extends to chart pixels. v4's hand-rolled-renderer
++ graceful-degradation rule **transferred unchanged** to the charts (they ARE hand-rolled
+renderers under the CSP/`eval` ban). The **data layer / spec-first / equivalence-smoke core is
+unchanged** — the **seventh** consecutive build with it intact. A dogfood-surfaced **fix**, like
+v2/v3/v4/v5. Generalized from the seventh build, [[activities/2026-07-01-003000-build-svg-charts]]._
 
 ## When to use
 
@@ -189,11 +205,19 @@ structural wiki change (*refactor*). Those operate **on the wiki**; build produc
    `curl` for an HTTP view) — not a unit call. Assert the product's output **==** an
    **independent re-count computed a DIFFERENT way** (shell `find`/`ls`/`wc`, `curl`), so
    a data-layer bug is **caught, not mirrored**. **When the build adds a SECOND internal view
-   of data it already derives (v5)** — e.g. an *enumeration* of exactly what another tool
-   *counts* (or a scalar + its aggregate) — also assert the **two views agree**: `list.length
-   == the count`, **and** both `== an independent shell re-count` (three ways). This
-   **self-consistency / drift gate** catches a drift between the two internal representations
-   that an each-against-shell check alone could miss, and stays correct as the wiki grows.
+   of data it already derives (v5/v6)** — an *enumeration* of exactly what another tool *counts*,
+   **or an aggregate that partitions a count** — also assert the **two views agree**, and pick
+   the right reduction: for an **enumeration** (a 1:1 view) `list.length == the count`; for an
+   **aggregate** (a partition — e.g. a status split, a by-day or by-op histogram) **`Σ values ==
+   the count`** (v6), since `list.length ≠ count` there. A single count may **partition in
+   multiple shapes** (one activity count → by-day AND by-op); assert each. In every case both
+   sides also `== an independent shell re-count` (three code paths). This **self-consistency /
+   drift gate** catches a drift between the two internal representations that an each-against-shell
+   check alone could miss, and stays correct as the wiki grows. **When the build RENDERS A NUMBER
+   from that data (a chart, a gauge — v6)**, assert the **figure the visualization draws == the
+   underlying aggregate** (e.g. a donut's center total == `Σ` segments == the count; the bar
+   values == the per-key counts): a chart can **lie visually** in a way a tool's JSON cannot, so
+   "**zero faked chart numbers**" must be a *checked* property, not a slogan.
    **Never hard-code an expected number** —
    equivalence survives the wiki growing (including the loop's own activity/sprint
    writes). Also assert **determinism** (two calls/requests identical), **negative
@@ -238,11 +262,21 @@ allows — e.g. *no skill on a first build*, *no view mode this loop*).
       way** (shell/`curl`), and **no expected number is hard-coded**. → else FAIL (a
       hard-coded count rots the moment the wiki grows — including this loop's own writes).
 - [ ] **Second-view self-consistency / drift gate (only when a build adds a second view of
-      data it already derives, v5).** When the product exposes both a derived **count** and an
-      **enumeration** of the same domain (or a scalar + an aggregate of it), the smoke asserts
-      the two **agree** — `list.length == the count` — **and** both `== an independent shell
-      re-count` (three ways) — so a drift between the two internal views is **caught, not
-      mirrored**, and survives the wiki growing (including this loop's own writes). → else FAIL.
+      data it already derives, v5/v6).** When the product exposes both a derived **count** and a
+      second view of the same domain, the smoke asserts they **agree** with the right reduction —
+      an **enumeration** (1:1) → `list.length == the count`; an **aggregate** (a partition: a
+      status split, a by-day/by-op histogram) → **`Σ values == the count`** (v6, since
+      `list.length ≠ count`) — **and** both `== an independent shell re-count` (three ways). A
+      single count may **partition in multiple shapes** (assert each). So a drift between the two
+      internal views is **caught, not mirrored**, and survives the wiki growing (incl. this loop's
+      own writes). → else FAIL.
+- [ ] **Rendered-number honesty (only when a build renders a NUMBER from data — a chart/gauge,
+      v6).** The smoke asserts the **figure the visualization draws == the underlying aggregate**
+      (e.g. the donut center total == `Σ` segments == the count; the bar values == the per-key
+      counts) — so a chart cannot display a fabricated figure ("**zero faked chart numbers**" is
+      *checked*, not claimed). The renderer's **graceful degradation** (empty / single-segment /
+      single-point → no throw, no NaN) is asserted too (this composes with the v4 hand-rolled
+      renderer gate — a chart IS one). → else FAIL.
 - [ ] **Negative cases** fire: unknown method → `-32601`, unknown tool → `isError`,
       malformed input → the right error; and **untrusted input is confined** (a traversal
       id → `isError`/`null`). (With the SDK wrapper the exact codes are the SDK's — verify
@@ -309,11 +343,34 @@ an interactive client App (v4):** the boundary goes one layer deeper than *rende
 read-only **drill-down** (a click → a single-iframe swap → paint, via event delegation) is
 **user-verified** too: the smoke proves the **pure renderers** (in node + over the real
 transport) and the **bundle shape** (it references the tools + the drill-down runtime), but a
-`node` smoke drives no DOM, so *handling a click* is the human's part, stated plainly. → else
-FAIL.
+`node` smoke drives no DOM, so *handling a click* is the human's part, stated plainly. **For a
+data visualization (a chart, v6):** the boundary extends to **pixels** — the smoke proves the
+chart **strings** (right markup + the **real numbers** == the aggregate + graceful degradation +
+self-containment, in node and over `--http` curl), but whether the host **paints** the donut /
+sparkline / bars is **user-verified**. A read-only chart can also be **self-referentially live**
+(e.g. a sprint-status donut that flips as the loop's own sprint closes) — that is *correct*
+precisely because the gate is an **equivalence to a live re-count**, never a hard-coded number;
+say so, and never assert a fixed figure. → else FAIL.
 
 ## Changelog
 
+- **v6** (loop #14, the **fifth dogfood** — the seventh build) — running the **three inline-SVG
+  charts** build *through* this skill exposed two gaps. (1) v5's drift-gate rule was framed for an
+  **enumeration** (`list.length == the count`, a 1:1 view) and only **gestured** at aggregates;
+  loop #14 is the first build to expose an **aggregate** (`sprintStatusCounts`/`activitiesByDay`/
+  `opCounts` each **partition** a count), where `list.length ≠ count` and the honest invariant is
+  **`Σ values == the count`** — and where one count **partitions in multiple shapes**. (2) The
+  build **renders a number from data** (a donut total, a bar value), and a chart can **lie
+  visually**, so the smoke must assert the **figure the chart draws == the underlying aggregate**
+  ("**zero faked chart numbers**"). Generalized **step 5** + the **§C** drift-gate checkbox (the
+  `Σ aggregate == the count` reduction, in N shapes) + a new **§C** rendered-number checkbox, and
+  **§F** (the host-paint boundary extends to chart pixels; a read-only chart may be
+  **self-referentially live**, which is safe *because* the gate is an equivalence, never a
+  hard-coded figure). v4's hand-rolled-renderer + graceful-degradation rule **transferred
+  unchanged** (a chart IS a hand-rolled renderer). The **data layer / spec-first /
+  equivalence-smoke core is unchanged** — the **seventh** consecutive build with it intact; a
+  dogfood-surfaced **fix**, like v2/v3/v4/v5. Generalized from the seventh build,
+  [[activities/2026-07-01-003000-build-svg-charts]].
 - **v5** (loop #13, the **fourth dogfood** — the sixth build) — running the **card → category
   navigation + sort/refresh** build *through* this skill exposed that it framed the equivalence
   gate only as "product output **== an external re-count (shell)**" and named **no discipline**
@@ -400,4 +457,5 @@ FAIL.
   [[activities/2026-06-30-234500-build-ext-apps-app]] · loop #11 (second dogfood → v3)
   [[activities/2026-06-30-235500-build-bundle-client-app]] · loop #12 (third dogfood → v4)
   [[activities/2026-06-30-235900-build-interactive-viewer]] · loop #13 (fourth dogfood → v5)
-  [[activities/2026-07-01-001500-build-category-nav]]. Spine: [[index]].
+  [[activities/2026-07-01-001500-build-category-nav]] · loop #14 (fifth dogfood → v6)
+  [[activities/2026-07-01-003000-build-svg-charts]]. Spine: [[index]].
