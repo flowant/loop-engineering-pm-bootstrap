@@ -199,3 +199,18 @@ gist's query spec is one line; G6 no citation-faithfulness test; G7 no value/
 redundancy criterion and unspecified output-shape) — one family: "query is the
 least-specified of the three operations," correctly closed by a *second* query, not
 this one. Sprint [[sprints/2026-06-30-200621-query-workspace-as-agent/sprint]].
+
+## [2026-06-30] sprint | Loop #5 opened — SECOND query + (twice→skill) mint query-synthesize · CAPSTONE
+
+Fifth and **final** operating loop of the demo arc, and the **second `query`** (loop
+#4 was the first). Common sprint
+[[sprints/2026-06-30-201957-query-honesty-as-ground-truth/sprint]] created; goal =
+(1) run a second query — *does the methodology's **honesty invariant** (record
+no-ops/failures, never fabricate, treat "none" as valid) map to something in agent
+design, and where does it break?* — answered **from the wiki with citations**, filed
+back as a new concept page wired bidirectionally; (2) because query is now the
+**twice-repeated** operation, the §7 evolve rule fires → **mint the second skill
+[[skills/query-synthesize]]** with a PASS/FAIL verification section (closing the
+deferral loop #4's retro made and gaps G5–G7); (3) a **capstone retro** closing the
+five-sprint arc. Deliberate symmetry: `ingest-source` was minted on the second
+ingest, this on the second query.
