@@ -69,7 +69,7 @@ new this loop — the skill itself:
 
 - [x] Sprint scaffold created (this file + `tasks/`) and sprint-open logged.
 - [x] T1 — fetch + archive the source under `raw/` (non-verbatim, labeled). [skill step 1]
-- [ ] T2 — source-summary page under `sources/`. [skill step 2]
+- [x] T2 — source-summary page under `sources/`. [skill step 2]
 - [ ] T3 — new concept page under `concepts/` (the new knowledge). [skill step 3]
 - [ ] T4 — cross-source enrichment of existing concept pages. [skill step 4]
 - [ ] T5 — register in spine (index, log) + 5W1H activity. [skill steps 5–6]
@@ -95,6 +95,10 @@ _(filled as tasks complete; newest at the bottom)_
 - T1 done [skill step 1] — WebFetch'd the canonical URL; archived
   `raw/llm-powered-autonomous-agents.md` as a labeled NON-VERBATIM summary + URL
   (verbatim copy not securable, MANUAL §1). Skill check A passed (banner + URL).
+- T2 done [skill step 2] — `sources/llm-powered-autonomous-agents.md` written
+  (canonical URL · raw pointer · non-verbatim caveat · structured summary · "how
+  this repo relates" · forward links to [[concepts/agent-components]] (T3) and to
+  the existing concepts T4 will enrich).
 
 ## Result
 
