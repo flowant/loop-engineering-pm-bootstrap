@@ -115,7 +115,8 @@ loops + the three skills + the schema (`/CLAUDE.md` §5/§7/§9) + the existing 
 - [x] T3 — `server.js` registers `status_list`/`status_item` + adds `--http` mode. [build: server]
 - [x] T4 — `smoke.mjs` extended (JSON-RPC equivalence for new tools + curl `--http`);
       **smoke PASS 36/36, exit 0**. [smoke]
-- [ ] Record — 5W1H activity + loop #9 registered in [[index]].
+- [x] Record — 5W1H activity [[activities/2026-06-30-233000-build-dashboard-views]]
+      (human prompt verbatim) + loop #9 registered in [[index]] Activities.
 - [ ] Retro — loop #9 closed; **`build-mcp-tool` skill minted** (twice-rule) with a
       verification section, exposed under `wiki/skills/`.
 
@@ -194,6 +195,14 @@ _(filled as tasks complete; newest at the bottom)_
   view + `render.js` in the layout). Ground truth is computed a **different way** (shell
   `find`/`ls`/`wc` + `curl`) than `wiki-stats.js`, so a data-layer bug is caught, not
   mirrored.
+- Record done — wrote the 5W1H activity
+  [[activities/2026-06-30-233000-build-dashboard-views]] (human prompt **verbatim**,
+  actions summarized, linked to the previous activity + every page touched) and registered
+  loop #9 in [[index]] (Activities). **Re-verified the equivalence claim a second time:**
+  re-ran the smoke **after** adding the activity — `activities` and `status_list.count`
+  are now **10 == 10** and the run stayed **`smoke PASS 36/36`, exit 0**. The counts the
+  data layer reports moved with the wiki (sprint write 8→9, activity write 9→10) and the
+  test stayed green — the re-run-safety invariant demonstrated, not asserted.
 
 ## Result
 
